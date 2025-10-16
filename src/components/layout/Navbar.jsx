@@ -1,0 +1,159 @@
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const location = useLocation();
+  
+  const navLeft = [
+    { label: "Home", to: "/" },
+    { label: "About", to: "/about" },
+  ];
+  const navRight = [
+    { label: "Features", to: "/features" },
+    { label: "Contact", to: "/contact" },
+  ];
+
+  return (
+    <>
+      <header className="fixed inset-x-4 top-6 z-50  flex justify-center pointer-events-none boxshadow-lg">
+        <nav
+          className={`pointer-events-auto w-full max-w-3xl
+            transition-all duration-300 ease-out
+            ${scrolled ? "backdrop-blur-sm bg-white/70" : "backdrop-blur-md bg-white/65"}
+            border border-white/60 rounded-3xl px-4 py-2`}
+          role="navigation"
+          aria-label="Main navigation"
+          style={{
+            boxShadow:
+              scrolled
+                ? "0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255,140,0,0.04)"
+                : "0 6px 18px rgba(15,23,42,0.04), 0 3px 12px rgba(255,140,0,0.035)",
+            // subtle orange glow to separate from white background
+          }}
+        >
+          <div className="flex items-center justify-between gap-4">
+            {/* left links */}
+            <ul className="hidden sm:flex items-center gap-2">
+              {navLeft.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition
+                      ${location.pathname === item.to 
+                        ? 'text-orange-600 bg-orange-50' 
+                        : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
+                      }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* center logo */}
+            <div className="flex-1 flex justify-center items-center">
+              <Link to="/" className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center"
+                  style={{
+                    background: "linear-gradient(135deg, rgba(255,175,64,0.10), rgba(255,140,0,0.06))",
+                    boxShadow: "inset 0 -6px 16px rgba(255,140,0,0.03)",
+                  }}
+                >
+                  {/* bold text badge — replace with SVG if you have one */}
+                  <span className="text-orange-600 font-extrabold text-sm tracking-tight select-none" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
+                    EDU
+                  </span>
+                </div>
+                <span className="text-slate-800 font-semibold text-base" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
+                  <strong className="font-extrabold">EduAI</strong>
+                </span>
+              </Link>
+            </div>
+
+            {/* right links + mobile toggle */}
+            <div className="flex items-center gap-3">
+              <ul className="hidden sm:flex items-center gap-2">
+                {navRight.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      to={item.to}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition
+                        ${location.pathname === item.to 
+                          ? 'text-orange-600 bg-orange-50' 
+                          : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
+                        }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              {/* mobile hamburger */}
+              <button
+                className="sm:hidden inline-flex p-2 rounded-lg bg-white/30 hover:bg-white/40 border border-white/40"
+                aria-label="Toggle menu"
+                onClick={() => setOpen((v) => !v)}
+              >
+                <svg className="w-5 h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  {open ? (
+                    <path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  ) : (
+                    <path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile dropdown overlay */}
+      <div
+        className={`fixed inset-x-4 top-[92px] z-40 sm:hidden transition-all duration-300 ${open ? "opacity-100 max-h-60" : "opacity-0 max-h-0 pointer-events-none"}`}
+        aria-hidden={!open}
+      >
+        <div className="bg-white/75 backdrop-blur-md border border-white/60 rounded-2xl p-4 shadow-md">
+          <div className="flex flex-col gap-2">
+            {[...navLeft, ...navRight].map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className={`block px-3 py-2 rounded-lg transition
+                  ${location.pathname === item.to 
+                    ? 'text-orange-600 bg-orange-50' 
+                    : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'
+                  }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* prefers-reduced-motion */}
+      <style jsx>{`
+        @media (prefers-reduced-motion: reduce) {
+          nav,
+          .transition-all {
+            transition: none !important;
+          }
+        }
+      `}</style>
+    </>
+  );
+}
