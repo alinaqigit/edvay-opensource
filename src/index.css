@@ -79,3 +79,23 @@ html {
         transform: rotate(var(--rotation)) translateY(-20px);
     }
 }
+
+
+/* used in contact section */
+/* small helper styles for contact section */
+.input-field {
+  @apply bg-white/85 border border-slate-200 rounded-lg px-4 py-2 text-sm text-slate-800 shadow-sm;
+}
+.input-field:focus {
+  box-shadow: 0 0 0 8px rgba(255,140,0,0.08);
+  outline: none;
+  border-color: rgba(255,140,0,0.28);
+}
+
+/* container width helper */
+.container { @apply max-w-6xl; }
+
+/* reduce motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .gsap-animated { animation: none !important; transition: none !important; }
+}

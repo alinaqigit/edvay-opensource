@@ -1,0 +1,17 @@
+/* layered paper pseudo-layer (we use a wrapper .layer above) */
+.layer { position: relative; }
+.layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: center;
+  transition: transform .35s ease, opacity .35s ease;
+}
+
+/* dot/bg texture helper if you want the dotted background like the inspiration */
+.bg-dots {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 10px 10px;
+  color: rgba(15,23,42,0.04);
+}

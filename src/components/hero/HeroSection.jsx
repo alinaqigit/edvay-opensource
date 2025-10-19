@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
+import { useEffect, useRef, useLayoutEffect } from 'react';
+// import  gsap  from 'gsap';
+import gsap from "gsap";
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import HeroContent from './HeroContent';
 import FloatingObject from './FloatingObjects';
@@ -72,9 +73,16 @@ const objects = [
   },
 ];
 
-  useEffect(() => {
-    // Kill any existing ScrollTriggers
-    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  useLayoutEffect(() => {
+    // Store reference to hero triggers to avoid killing them from other components
+    const heroTriggers = [];
+    
+    // Kill only existing hero ScrollTriggers (if any from previous renders)
+    ScrollTrigger.getAll().forEach(trigger => {
+      if (trigger.trigger === heroRef.current) {
+        trigger.kill();
+      }
+    });
 
     const ctx = gsap.context(() => {
       objects.forEach((obj) => {
@@ -85,11 +93,17 @@ const objects = [
           return;
         }
 
-        // Reset any existing animations
-        gsap.set(element, {
-          clearProps: "all"
+        // FIRST: Add continuous floating animation (always running)
+        gsap.to(element, {
+          y: "+=20",
+          duration: 2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: obj.delay * 0.1
         });
 
+        // SECOND: Add scroll-triggered animation on top
         // Common animation settings
         const commonConfig = {
           scrollTrigger: {
@@ -116,35 +130,35 @@ const objects = [
             y: "5vh",
             rotation: -15,
             scale: 0.85,
-            opacity: 0.6
+            opacity: 1
           },
           2: { // Brain
             x: "-25vw",
             y: "-10vh",
             rotation: 15,
             scale: 0.9,
-            opacity: 0.7
+            opacity: 1
           },
           3: { // Pencil
             x: "35vw",
             y: "-8vh",
             rotation: obj.rotation + 25,
             scale: 0.95,
-            opacity: 0.65
+            opacity: 1
           },
           4: { // Open book
             x: "28vw",
             y: "12vh",
             rotation: -10,
             scale: 0.8,
-            opacity: 0.75
+            opacity: 1
           },
           5: { // Book stack (center)
             y: "15vh",
             x: "-5vw",
             rotation: 15,
             scale: 0.9,
-            opacity: 0.8
+            opacity: 1
           }
         };
 
