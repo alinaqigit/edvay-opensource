@@ -79,10 +79,10 @@ export default function Navbar() {
                 <li key={item.label}>
                   <Link
                     to={item.to}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition
+                    className={`px-3 py-2 rounded-lg text-sm font-bold transition
                       ${location.pathname === item.to 
                         ? 'text-orange-600 bg-orange-50' 
-                        : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
+                        : 'text-slate-800 hover:text-orange-600 hover:bg-orange-50'
                       }`}
                   >
                     {item.label}
@@ -120,17 +120,17 @@ export default function Navbar() {
                     {item.action ? (
                       <button
                         onClick={item.action}
-                        className="px-3 py-2 rounded-lg text-sm font-medium transition text-slate-700 hover:text-orange-600 hover:bg-orange-50 bg-transparent border-none cursor-pointer"
+                        className="px-3 py-2 rounded-lg text-sm font-bold transition text-slate-800 hover:text-orange-600 hover:bg-orange-50 bg-transparent border-none cursor-pointer"
                       >
                         {item.label}
                       </button>
                     ) : (
                       <Link
                         to={item.to}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium transition
+                        className={`px-3 py-2 rounded-lg text-sm font-bold transition
                           ${location.pathname === item.to 
                             ? 'text-orange-600 bg-orange-50' 
-                            : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
+                            : 'text-slate-800 hover:text-orange-600 hover:bg-orange-50'
                           }`}
                       >
                         {item.label}
@@ -171,7 +171,7 @@ export default function Navbar() {
                 key={item.label}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className={`block px-3 py-2 rounded-lg transition
+                className={`block px-3 py-2 rounded-lg text-sm font-bold transition
                   ${location.pathname === item.to 
                     ? 'text-orange-600 bg-orange-50' 
                     : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'
@@ -185,7 +185,7 @@ export default function Navbar() {
                 {item.action ? (
                   <button
                     onClick={item.action}
-                    className="block w-full text-left px-3 py-2 rounded-lg transition text-slate-800 hover:bg-orange-50 hover:text-orange-600 bg-transparent border-none cursor-pointer"
+                    className="block w-full text-left px-3 py-2 rounded-lg text-sm font-bold transition text-slate-800 hover:bg-orange-50 hover:text-orange-600 bg-transparent border-none cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -193,7 +193,7 @@ export default function Navbar() {
                   <Link
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className={`block px-3 py-2 rounded-lg transition
+                    className={`block px-3 py-2 rounded-lg text-sm font-bold transition
                       ${location.pathname === item.to 
                         ? 'text-orange-600 bg-orange-50' 
                         : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'

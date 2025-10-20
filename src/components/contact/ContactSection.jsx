@@ -8,6 +8,10 @@ export default function ContactSection() {
   const sectionRef = useRef(null);
   const starGroupRef = useRef(null);
   const topLeftStarRef = useRef(null);
+  const scrollVelocityRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+  const rotationRef = useRef(0);
+  const animationFrameRef = useRef(null);
 
   useLayoutEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,27 +29,54 @@ export default function ContactSection() {
       }
     });
 
+    // Momentum-based rotation animation
+    const animateRotation = () => {
+      // Apply current rotation
+      rotationRef.current += scrollVelocityRef.current;
+      gsap.set(star, { rotation: rotationRef.current });
+      if (topLeftStar) {
+        gsap.set(topLeftStar, { rotation: rotationRef.current });
+      }
+
+      // Gradually slow down (friction effect)
+      scrollVelocityRef.current *= 0.92; // Friction coefficient (0.92 = gentle slowdown)
+
+      // Continue animation if still moving
+      if (Math.abs(scrollVelocityRef.current) > 0.05) {
+        animationFrameRef.current = requestAnimationFrame(animateRotation);
+      }
+    };
+
+    // Track scroll velocity
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollYRef.current;
+      
+      // Convert scroll delta to rotation velocity (adjust multiplier for speed)
+      scrollVelocityRef.current = scrollDelta * 0.5; // 0.5 = moderate rotation speed
+      
+      lastScrollYRef.current = currentScrollY;
+
+      // Cancel existing animation frame and start new one
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      animationFrameRef.current = requestAnimationFrame(animateRotation);
+    };
+
+    // ScrollTrigger for entrance animation
     const trigger = ScrollTrigger.create({
       trigger: section,
       start: "top 75%",
       end: "bottom top",
-      scrub: 0.6,
-      onUpdate(self) {
-        // map progress to degrees (gentle)
-        const deg = self.progress * 720; // 2 turns in view
-        gsap.set(star, { rotation: deg });
-        // Sync top-left star with same rotation
-        if (topLeftStar) {
-          gsap.set(topLeftStar, { rotation: deg });
-        }
-      },
       onEnter() {
-        gsap.to(star, { rotation: "+=160", duration: 0.45, ease: "power2.out" });
+        gsap.to(star, { rotation: "+=160", duration: 0.6, ease: "power2.out" });
         if (topLeftStar) {
-          gsap.to(topLeftStar, { rotation: "+=160", duration: 0.45, ease: "power2.out" });
+          gsap.to(topLeftStar, { rotation: "+=160", duration: 0.6, ease: "power2.out" });
         }
       },
       onLeaveBack() {
+        rotationRef.current = 0;
         gsap.to(star, { rotation: 0, duration: 0.8, ease: "power2.out" });
         if (topLeftStar) {
           gsap.to(topLeftStar, { rotation: 0, duration: 0.8, ease: "power2.out" });
@@ -53,22 +84,41 @@ export default function ContactSection() {
       },
     });
 
+    // Add scroll listener
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    lastScrollYRef.current = window.scrollY;
+
     return () => {
       trigger.kill();
+      window.removeEventListener("scroll", handleScroll);
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
     };
   }, []);
 
   return (
-    <section ref={sectionRef} id="contact" className="min-h-[80vh] py-24 bg-orange-50 relative flex items-center">
-      <div className="container mx-auto px-4 flex items-center justify-center">
-        <div className="relative w-full max-w-4xl flex items-center justify-center">
-          {/* Large masked SVG (behind the card) */}
-          <div
-            className="pointer-events-none absolute right-[-6%] md:right-[-8%] top-1/2 transform -translate-y-1/2 z-10"
-            style={{ width: 420, height: 420, filter: "drop-shadow(0 24px 60px rgba(255,140,0,0.06))" }}
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+    <section ref={sectionRef} id="contact" className="py-24 bg-orange-50 relative">
+      <div className="container mx-auto px-4">
+        {/* Section Heading */}
+        <div className="mb-12 text-center">
+          <span className="text-sm font-semibold text-orange-600">Get In Touch</span>
+          <h2 className="mt-2 text-4xl font-extrabold">Let's Start a Conversation</h2>
+          <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+            Have questions or want to collaborate? We'd love to hear from you.
+          </p>
+        </div>
+
+        {/* Contact Card with Stars */}
+        <div className="flex items-center justify-center">
+          <div className="relative w-full max-w-4xl flex items-center justify-center">
+            {/* Large masked SVG (behind the card) */}
+            <div
+              className="pointer-events-none absolute right-[-6%] md:right-[-8%] top-1/2 transform -translate-y-1/2 z-10"
+              style={{ width: 420, height: 420, filter: "drop-shadow(0 24px 60px rgba(255,140,0,0.06))" }}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">{/* Large masked SVG (behind the card) */}
               <defs>
                 <clipPath className=" " id="eduaiClip">
                   <path d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z" />
@@ -188,6 +238,7 @@ export default function ContactSection() {
             />
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
