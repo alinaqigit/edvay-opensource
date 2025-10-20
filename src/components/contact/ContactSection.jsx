@@ -7,13 +7,14 @@ gsap.registerPlugin(ScrollTrigger);
 export default function ContactSection() {
   const sectionRef = useRef(null);
   const starGroupRef = useRef(null);
-  const coastTimer = useRef(null);
+  const topLeftStarRef = useRef(null);
 
   useLayoutEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
     const star = starGroupRef.current;
+    const topLeftStar = topLeftStarRef.current;
     const section = sectionRef.current;
     if (!star || !section) return;
 
@@ -33,30 +34,27 @@ export default function ContactSection() {
         // map progress to degrees (gentle)
         const deg = self.progress * 720; // 2 turns in view
         gsap.set(star, { rotation: deg });
-        if (coastTimer.current) { clearTimeout(coastTimer.current); coastTimer.current = null; }
+        // Sync top-left star with same rotation
+        if (topLeftStar) {
+          gsap.set(topLeftStar, { rotation: deg });
+        }
       },
       onEnter() {
         gsap.to(star, { rotation: "+=160", duration: 0.45, ease: "power2.out" });
+        if (topLeftStar) {
+          gsap.to(topLeftStar, { rotation: "+=160", duration: 0.45, ease: "power2.out" });
+        }
       },
       onLeaveBack() {
         gsap.to(star, { rotation: 0, duration: 0.8, ease: "power2.out" });
+        if (topLeftStar) {
+          gsap.to(topLeftStar, { rotation: 0, duration: 0.8, ease: "power2.out" });
+        }
       },
     });
 
-    const onScroll = () => {
-      if (coastTimer.current) clearTimeout(coastTimer.current);
-      coastTimer.current = setTimeout(() => {
-        // gentle coast when user stops
-        gsap.to(star, { rotation: "+=360", duration: 4, ease: "power2.out" });
-        coastTimer.current = null;
-      }, 220);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       trigger.kill();
-      window.removeEventListener("scroll", onScroll);
-      if (coastTimer.current) clearTimeout(coastTimer.current);
     };
   }, []);
 
@@ -116,6 +114,37 @@ export default function ContactSection() {
               boxShadow: "0 24px 60px rgba(15,23,42,0.08), 0 12px 40px rgba(255,140,0,0.04)"
             }}
           >
+            {/* Small star beside "Get in touch" heading */}
+            <div
+              className="pointer-events-none absolute -top-4 -left-24 z-30"
+              style={{ width: 120, height: 120 }}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <clipPath id="smallStarClip">
+                    <path d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z" />
+                  </clipPath>
+                </defs>
+
+                <g ref={topLeftStarRef} style={{ transformOrigin: "50% 50%" }}>
+                  <rect x="0" y="0" width="256" height="256" fill="#FB923C" clipPath="url(#smallStarClip)" />
+                  <path
+                    d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z"
+                    fill="none"
+                    stroke="rgba(255,140,0,0.12)"
+                    strokeWidth="4"
+                    clipPath="url(#smallStarClip)"
+                  />
+                  <g transform="translate(128,128)" fill="#FB923C" stroke="#FF8C00" strokeOpacity="0.14" strokeWidth="6" strokeLinecap="round">
+                    <line x1="0" y1="-36" x2="0" y2="-80" />
+                    <line x1="36" y1="0" x2="80" y2="0" />
+                    <line x1="0" y1="36" x2="0" y2="80" />
+                    <line x1="-36" y1="0" x2="-80" y2="0" />
+                  </g>
+                </g>
+              </svg>
+            </div>
             <div className="p-8 md:p-12">
               <h3 className="text-3xl font-extrabold mb-2" style={{ fontFamily: "Poppins, Inter, sans-serif" }}>
                 Get in touch

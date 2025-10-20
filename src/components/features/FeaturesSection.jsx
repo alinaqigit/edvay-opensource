@@ -101,6 +101,7 @@ export default function BentoFeatures() {
           start: "top 85%",
           end: "top 40%",
           scrub: 1,
+          once: true,
         },
       });
     });
@@ -111,7 +112,7 @@ export default function BentoFeatures() {
   }, []);
 
   return (
-    <section aria-label="Features – Bento" className="py-24">
+    <section id="features-section" aria-label="Features – Bento" className="py-24 bg-orange-50">
       <div className="container mx-auto px-4">
         <div className="mb-8">
           <span className="text-sm font-semibold text-orange-600">Futureproof</span>
@@ -287,7 +288,7 @@ export default function BentoFeatures() {
 
               {/* Chat-like conversation display with dotted background */}
               <div 
-                className="mt-6 flex-1 flex flex-col space-y-3 rounded-lg p-4 overflow-hidden bg-dot-black"
+                className="mt-12 flex-1 flex flex-col space-y-3 rounded-lg p-4 overflow-hidden bg-dot-black"
                 style={{
                   backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.1) 1px, transparent 1px)',
                   backgroundSize: '20px 20px',

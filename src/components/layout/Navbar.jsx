@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -13,15 +15,43 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const location = useLocation();
+  // Handle smooth scroll to section
+  const handleSectionClick = (sectionId) => {
+    setOpen(false);
+    
+    // If on home page, just scroll to section
+    if (location.pathname === "/") {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      // Navigate to home and scroll to section
+      navigate("/", { state: { scrollTo: sectionId } });
+    }
+  };
+
+  // Handle scroll to section on page load if state is passed
+  useEffect(() => {
+    const state = location.state;
+    if (state?.scrollTo) {
+      const timer = setTimeout(() => {
+        const element = document.getElementById(state.scrollTo);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [location]);
   
   const navLeft = [
     { label: "Home", to: "/" },
     { label: "About", to: "/about" },
   ];
   const navRight = [
-    { label: "Features", to: "/features" },
-    { label: "Contact", to: "/contact" },
+    { label: "Features", action: () => handleSectionClick("features-section") },
+    { label: "Contact", action: () => handleSectionClick("contact") },
   ];
 
   return (
@@ -87,16 +117,25 @@ export default function Navbar() {
               <ul className="hidden sm:flex items-center gap-2">
                 {navRight.map((item) => (
                   <li key={item.label}>
-                    <Link
-                      to={item.to}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition
-                        ${location.pathname === item.to 
-                          ? 'text-orange-600 bg-orange-50' 
-                          : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
-                        }`}
-                    >
-                      {item.label}
-                    </Link>
+                    {item.action ? (
+                      <button
+                        onClick={item.action}
+                        className="px-3 py-2 rounded-lg text-sm font-medium transition text-slate-700 hover:text-orange-600 hover:bg-orange-50 bg-transparent border-none cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ) : (
+                      <Link
+                        to={item.to}
+                        className={`px-3 py-2 rounded-lg text-sm font-medium transition
+                          ${location.pathname === item.to 
+                            ? 'text-orange-600 bg-orange-50' 
+                            : 'text-slate-700 hover:text-orange-600 hover:bg-orange-50'
+                          }`}
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -127,7 +166,7 @@ export default function Navbar() {
       >
         <div className="bg-white/75 backdrop-blur-md border border-white/60 rounded-2xl p-4 shadow-md">
           <div className="flex flex-col gap-2">
-            {[...navLeft, ...navRight].map((item) => (
+            {navLeft.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
@@ -140,6 +179,30 @@ export default function Navbar() {
               >
                 {item.label}
               </Link>
+            ))}
+            {navRight.map((item) => (
+              <React.Fragment key={item.label}>
+                {item.action ? (
+                  <button
+                    onClick={item.action}
+                    className="block w-full text-left px-3 py-2 rounded-lg transition text-slate-800 hover:bg-orange-50 hover:text-orange-600 bg-transparent border-none cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ) : (
+                  <Link
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className={`block px-3 py-2 rounded-lg transition
+                      ${location.pathname === item.to 
+                        ? 'text-orange-600 bg-orange-50' 
+                        : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'
+                      }`}
+                  >
+                    {item.label}
+                  </Link>
+                )}
+              </React.Fragment>
             ))}
           </div>
         </div>
