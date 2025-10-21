@@ -1,7 +1,10 @@
 // src/components/contact/ContactSection.jsx
-import React, { useRef, useLayoutEffect } from "react";
+import React, { useRef, useLayoutEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import emailjs from '@emailjs/browser';
+import { EMAILJS_CONFIG } from '../../config/emailjs';
+
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ContactSection() {
@@ -12,6 +15,64 @@ export default function ContactSection() {
   const lastScrollYRef = useRef(0);
   const rotationRef = useRef(0);
   const animationFrameRef = useRef(null);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    from_name: '',
+    from_email: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Basic validation
+    if (!formData.from_name || !formData.from_email || !formData.message) {
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(null), 3000);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      // Send email using EmailJS
+      await emailjs.send(
+        EMAILJS_CONFIG.SERVICE_ID,
+        EMAILJS_CONFIG.TEMPLATE_ID,
+        formData,
+        EMAILJS_CONFIG.PUBLIC_KEY
+      );
+
+      // Success!
+      setSubmitStatus('success');
+      setFormData({ from_name: '', from_email: '', message: '' }); // Clear form
+      
+      // Hide success message after 5 seconds
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } catch (error) {
+      console.error('EmailJS Error:', error);
+      setSubmitStatus('error');
+      
+      // Hide error message after 5 seconds
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   useLayoutEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -203,21 +264,63 @@ export default function ContactSection() {
                 Questions, collabs, or feedback? Drop a message — we reply within 1–2 days.
               </p>
 
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+              <form className="space-y-4" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <input aria-label="Name" name="name" placeholder="Name" className="input-field" />
-                  <input aria-label="Email" name="email" placeholder="Email" className="input-field" />
+                  <input 
+                    aria-label="Name" 
+                    name="from_name" 
+                    placeholder="Name" 
+                    className="input-field"
+                    value={formData.from_name}
+                    onChange={handleChange}
+                    required
+                    disabled={isSubmitting}
+                  />
+                  <input 
+                    aria-label="Email" 
+                    name="from_email" 
+                    type="email"
+                    placeholder="Email" 
+                    className="input-field"
+                    value={formData.from_email}
+                    onChange={handleChange}
+                    required
+                    disabled={isSubmitting}
+                  />
                 </div>
 
-                <textarea aria-label="Message" name="message" placeholder="Your message..." rows="5" className="input-field w-full"></textarea>
+                <textarea 
+                  aria-label="Message" 
+                  name="message" 
+                  placeholder="Your message..." 
+                  rows="5" 
+                  className="input-field w-full"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  disabled={isSubmitting}
+                ></textarea>
+
+                {/* Status Messages */}
+                {submitStatus === 'success' && (
+                  <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">
+                    ✅ Message sent successfully! We'll get back to you soon.
+                  </div>
+                )}
+                {submitStatus === 'error' && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                    ❌ Failed to send message. Please try again or email us directly.
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between gap-4">
                   <button
                     type="submit"
-                    className="px-6 py-3 rounded-lg text-white font-semibold shadow-sm"
+                    disabled={isSubmitting}
+                    className="px-6 py-3 rounded-lg text-white font-semibold shadow-sm transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
                     style={{ background: "linear-gradient(90deg,#FF8C00,#FF7A00)" }}
                   >
-                    Send Message
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                   </button>
                   <div className="text-xs text-slate-500">We respect your privacy.</div>
                 </div>
