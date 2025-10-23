@@ -1,3 +1,5 @@
+const CTA_URL = 'https://edu-ai-lac.vercel.app/'; // replace with your redirect URL
+
 function HeroContent() {
   return (
     <div className="relative z-10 text-center max-w-4xl px-6">
@@ -11,9 +13,14 @@ function HeroContent() {
        EduAI helps middle-schoolers learn smarter with lessons, quizzes, and help tailored just for them.
       </p>
       
-      <button className="px-10 py-4 bg-orange-500 text-white text-lg font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg hover:shadow-xl">
+      <a
+        href={CTA_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-block px-10 py-4 bg-orange-500 text-white text-lg font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg hover:shadow-xl"
+      >
         Begin Your Journey
-      </button>
+      </a>
     </div>
   );
 }
