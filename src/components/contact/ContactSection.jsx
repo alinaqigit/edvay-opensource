@@ -312,12 +312,12 @@ export default function ContactSection() {
                 {/* Status Messages */}
                 {submitStatus === 'success' && (
                   <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">
-                    ✅ Message sent successfully! We'll get back to you soon.
+                     Message sent successfully! We'll get back to you soon.
                   </div>
                 )}
                 {submitStatus === 'error' && (
                   <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-                    ❌ Failed to send message. Please try again or email us directly.
+                     Failed to send message. Please try again or email us directly.
                   </div>
                 )}
 
