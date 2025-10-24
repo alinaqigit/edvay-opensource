@@ -49,11 +49,19 @@ export default function ContactSection() {
     setSubmitStatus(null);
 
     try {
+      // Prepare template params and include reply_to explicitly so the email's Reply-To is the visitor
+      const templateParams = {
+        ...formData,
+        reply_to: formData.from_email,
+        // Ensure the recipient is set (useful if your EmailJS template uses a variable for the "To" field)
+        to_email: 'f25608062@nutech.edu.pk',
+      };
+
       // Send email using EmailJS
       await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
         EMAILJS_CONFIG.TEMPLATE_ID,
-        formData,
+        templateParams,
         EMAILJS_CONFIG.PUBLIC_KEY
       );
 
