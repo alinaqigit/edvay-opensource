@@ -330,7 +330,7 @@ export default function ContactSection() {
                     className="px-6 py-3 rounded-lg text-white font-semibold shadow-sm transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
                     style={{ background: "linear-gradient(90deg,#FF8C00,#FF7A00)" }}
                   >
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
+                    {isSubmitting ? 'Sending...' : 'Send'}
                   </button>
                   <div className="text-xs text-slate-500">We respect your privacy.</div>
                 </div>
