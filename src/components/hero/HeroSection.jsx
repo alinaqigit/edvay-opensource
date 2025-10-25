@@ -194,7 +194,7 @@ const objects = [
     <section 
       ref={heroRef}
       // On small screens add a bit more top padding so content isn't too cramped
-  className="relative my-16 sm:min-h-screen min-h-0 flex items-start sm:items-center justify-center pt-12 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
+  className="relative my-16 sm:my-0 sm:min-h-screen min-h-0 flex items-start sm:items-center justify-center pt-12 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
     >
       {/* Floating Objects */}
       {objects.map((obj) => (
