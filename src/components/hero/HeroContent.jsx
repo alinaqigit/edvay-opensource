@@ -3,7 +3,7 @@ const CTA_URL = 'https://edu-ai-lac.vercel.app/'; // replace with your redirect 
 function HeroContent() {
   return (
   <div className="relative z-10 text-center max-w-4xl px-6 mt-12 sm:mt-0">
-  <h1 className="text-5xl sm:text-6xl md:text-8xl font-black leading-tight sm:leading-tight mb-5 sm:mb-6">
+  <h1 className="text-5xl  sm:text-6xl md:text-8xl font-black leading-tight sm:leading-tight mb-5 sm:mb-6">
         Turn <span className="text-orange-500">Study</span>
         <br />
         into <span className="text-orange-500">Progress.</span>

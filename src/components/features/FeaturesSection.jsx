@@ -126,9 +126,10 @@ export default function BentoFeatures() {
         <div className="features-grid" ref={gridRef}>
           {/* Smart topic understanding - IMPROVED VERSION */}
           <div className="fancy-card fancy-card-hoverable grid-smart p-6">
-            <div className="flex flex-row h-full justify-between items-stretch gap-4">
+            {/* Stack vertically on small screens, side-by-side on sm+ */}
+            <div className="flex flex-col sm:flex-row h-full justify-between items-stretch gap-4">
               {/* LEFT SIDE: Text Content */}
-              <div className="flex-1 flex flex-col justify-between">
+              <div className="flex-1 flex flex-col justify-between text-center sm:text-left">
                 <div>
                   <h3 className="text-3xl font-extrabold text-slate-800 tracking-normal mb-3">Smart topic <br /> Understanding</h3>
 
@@ -139,7 +140,7 @@ export default function BentoFeatures() {
               </div>
 
               {/* RIGHT SIDE: Compact Form Fields */}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 mt-4 sm:mt-0">
                 <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
                   <ToneLikeField id="grade" label="Grade" placeholder="e.g. Grade 7" color="red" />
                   <ToneLikeField id="subject" label="Subject" placeholder="e.g. Science" color="blue" />
