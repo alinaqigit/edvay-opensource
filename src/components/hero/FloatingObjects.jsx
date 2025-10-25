@@ -8,25 +8,25 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
   let mobileSize = '';
 
   switch (id) {
-    case 1: // robot -> right side of heading
-      mobilePosition = 'top-25 left-6';
+    case 1: // robot -> left side of heading
+      mobilePosition = 'top-8 left-4';
+      mobileSize = 'w-24 h-24';
+      break;
+    case 2: // brain -> right side of heading
+      mobilePosition =  'top-40 right-8';
       mobileSize = 'w-20 h-20';
       break;
-    case 2: // brain -> left side of heading
-      mobilePosition = 'top-40 left-6';
+    case 3: // pencil -> below subheading (right)
+      mobilePosition = 'top-10 right-4';
       mobileSize = 'w-16 h-16';
       break;
-    case 3: // pencil -> below subheading (right)
-      mobilePosition = 'top-30 right-10';
-      mobileSize = 'w-14 h-14';
-      break;
     case 4: // openbook -> below subheading (left)
-      mobilePosition = 'top-40 right-6';
-      mobileSize = 'w-20 h-16';
+      mobilePosition = 'top-40 left-8';
+      mobileSize = 'w-24 h-20';
       break;
-    case 5: // bookImg -> hidden on small screens per request
-      mobilePosition = '';
-      mobileSize = '';
+    case 5: // bookImg -> show on small screens as well (center-right lower area)
+      mobilePosition = 'top-64 right-30';
+      mobileSize = 'w-20 h-20';
       break;
     default:
       mobilePosition = 'top-10 right-4';
