@@ -145,20 +145,23 @@ function Footer() {
                                 href="#" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="Twitter"
+                                target='blank'
                             >
                                 <Twitter className="w-5 h-5" />
                             </a>
                             <a 
-                                href="#" 
+                                href="https://www.linkedin.com/company/edu-ai-o/" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="LinkedIn"
+                                target='blank'
                             >
                                 <Linkedin className="w-5 h-5" />
                             </a>
                             <a 
-                                href="#" 
+                                href="https://www.instagram.com/edu.aio/?igsh=ZHUwM2ZyZTk4aWFm" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="Instagram"
+                                target='blank'
                             >
                                 <Instagram className="w-5 h-5" />
                             </a>
@@ -166,6 +169,7 @@ function Footer() {
                                 href="#" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="Email"
+                                target='blank'
                             >
                                 <Mail className="w-5 h-5" />
                             </a>

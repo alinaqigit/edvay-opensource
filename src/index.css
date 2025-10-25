@@ -236,3 +236,18 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .fancy-card, .fancy-card-hoverable { transition: none !important; transform: none !important; }
 }
+
+/* Safety-net to prevent horizontal page overflow (use sparingly) */
+html, body {
+    overflow-x: hidden;
+}
+
+/* Target react-fast-marquee generated nodes (they use rfm-* classnames) to prevent internal overflow
+     This clamps sizes and hides overflow when the library generates extra internal wrappers. */
+[class*="rfm-"] {
+    /* keep overflow hidden to avoid page scrollbars from internal wrappers,
+         but avoid forcing max-height so tall text doesn't get clipped */
+    overflow: hidden !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}

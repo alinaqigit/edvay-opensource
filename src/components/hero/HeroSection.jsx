@@ -25,7 +25,7 @@ const objects = [
     id: 1, 
     src: robot, 
     position: 'top-[12%] left-[22%]', 
-    size: 'w-56 h-56',  // Increased from w-36
+    size: 'w-28 h-28 sm:w-56 sm:h-56',  // smaller on mobile, larger on sm+
     rotation: 0,
     side: 'left',
     delay: 1
@@ -34,7 +34,7 @@ const objects = [
     id: 2, 
     src: brain, 
     position: 'bottom-12 left-[25%]', 
-    size: 'w-40 h-40',  // Increased from w-28  
+    size: 'w-24 h-24 sm:w-40 sm:h-40',  // smaller on mobile
     rotation: 0,
     side: 'left',
     delay: 2
@@ -45,7 +45,7 @@ const objects = [
     id: 3, 
     src: pencilImg, 
     position: 'top-32 right-[22%]', 
-    size: 'w-56 h-56',  // Increased from w-36
+    size: 'w-28 h-28 sm:w-56 sm:h-56',  // smaller on mobile
     rotation: 20,  // Adjusted to a subtle tilt
     side: 'right',
     delay: 3
@@ -54,7 +54,7 @@ const objects = [
     id: 4, 
     src: openbook, 
     position: 'bottom-10 right-[30%]', 
-    size: 'w-52 h-52',  // Increased from w-40
+    size: 'w-52 h-52',
     rotation: 0,
 
     side: 'right',
@@ -66,7 +66,7 @@ const objects = [
     id: 5, 
     src: bookImg, 
     position: 'top-[72%] right-[42%]', 
-    size: 'w-40 h-40',  // Increased from w-28
+    size: 'w-40 h-40',
     rotation: 0,
     side: 'center',
     delay: 6
@@ -74,6 +74,11 @@ const objects = [
 ];
 
   useLayoutEffect(() => {
+    // If we're on a small screen, skip GSAP animations for performance and because
+    // illustrations are hidden via CSS (we don't need to animate them).
+    const isSmall = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
+    if (isSmall) return;
+
     // Store reference to hero triggers to avoid killing them from other components
     const heroTriggers = [];
     
@@ -84,7 +89,7 @@ const objects = [
       }
     });
 
-    const ctx = gsap.context(() => {
+  const ctx = gsap.context(() => {
       objects.forEach((obj) => {
         const element = document.querySelector(`#object-${obj.id}`);
         
@@ -188,7 +193,8 @@ const objects = [
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
+      // On small screens add a bit more top padding so content isn't too cramped
+  className="relative my-16 sm:min-h-screen min-h-0 flex items-start sm:items-center justify-center pt-12 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
     >
       {/* Floating Objects */}
       {objects.map((obj) => (

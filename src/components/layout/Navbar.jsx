@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 
@@ -14,6 +14,32 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // refs for mobile accessibility
+  const firstMobileLinkRef = useRef(null);
+
+  // Manage focus + escape key + body scroll lock when mobile menu is open
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+
+    if (open) {
+      // lock scroll
+      const previous = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      // focus first link
+      setTimeout(() => {
+        firstMobileLinkRef.current?.focus();
+      }, 50);
+      window.addEventListener("keydown", onKey);
+
+      return () => {
+        document.body.style.overflow = previous;
+        window.removeEventListener("keydown", onKey);
+      };
+    }
+  }, [open]);
 
   // Handle smooth scroll to section
   const handleSectionClick = (sectionId) => {
@@ -56,9 +82,9 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-4 top-6 z-50  flex justify-center pointer-events-none boxshadow-lg">
+  <header className="fixed inset-x-2 sm:inset-x-4 top-6 z-50 flex justify-center pointer-events-none boxshadow-lg">
         <nav
-          className={`pointer-events-auto w-full max-w-3xl
+          className={`pointer-events-auto w-full max-w-[calc(100%-1rem)] sm:max-w-3xl mx-auto box-border
             transition-all duration-300 ease-out
             ${scrolled ? "backdrop-blur-sm bg-white/70" : "backdrop-blur-md bg-white/65"}
             border border-white/60 rounded-3xl px-4 py-2`}
@@ -92,7 +118,7 @@ export default function Navbar() {
             </ul>
 
             {/* center logo */}
-            <div className="flex-1 flex justify-center items-center">
+            <div className="flex-1 flex justify-start sm:justify-center items-center">
               <Link to="/" className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center"
@@ -106,7 +132,7 @@ export default function Navbar() {
                     EDU
                   </span>
                 </div>
-                <span className="text-slate-800 font-semibold text-base" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
+                <span className="text-slate-800 font-semibold text-base pl-2 sm:pl-0" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
                   <strong className="font-extrabold">EduAI</strong>
                 </span>
               </Link>
@@ -144,6 +170,8 @@ export default function Navbar() {
               <button
                 className="sm:hidden inline-flex p-2 rounded-lg bg-white/30 hover:bg-white/40 border border-white/40"
                 aria-label="Toggle menu"
+                aria-expanded={open}
+                aria-controls="mobile-menu"
                 onClick={() => setOpen((v) => !v)}
               >
                 <svg className="w-5 h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -161,14 +189,33 @@ export default function Navbar() {
 
       {/* Mobile dropdown overlay */}
       <div
-        className={`fixed inset-x-4 top-[92px] z-40 sm:hidden transition-all duration-300 ${open ? "opacity-100 max-h-60" : "opacity-0 max-h-0 pointer-events-none"}`}
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        className={`fixed inset-x-2 sm:inset-x-4 top-[92px] z-40 sm:hidden transition-all duration-300 ${open ? "opacity-100 max-h-96" : "opacity-0 max-h-0 pointer-events-none"}`}
         aria-hidden={!open}
       >
         <div className="bg-white/75 backdrop-blur-md border border-white/60 rounded-2xl p-4 shadow-md">
+          {/* Logo at top of mobile menu */}
+          <div className="mb-3 flex items-center justify-center">
+            <Link to="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
+              <div
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                style={{
+                  background: "linear-gradient(135deg, rgba(255,175,64,0.10), rgba(255,140,0,0.06))",
+                }}
+              >
+                <span className="text-orange-600 font-extrabold text-sm tracking-tight select-none" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
+                  EDU
+                </span>
+              </div>
+            </Link>
+          </div>
           <div className="flex flex-col gap-2">
-            {navLeft.map((item) => (
+            {navLeft.map((item, idx) => (
               <Link
                 key={item.label}
+                ref={idx === 0 ? firstMobileLinkRef : null}
                 to={item.to}
                 onClick={() => setOpen(false)}
                 className={`block px-3 py-2 rounded-lg text-sm font-bold transition
@@ -209,7 +256,7 @@ export default function Navbar() {
       </div>
 
       {/* prefers-reduced-motion */}
-      <style jsx>{`
+      <style>{`
         @media (prefers-reduced-motion: reduce) {
           nav,
           .transition-all {
