@@ -37,24 +37,42 @@ html {
     scroll-behavior: smooth;
 }
 
-/* ============================================
-   CUSTOM SCROLLBAR
-   ============================================ */
-::-webkit-scrollbar {
-    width: 10px;
+/* Subtle neutral scrollbar: sleek, modern, and colorless.
+     - Thin track, rounded thumb with neutral semi-transparent gray.
+     - Applies to WebKit browsers (Chrome/Edge/Safari) and sets a thin native style for Firefox.
+     - Keeps contrast low and avoids bright accent colors so the UI stays minimal.
+*/
+
+/* WebKit (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
 }
 
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
+*::-webkit-scrollbar-track {
+    background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #ff6b9d, #c471ed);
-    border-radius: 10px;
+*::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.18);
+    border-radius: 9999px;
+    border: 2px solid transparent; /* provides padding so the thumb doesn't touch edges */
+    background-clip: padding-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(to bottom, #ff5a8c, #b360dc);
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,0,0,0.28);
+}
+
+/* Firefox */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.18) transparent;
+}
+
+/* Respect reduced-contrast / high-contrast preferences — don't override native styles */
+@media (prefers-contrast: more) {
+    *::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.32) !important; }
 }
 
 /* ============================================

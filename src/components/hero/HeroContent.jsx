@@ -9,7 +9,7 @@ function HeroContent() {
         into <span className="text-orange-500">Progress.</span>
       </h1>
 
-      <p className="text-base sm:text-lg md:text-2xl text-gray-700 mb-6 sm:mb-8 font-serif italic max-w-3xl mx-auto leading-relaxed my-12 sm:mt-0">
+      <p className="text-base  sm:text-lg md:text-2xl text-gray-700 mb-6 sm:mb-8 font-serif italic max-w-3xl mx-auto leading-relaxed my-12 sm:mt-0">
         EduAI helps middle-schoolers learn smarter with lessons, quizzes, and personalised help tailored just for them.
       </p>
 

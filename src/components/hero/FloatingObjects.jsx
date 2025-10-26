@@ -13,7 +13,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobileSize = 'w-24 h-24';
       break;
     case 2: // brain -> right side of heading
-      mobilePosition =  'top-40 right-8';
+      mobilePosition =  'top-48 right-8';
       mobileSize = 'w-20 h-20';
       break;
     case 3: // pencil -> below subheading (right)
@@ -21,12 +21,12 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobileSize = 'w-16 h-16';
       break;
     case 4: // openbook -> below subheading (left)
-      mobilePosition = 'top-40 left-8';
+      mobilePosition = 'top-48 left-8';
       mobileSize = 'w-24 h-20';
       break;
     case 5: // bookImg -> show on small screens as well (center-right lower area)
-      mobilePosition = 'top-64 right-30';
-      mobileSize = 'w-20 h-20';
+          mobilePosition = '';
+          mobileSize = '';
       break;
     default:
       mobilePosition = 'top-10 right-4';
