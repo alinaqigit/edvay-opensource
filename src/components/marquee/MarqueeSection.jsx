@@ -21,6 +21,7 @@ function MarqueeSection() {
     gradientWidth: 60,
     fontSize: 20,
     containerHeight: 100,
+    marqueeWidth: "100%",
   });
 
   useEffect(() => {
@@ -29,11 +30,16 @@ function MarqueeSection() {
 
     const compute = () => {
       const width = el.clientWidth || window.innerWidth;
-      const fontSize = Math.round(Math.max(14, Math.min(30, width * 0.04)));
+      // On mobile, use slightly larger font for better readability; on desktop scale normally
+      const fontSizeCalc = width < 420 ? width * 0.028 : width * 0.04;
+      const fontSize = Math.round(Math.max(13, Math.min(30, fontSizeCalc)));
       const gapPx = Math.round(fontSize * GAP_MULTIPLIER);
-      // ensure extra breathing room on very small screens
-      const adjustedGap = width < 420 ? Math.max(gapPx, 36) : gapPx;
-      const containerHeight = Math.ceil(fontSize * 3.5);
+      // enforce even larger gap on mobile screens to ensure clear separation and prevent cutting
+      const adjustedGap = width < 420 ? Math.max(80, gapPx) : width < 640 ? Math.max(gapPx, 56) : gapPx;
+      // Adjust container height: smaller for mobile, larger for desktop
+      const containerHeight = width < 640 ? Math.ceil(fontSize * 2.5) : Math.ceil(fontSize * 4.2);
+      // On mobile, increase marquee width to fit all phrases with gaps
+      const marqueeWidth = width < 640 ? "120%" : "100%";
 
       const baseSpeed = 60;
       const speed =
@@ -53,6 +59,7 @@ function MarqueeSection() {
         gradientWidth,
         fontSize,
         containerHeight,
+        marqueeWidth,
       });
     };
 
@@ -67,7 +74,7 @@ function MarqueeSection() {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { speed, gapPx, gradient, gradientWidth, fontSize, containerHeight } =
+  const { speed, gapPx, gradient, gradientWidth, fontSize, containerHeight, marqueeWidth } =
     settings;
 
   return (
@@ -81,7 +88,7 @@ function MarqueeSection() {
     >
       <div
         className="w-full overflow-hidden"
-        style={{ height: containerHeight, minHeight: 80 }}
+        style={{ height: containerHeight, minHeight: 80, width: marqueeWidth }}
       >
         <Marquee
           gradient={gradient}
