@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import logo from "../../assets/logo.jpg";
 
 
 
@@ -120,18 +121,11 @@ export default function Navbar() {
             {/* center logo */}
             <div className="flex-1 flex justify-start sm:justify-center items-center">
               <Link to="/" className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center"
-                  style={{
-                    background: "linear-gradient(135deg, rgba(255,175,64,0.10), rgba(255,140,0,0.06))",
-                    boxShadow: "inset 0 -6px 16px rgba(255,140,0,0.03)",
-                  }}
-                >
-                  {/* bold text badge — replace with SVG if you have one */}
-                  <span className="text-orange-600 font-extrabold text-sm tracking-tight select-none" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
-                    EDU
-                  </span>
-                </div>
+                <img 
+                  src={logo} 
+                  alt="EduAI Logo" 
+                  className="w-12 h-12 object-contain rounded-xl shadow-md" 
+                />
                 <span className="text-slate-800 font-semibold text-base pl-2 sm:pl-0" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
                   <strong className="font-extrabold">EduAI</strong>
                 </span>
@@ -199,16 +193,11 @@ export default function Navbar() {
           {/* Logo at top of mobile menu */}
           <div className="mb-3 flex items-center justify-center">
             <Link to="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{
-                  background: "linear-gradient(135deg, rgba(255,175,64,0.10), rgba(255,140,0,0.06))",
-                }}
-              >
-                <span className="text-orange-600 font-extrabold text-sm tracking-tight select-none" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
-                  EDU
-                </span>
-              </div>
+              <img 
+                src={logo} 
+                alt="EduAI Logo" 
+                className="w-10 h-10 object-contain rounded-lg shadow-md" 
+              />
             </Link>
           </div>
           <div className="flex flex-col gap-2">

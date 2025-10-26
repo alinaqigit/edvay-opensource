@@ -1,4 +1,5 @@
 import { Heart, Twitter, Linkedin, Instagram, Mail } from 'lucide-react';
+import logo from '../../assets/logo.jpg';
 
 function Footer() {
     return (
@@ -131,9 +132,16 @@ function Footer() {
                 <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
                     {/* Left Side - Brand */}
                     <div>
-                        <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-                            EduAI
-                        </h2>
+                        <div className="flex items-center gap-3 mb-4">
+                            <img 
+                                src={logo} 
+                                alt="EduAI Logo" 
+                                className="w-16 h-16 object-contain rounded-xl shadow-md" 
+                            />
+                            <h2 className="text-3xl md:text-4xl font-black text-slate-900">
+                                EduAI
+                            </h2>
+                        </div>
                         <p className="text-slate-600 text-base md:text-lg leading-relaxed max-w-md mb-6 font-serif italic">
                             Empowering students with AI-driven learning tools to enhance understanding, 
                             boost productivity, and achieve academic excellence in the modern era.
