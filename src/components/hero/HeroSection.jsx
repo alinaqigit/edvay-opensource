@@ -195,7 +195,7 @@ function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="relative my-8 sm:my-0 sm:min-h-screen min-h-[85vh] flex items-center justify-center py-16 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
+      className="relative  sm:min-h-screen min-h-[85vh] flex items-center justify-center py-16 sm:pt-10 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
     >
       {/* Floating Objects */}
       {objects.map((obj) => (
