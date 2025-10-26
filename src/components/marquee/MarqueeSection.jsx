@@ -3,11 +3,11 @@ import Marquee from "react-fast-marquee";
 
 const phrases = [
   "AI Tutor",
-  "Adaptive",
+
   "Interactive",
   "EdTech",
   "Digital",
-  "Personalized",
+
   "Smart Learning",
 ];
 
