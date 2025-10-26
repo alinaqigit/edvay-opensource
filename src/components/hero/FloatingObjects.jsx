@@ -14,7 +14,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobileSize = 'w-28 h-28';
       break;
     case 2: // brain -> below subheading (right)
-      mobilePosition =  'bottom-24 right-8';
+      mobilePosition =  'bottom-28 right-8';
       // slightly smaller brain
       mobileSize = 'w-24 h-24';
       break;
@@ -24,7 +24,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobileSize = 'w-20 h-20';
       break;
     case 4: // openbook -> below subheading (left)
-      mobilePosition = 'bottom-24 left-8';
+      mobilePosition = 'bottom-28 left-8';
       // slightly reduce open book size on mobile
       mobileSize = 'w-28 h-24';
       break;
@@ -54,7 +54,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
           src={src}
           alt="Illustration"
           loading="lazy"
-          className="w-full  h-full object-contain"
+          className="w-full h-full object-contain"
         />
       </div>
 
