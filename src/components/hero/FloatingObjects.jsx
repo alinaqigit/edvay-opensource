@@ -9,24 +9,29 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
 
   switch (id) {
     case 1: // robot -> left side of heading
-      mobilePosition = 'top-8 left-4';
-      mobileSize = 'w-24 h-24';
+      mobilePosition = 'top-[32%] left-4';
+      // slightly smaller robot on mobile for better fit
+      mobileSize = 'w-28 h-28';
       break;
     case 2: // brain -> below subheading (right)
-      mobilePosition =  'top-48 right-8';
+      mobilePosition =  'bottom-28 right-8';
+      // slightly smaller brain
+      mobileSize = 'w-24 h-24';
+      break;
+    case 3: // pencil -> right side of heading
+      mobilePosition = 'top-[35%] right-4';
+      // pencil slightly smaller for mobile
       mobileSize = 'w-20 h-20';
       break;
-    case 3: // pencil -> right side of heading 
-      mobilePosition = 'top-10 right-4';
-      mobileSize = 'w-16 h-16';
-      break;
     case 4: // openbook -> below subheading (left)
-      mobilePosition = 'top-48 left-8';
-      mobileSize = 'w-24 h-20';
+      mobilePosition = 'bottom-28 left-8';
+      // slightly reduce open book size on mobile
+      mobileSize = 'w-28 h-24';
       break;
     case 5: // bookImg -> show on small screens as well (center-right lower area)
-          mobilePosition = '';
-          mobileSize = '';
+      // make the book visible on mobile in the lower-right area (slightly smaller)
+      mobilePosition = 'bottom-4 right-36';
+      mobileSize = 'w-28 h-28';
       break;
     default:
       mobilePosition = 'top-10 right-4';
@@ -49,7 +54,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
           src={src}
           alt="Illustration"
           loading="lazy"
-          className="w-full h-full object-contain"
+          className="w-full  h-full object-contain"
         />
       </div>
 
@@ -65,7 +70,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
             src={src}
             alt=""
             loading="lazy"
-            className="w-full h-full object-contain"
+            className="w-full  h-full object-contain"
           />
         </div>
       )}

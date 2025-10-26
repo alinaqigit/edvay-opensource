@@ -1,24 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
-import Marquee from 'react-fast-marquee';
+import React, { useEffect, useRef, useState } from "react";
+import Marquee from "react-fast-marquee";
 
 const phrases = [
-  "AI Tutor",
-  "Adaptive",
-  "Interactive",
-  "EdTech",
-  "Digital",
-  // add more phrases to test
+  "EdTech  ",
+  "Digital  ",
+  "Smart Learning  "
 ];
 
 function MarqueeSection() {
   const containerRef = useRef(null);
   const [settings, setSettings] = useState({
     speed: 60,
-    gapPx: 24,
+    gapPx: 50,
     gradient: true,
     gradientWidth: 60,
     fontSize: 22,
-    containerHeight: 80
+    containerHeight: 80,
   });
 
   useEffect(() => {
@@ -28,48 +25,56 @@ function MarqueeSection() {
     const compute = () => {
       const width = el.clientWidth || window.innerWidth;
 
-      // compute a responsive fontSize from width (you can tweak coefficients)
-      // clamp between 12 and 26 px
-      const fontSize = Math.round(Math.max(12, Math.min(26, width * 0.035)));
+      // increase font-size slightly for mobile + make height flexible
+      const fontSize = Math.round(
+        Math.max(14, Math.min(28, width * 0.045))
+      );
 
-      // lineHeight multiplier + vertical padding (so nothing gets clipped)
-      const lineHeight = 1.2;
-      const verticalPadding = 12; // top+bottom total padding
-      const containerHeight = Math.ceil(fontSize * lineHeight + verticalPadding);
+      const gapPx = Math.round(fontSize * 2.4); // spacing between words
+      const containerHeight = Math.ceil(fontSize * 2.2); // more breathing space
 
-      // gap proportional to font size (keeps spacing consistent)
-      const gapPx = Math.round(fontSize * 1.2); // tweak multiplier for more/less spacing
-
-      // speed adjustment so items don't look too slow/fast on tiny screens
       const baseSpeed = 60;
-      const speed = width < 420 ? Math.round(baseSpeed * 0.6)
-                 : width < 640 ? Math.round(baseSpeed * 0.8)
-                 : baseSpeed;
+      const speed =
+        width < 420
+          ? Math.round(baseSpeed * 0.6)
+          : width < 640
+          ? Math.round(baseSpeed * 0.8)
+          : baseSpeed;
 
-      // gradient off for very small widths (saves visual clipping)
       const gradient = width >= 640;
       const gradientWidth = gradient ? 60 : 0;
 
-      setSettings({ speed, gapPx, gradient, gradientWidth, fontSize, containerHeight });
+      setSettings({
+        speed,
+        gapPx,
+        gradient,
+        gradientWidth,
+        fontSize,
+        containerHeight,
+      });
     };
 
     compute();
     const ro = new ResizeObserver(compute);
     ro.observe(el);
-    window.addEventListener('orientationchange', compute);
+    window.addEventListener("orientationchange", compute);
     return () => {
       ro.disconnect();
-      window.removeEventListener('orientationchange', compute);
+      window.removeEventListener("orientationchange", compute);
     };
   }, []);
 
-  const { speed, gapPx, gradient, gradientWidth, fontSize, containerHeight } = settings;
+  const { speed, gapPx, gradient, gradientWidth, fontSize, containerHeight } =
+    settings;
 
   return (
     <div
       ref={containerRef}
-      className="w-full pt-4 pb-2 overflow-hidden"
-      style={{ background: 'linear-gradient(90deg,#fb923c,#fb923c,#f97316)' }}
+      className="w-full overflow-hidden"
+      style={{
+        background: "linear-gradient(90deg,#fb923c,#f97316)",
+        padding: "12px 0",
+      }}
     >
       <div className="w-full overflow-hidden" style={{ height: containerHeight }}>
         <Marquee
@@ -79,33 +84,30 @@ function MarqueeSection() {
           speed={speed}
           pauseOnHover={true}
           className="h-full"
-          style={{ overflow: 'hidden' }}
+          style={{ overflow: "hidden" }}
         >
           {phrases.map((phrase, index) => (
             <div
               key={index}
-              // use inline marginRight for predictable gaps
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                height: '100%',
-                marginRight: gapPx,
+                display: "inline-flex",
+                alignItems: "center",
                 flexShrink: 0,
-                whiteSpace: 'nowrap'
+                whiteSpace: "nowrap",
+                marginRight: gapPx,
               }}
             >
               <span
                 className="font-bold text-white"
                 style={{
                   fontFamily: "'Poppins','Inter', sans-serif",
-                  display: 'inline-block',
-                  fontSize: fontSize,
-                  lineHeight: 1.15,
-                  padding: '4px 0',
-                  textTransform: 'none'
+                  display: "inline-block",
+                  fontSize,
+                  lineHeight: 1.4, // gives room vertically
+                  padding: "4px 0",
                 }}
               >
-                ✦ {phrase} ✦
+                {phrase}   ✦   
               </span>
             </div>
           ))}

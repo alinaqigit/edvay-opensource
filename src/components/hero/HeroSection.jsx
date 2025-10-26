@@ -19,11 +19,51 @@ function HeroSection() {
 
   // Define object positions and properties
   const objects = [
-    { id: 1, src: robot, position: 'top-[12%] left-[22%]', size: 'w-28 h-28 sm:w-56 sm:h-56', rotation: 0, side: 'left', delay: 1 },
-    { id: 2, src: brain, position: 'bottom-12 left-[25%]', size: 'w-24 h-24 sm:w-40 sm:h-40', rotation: 0, side: 'left', delay: 2 },
-    { id: 3, src: pencilImg, position: 'top-32 right-[22%]', size: 'w-28 h-28 sm:w-56 sm:h-56', rotation: 20, side: 'right', delay: 3 },
-    { id: 4, src: openbook, position: 'bottom-10 right-[30%]', size: 'w-52 h-52', rotation: 0, side: 'right', delay: 4 },
-    { id: 5, src: bookImg, position: 'top-[72%] right-[42%]', size: 'w-40 h-40', rotation: 0, side: 'center', delay: 6 }
+    { 
+      id: 1, 
+      src: robot, 
+      position: 'top-[8%] left-[15%] sm:top-[12%] sm:left-[22%]', 
+      size: 'w-16 h-16 sm:w-56 sm:h-56', 
+      rotation: 0, 
+      side: 'left', 
+      delay: 1 
+    },
+    { 
+      id: 2, 
+      src: brain, 
+      position: 'bottom-[15%] left-[8%] sm:bottom-12 sm:left-[25%]', 
+      size: 'w-14 h-14 sm:w-40 sm:h-40', 
+      rotation: 0, 
+      side: 'left', 
+      delay: 2 
+    },
+    { 
+      id: 3, 
+      src: pencilImg, 
+      position: 'top-[10%] right-[12%] sm:top-32 sm:right-[22%]', 
+      size: 'w-16 h-16 sm:w-56 sm:h-56', 
+      rotation: 20, 
+      side: 'right', 
+      delay: 3 
+    },
+    { 
+      id: 4, 
+      src: openbook, 
+      position: 'bottom-[18%] right-[10%] sm:bottom-10 sm:right-[30%]', 
+      size: 'w-20 h-20 sm:w-52 sm:h-52', 
+      rotation: 0, 
+      side: 'right', 
+      delay: 4 
+    },
+    { 
+      id: 5, 
+      src: bookImg, 
+      position: ' bottom-[18%] right-[10%] sm:top-[72%] sm:right-[42%]', 
+      size: 'w-40 h-40', 
+      rotation: 0, 
+      side: 'center', 
+      delay: 6 
+    }
   ];
 
   useLayoutEffect(() => {
@@ -110,20 +150,14 @@ function HeroSection() {
               const element = getVisibleObject(obj.id);
               if (!element) return;
 
-              gsap.to(element, { y: '+=8', duration: 2.2, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: obj.delay * 0.08 });
+              // Gentler floating animation on mobile
+              gsap.to(element, { y: '+=5', duration: 2.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: obj.delay * 0.08 });
 
-              // Use the same directions and magnitudes as desktop so mobile
-              // scroll gives the same 'parting' feel. Be aware this may be
-              // heavier on low-end devices; we kept transforms only.
-              // Use viewport-relative end so the animation has room to play
-              // even when the hero section is short on mobile.
               const mobileConfig = {
                 scrollTrigger: {
                   trigger: heroRef.current,
-                  // start when hero top hits viewport top
                   start: 'top top',
-                  // play over ~70% of viewport height so scroll causes progress
-                  end: `+=${Math.round(window.innerHeight * 0.7)}`,
+                  end: `+=${Math.round(window.innerHeight * 0.8)}`,
                   scrub: 2,
                   toggleActions: 'play reverse play reverse',
                   markers: false,
@@ -132,15 +166,13 @@ function HeroSection() {
                 ease: 'power2.out'
               };
 
-              // On mobile, push each object toward the outer screen edge on its side
-              // so they "part ways" more clearly. Left-side objects go further left,
-              // right-side objects go further right, and the center-right book goes right.
+              // Subtler mobile animations - objects move less aggressively
               const mobileAnimations = {
-                1: { x: '-40vw', y: '-2vh', rotation: -15, scale: 0.85, opacity: 1 },
-                2: { x: '36vw', y: '20vh', rotation: 15, scale: 0.9, opacity: 1 },
-                3: { x: '40vw', y: '-8vh', rotation: obj.rotation + 25, scale: 0.95, opacity: 1 },
-                4: { x: '-36vw', y: '20vh', rotation: -10, scale: 0.8, opacity: 1 },
-                5: { y: '15vh', x: '40vw', rotation: 15, scale: 0.9, opacity: 1 }
+                1: { x: '-25vw', y: '-5vh', rotation: -10, scale: 0.7, opacity: 0.8 },
+                2: { x: '20vw', y: '14vh', rotation: 10, scale: 0.75, opacity: 0.8 },
+                3: { x: '25vw', y: '-5vh', rotation: obj.rotation + 15, scale: 0.7, opacity: 0.8 },
+                4: { x: '-22vw', y: '14vh', rotation: -8, scale: 0.7, opacity: 0.8 },
+                5: { x: '0vw', y: '12vh', rotation: 12, scale: 0.9, opacity: 0.9 }
               };
 
               const tween = gsap.fromTo(element, { x: 0, y: 0, opacity: 1, scale: 1, rotation: obj.rotation }, { ...mobileConfig, ...mobileAnimations[obj.id], duration: 1 });
@@ -163,7 +195,8 @@ function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="relative my-16 sm:my-0 sm:min-h-screen min-h-0 flex items-start sm:items-center justify-center pt-12 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
+      // Reduce top margin/padding on small screens so heading sits closer to navbar
+      className="relative mt-2 mb-8 sm:my-0 sm:min-h-screen min-h-[85vh] flex items-center justify-center pt-4 pb-10 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
     >
       {/* Floating Objects */}
       {objects.map((obj) => (
