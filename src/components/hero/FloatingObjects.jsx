@@ -12,11 +12,11 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobilePosition = 'top-8 left-4';
       mobileSize = 'w-24 h-24';
       break;
-    case 2: // brain -> right side of heading
+    case 2: // brain -> below subheading (right)
       mobilePosition =  'top-48 right-8';
       mobileSize = 'w-20 h-20';
       break;
-    case 3: // pencil -> below subheading (right)
+    case 3: // pencil -> right side of heading 
       mobilePosition = 'top-10 right-4';
       mobileSize = 'w-16 h-16';
       break;
@@ -56,6 +56,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       {/* Mobile placement: only render if we have mobilePosition and not id 5 (bookImg) */}
       {mobilePosition && (
         <div
+          id={`object-${id}`}
           className={mobileClass}
           style={{ transform: `rotate(${rotation}deg)` }}
           aria-hidden
