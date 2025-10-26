@@ -9,28 +9,28 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
 
   switch (id) {
     case 1: // robot -> left side of heading
-      mobilePosition = 'top-[32%] left-4';
+      mobilePosition = 'top-[30%] left-4';
       // slightly smaller robot on mobile for better fit
       mobileSize = 'w-28 h-28';
       break;
     case 2: // brain -> below subheading (right)
-      mobilePosition =  'bottom-28 right-8';
+      mobilePosition =  'bottom-20 right-8';
       // slightly smaller brain
       mobileSize = 'w-24 h-24';
       break;
-    case 3: // pencil -> right side of heading
-      mobilePosition = 'top-[35%] right-4';
+    case 3: // pencil -> right side of heading 
+      mobilePosition = 'top-1/3 right-4';
       // pencil slightly smaller for mobile
       mobileSize = 'w-20 h-20';
       break;
     case 4: // openbook -> below subheading (left)
-      mobilePosition = 'bottom-28 left-8';
+      mobilePosition = 'bottom-20 left-8';
       // slightly reduce open book size on mobile
       mobileSize = 'w-28 h-24';
       break;
     case 5: // bookImg -> show on small screens as well (center-right lower area)
       // make the book visible on mobile in the lower-right area (slightly smaller)
-      mobilePosition = 'bottom-4 right-36';
+      mobilePosition = 'bottom-0 right-36';
       mobileSize = 'w-28 h-28';
       break;
     default:

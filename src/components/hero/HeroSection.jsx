@@ -195,8 +195,7 @@ function HeroSection() {
   return (
     <section
       ref={heroRef}
-      // Reduce top margin/padding on small screens so heading sits closer to navbar
-      className="relative mt-2 mb-8 sm:my-0 sm:min-h-screen min-h-[85vh] flex items-center justify-center pt-4 pb-10 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
+      className="relative my-8 sm:my-0 sm:min-h-screen min-h-[85vh] flex items-center justify-center py-16 sm:pt-0 overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-pink-50"
     >
       {/* Floating Objects */}
       {objects.map((obj) => (

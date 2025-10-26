@@ -4,7 +4,7 @@ function HeroContent() {
   return (
     <div className="relative z-10 text-center max-w-4xl px-6 sm:px-6">
       {/* "The Future of Learning" Tag */}
-      <div className="inline-flex items-center gap-2 px-4 py-2 mb-0 sm:mb-8 bg-gradient-to-r from-orange-100 to-pink-100 border-2 border-orange-200 rounded-full shadow-sm">
+      <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 sm:mb-8 bg-gradient-to-r from-orange-100 to-pink-100 border-2 border-orange-200 rounded-full shadow-sm">
         <svg 
           className="w-4 h-4 text-orange-500" 
           fill="none" 
