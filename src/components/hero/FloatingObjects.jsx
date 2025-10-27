@@ -9,7 +9,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
 
   switch (id) {
     case 1: // robot -> left side of heading
-      mobilePosition = 'top-[22%] left-4';
+      mobilePosition = 'top-[16%] left-4';
       // slightly smaller robot on mobile for better fit
       mobileSize = 'w-28 h-28';
       break;
@@ -19,7 +19,7 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       mobileSize = 'w-24 h-24';
       break;
     case 3: // pencil -> right side of heading
-      mobilePosition = 'top-[25%] right-4';
+      mobilePosition = 'top-[20%] right-4';
       // pencil slightly smaller for mobile
       mobileSize = 'w-20 h-20';
       break;
