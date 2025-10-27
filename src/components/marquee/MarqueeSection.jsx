@@ -6,7 +6,7 @@ const phrases = [
   "Interactive",
   "EdTech",
   "Digital",
-  "Smart Learning",
+  "Smart Learn",
 ];
 
 function MarqueeSection() {
@@ -30,23 +30,21 @@ function MarqueeSection() {
 
     const compute = () => {
       const width = el.clientWidth || window.innerWidth;
-      // On mobile, use slightly larger font for better readability; on desktop scale normally
-      const fontSizeCalc = width < 420 ? width * 0.028 : width * 0.04;
-      const fontSize = Math.round(Math.max(13, Math.min(30, fontSizeCalc)));
+      // On mobile, use larger font for better readability; on desktop scale normally
+      const fontSizeCalc = width < 640 ? width * 0.035 : width * 0.04;
+      const fontSize = Math.round(Math.max(15, Math.min(30, fontSizeCalc)));
       const gapPx = Math.round(fontSize * GAP_MULTIPLIER);
-      // enforce even larger gap on mobile screens to ensure clear separation and prevent cutting
-      const adjustedGap = width < 420 ? Math.max(80, gapPx) : width < 640 ? Math.max(gapPx, 56) : gapPx;
-      // Adjust container height: smaller for mobile, larger for desktop
-      const containerHeight = width < 640 ? Math.ceil(fontSize * 2.5) : Math.ceil(fontSize * 4.2);
+      // Enforce larger gap on mobile screens to ensure clear separation and prevent cutting
+      const adjustedGap = width < 640 ? Math.max(100, gapPx) : gapPx;
+      // Smaller container height for mobile, larger for desktop
+      const containerHeight = width < 640 ? Math.ceil(fontSize * 2.2) : Math.ceil(fontSize * 4.2);
       // On mobile, increase marquee width to fit all phrases with gaps
-      const marqueeWidth = width < 640 ? "120%" : "100%";
+      const marqueeWidth = width < 640 ? "150%" : "100%";
 
       const baseSpeed = 60;
       const speed =
-        width < 420
-          ? Math.round(baseSpeed * 0.6)
-          : width < 640
-          ? Math.round(baseSpeed * 0.8)
+        width < 640
+          ? Math.round(baseSpeed * 0.65)
           : baseSpeed;
 
       const gradient = width >= 640;
@@ -88,7 +86,7 @@ function MarqueeSection() {
     >
       <div
         className="w-full overflow-hidden"
-        style={{ height: containerHeight, minHeight: 80, width: marqueeWidth }}
+        style={{ height: containerHeight, minHeight: 60, width: marqueeWidth }}
       >
         <Marquee
           gradient={gradient}
