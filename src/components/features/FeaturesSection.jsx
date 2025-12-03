@@ -446,7 +446,7 @@ export default function BentoFeatures() {
               </div>
               
               <div className="text-center">
-                <h3 className="text-2xl font-extrabold text-slate-800 mb-2">More features coming soon, on a regular basis!</h3>
+                <h3 className="text-2xl font-extrabold text-slate-800 mb-2">More features coming soon!</h3>
               </div>
             </div>
           </div>
