@@ -5,11 +5,11 @@ import HeroContent from './HeroContent';
 import FloatingObject from './FloatingObjects';
 
 // Import your illustrations
-import robot from '../../assets/Illustrations/robo.png';
-import brain from '../../assets/Illustrations/brain2.png';
-import pencilImg from '../../assets/Illustrations/tl.png';
-import openbook from '../../assets/Illustrations/open-book.png';
-import bookImg from '../../assets/Illustrations/books.png';
+import robot from '../../assets/Illustrations/optimized/robo.webp';
+import brain from '../../assets/Illustrations/optimized/brain2.webp';
+import pencilImg from '../../assets/Illustrations/optimized/tl.webp';
+import openbook from '../../assets/Illustrations/optimized/open-book.webp';
+import bookImg from '../../assets/Illustrations/optimized/books.webp';
 
 // Register GSAP plugin
 gsap.registerPlugin(ScrollTrigger);

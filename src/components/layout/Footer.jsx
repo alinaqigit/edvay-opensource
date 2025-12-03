@@ -1,5 +1,5 @@
 import { Heart, Twitter, Linkedin, Instagram, Mail } from 'lucide-react';
-import logo from '../../assets/logo.jpg';
+import logo from '../../assets/Illustrations/optimized/logo.webp';
 
 function Footer() {
     return (

@@ -2,8 +2,8 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import globeImg from "../../assets/Illustrations/globe.png";
-import processImg from "../../assets/Illustrations/image-processing.webp";
+import globeImg from "../../assets/Illustrations/optimized/globe.webp";
+import processImg from "../../assets/Illustrations/optimized/image-processing.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
