@@ -202,7 +202,7 @@ function HeroSection() {
       try { if (mm && typeof mm.revert === 'function') mm.revert(); } catch (e) {}
       visibleElementCache.clear();
     };
-  }, [objects]);
+  }, []); // objects is memoized with empty deps, so it never changes
 
   return (
     <section

@@ -14,19 +14,10 @@ export function useThrottle(callback, delay) {
     const now = Date.now();
     const timeSinceLastRun = now - lastRan.current;
 
+    // Pure throttling: execute immediately if enough time has passed
     if (timeSinceLastRun >= delay) {
       callback(...args);
       lastRan.current = now;
-    } else {
-      // Clear any pending timeout
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      // Schedule the function to run after the remaining time
-      timeoutRef.current = setTimeout(() => {
-        callback(...args);
-        lastRan.current = Date.now();
-      }, delay - timeSinceLastRun);
     }
   }, [callback, delay]);
 

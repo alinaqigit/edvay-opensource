@@ -118,7 +118,7 @@ export default function ContactSection() {
     };
 
     // Track scroll velocity with throttling for better performance
-    const handleScroll = useCallback(() => {
+    const handleScroll = () => {
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollYRef.current;
       
@@ -132,7 +132,7 @@ export default function ContactSection() {
         cancelAnimationFrame(animationFrameRef.current);
       }
       animationFrameRef.current = requestAnimationFrame(animateRotation);
-    }, []);
+    };
 
     const throttledScroll = useThrottle(handleScroll, 16); // ~60fps
 
@@ -167,7 +167,7 @@ export default function ContactSection() {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [throttledScroll]);
+  }, []); // Empty deps - all refs are stable
 
   return (
     <section ref={sectionRef} id="contact" className="py-24 bg-orange-50 relative">
