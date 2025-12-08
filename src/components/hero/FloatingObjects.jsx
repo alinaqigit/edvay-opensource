@@ -1,23 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { memo } from 'react';
+import { useIsMobile } from '../../hooks/useMediaQuery';
 
-function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
-  // Track whether we should render the mobile or desktop instance to avoid
-  // loading both images (browsers may still fetch images even when hidden).
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 639px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    // Attach listener in a compatible way across browsers
-    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', update);
-    else mq.addListener(update);
-    return () => {
-      if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', update);
-      else mq.removeListener(update);
-    };
-  }, []);
+const FloatingObject = memo(function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
+  // Use shared media query hook to avoid duplicate listeners
+  const isMobile = useIsMobile();
 
   // Mobile-specific positions & sizes (only shown on small screens)
   let mobilePosition = '';
@@ -94,6 +80,6 @@ function FloatingObject({ id, src, position, size, delay, rotation = 0 }) {
       />
     </div>
   );
-}
+});
 
 export default FloatingObject;

@@ -79,6 +79,8 @@ export default function BentoFeatures() {
     const cards = gridRef.current?.querySelectorAll(".fancy-card");
     if (!cards) return;
 
+    const triggers = [];
+
     cards.forEach((card, index) => {
       // Alternate left and right animations
       const isFromLeft = index % 2 === 0;
@@ -91,7 +93,7 @@ export default function BentoFeatures() {
       });
 
       // Smooth and gentle animation
-      gsap.to(card, {
+      const tween = gsap.to(card, {
         x: 0,
         opacity: 1,
         duration: 1.5,
@@ -104,10 +106,16 @@ export default function BentoFeatures() {
           once: true,
         },
       });
+
+      // Store trigger for cleanup
+      if (tween.scrollTrigger) {
+        triggers.push(tween.scrollTrigger);
+      }
     });
 
     return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      // Kill only the triggers created in this component
+      triggers.forEach((trigger) => trigger.kill());
     };
   }, []);
 

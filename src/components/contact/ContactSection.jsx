@@ -1,9 +1,10 @@
 // src/components/contact/ContactSection.jsx
-import React, { useRef, useLayoutEffect, useState } from "react";
+import React, { useRef, useLayoutEffect, useState, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import emailjs from '@emailjs/browser';
 import { EMAILJS_CONFIG } from '../../config/emailjs';
+import { useThrottle } from '../../hooks/useThrottle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,8 +117,8 @@ export default function ContactSection() {
       }
     };
 
-    // Track scroll velocity
-    const handleScroll = () => {
+    // Track scroll velocity with throttling for better performance
+    const handleScroll = useCallback(() => {
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollYRef.current;
       
@@ -131,7 +132,9 @@ export default function ContactSection() {
         cancelAnimationFrame(animationFrameRef.current);
       }
       animationFrameRef.current = requestAnimationFrame(animateRotation);
-    };
+    }, []);
+
+    const throttledScroll = useThrottle(handleScroll, 16); // ~60fps
 
     // ScrollTrigger for entrance animation
     const trigger = ScrollTrigger.create({
@@ -153,18 +156,18 @@ export default function ContactSection() {
       },
     });
 
-    // Add scroll listener
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Add scroll listener with throttling
+    window.addEventListener("scroll", throttledScroll, { passive: true });
     lastScrollYRef.current = window.scrollY;
 
     return () => {
       trigger.kill();
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", throttledScroll);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, []);
+  }, [throttledScroll]);
 
   return (
     <section ref={sectionRef} id="contact" className="py-24 bg-orange-50 relative">
