@@ -50,7 +50,7 @@ export default function Navbar() {
   }, [open]);
 
   // Handle smooth scroll to section
-  const handleSectionClick = (sectionId) => {
+  const handleSectionClick = useCallback((sectionId) => {
     setOpen(false);
     
     // If on home page, just scroll to section
@@ -63,7 +63,7 @@ export default function Navbar() {
       // Navigate to home and scroll to section
       navigate("/", { state: { scrollTo: sectionId } });
     }
-  };
+  }, [location.pathname, navigate]);
 
   // Handle scroll to section on page load if state is passed
   useEffect(() => {

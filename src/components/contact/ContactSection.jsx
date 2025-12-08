@@ -27,16 +27,16 @@ export default function ContactSection() {
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
 
   // Handle input changes
-  const handleChange = (e) => {
+  const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-  };
+  }, []);
 
   // Handle form submission
-  const handleSubmit = async (e) => {
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     
     // Basic validation
@@ -81,7 +81,7 @@ export default function ContactSection() {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [formData]);
 
   useLayoutEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
