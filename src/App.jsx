@@ -4,6 +4,7 @@ import Home from './pages/home';
 import About from './pages/about';
 import Features from './pages/features';
 import Contact from './pages/contact';
+import Auth from './pages/auth';
 
 function App() {
     return (
@@ -14,6 +15,7 @@ function App() {
                     <Route path="/about" element={<About />} />
                     <Route path="/features" element={<Features />} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/auth" element={<Auth />} />
                 </Routes>
             </Layout>
         </Router>
