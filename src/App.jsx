@@ -9,15 +9,22 @@ import Auth from './pages/auth';
 function App() {
     return (
         <Router>
-            <Layout>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/features" element={<Features />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/auth" element={<Auth />} />
-                </Routes>
-            </Layout>
+            <Routes>
+                <Route path="/auth" element={<Auth />} />
+                <Route
+                    path="/*"
+                    element={
+                        <Layout>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/about" element={<About />} />
+                                <Route path="/features" element={<Features />} />
+                                <Route path="/contact" element={<Contact />} />
+                            </Routes>
+                        </Layout>
+                    }
+                />
+            </Routes>
         </Router>
     );
 }
