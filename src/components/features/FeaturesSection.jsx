@@ -134,7 +134,7 @@ export default function BentoFeatures() {
 
                 </div>
                 <p className="text-base md:text-lg text-slate-600 font-medium leading-relaxed max-w-prose">
-                  Students enter grade, subject and topic and then EduAI automatically tailors explanations to their learning level.
+                  Students enter grade, subject and topic and then Edvay automatically tailors explanations to their learning level.
                 </p>
               </div>
 

@@ -96,7 +96,7 @@ export default function AuthSection() {
           <span className="text-sm font-semibold text-orange-600">Begin Your Journey</span>
           <h2 className="mt-2 text-4xl font-extrabold">Welcome Back</h2>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            Sign in to continue your learning adventure with EduAI.
+            Sign in to continue your learning adventure with Edvay.
           </p>
         </div>
 
@@ -111,19 +111,19 @@ export default function AuthSection() {
             >
               <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">{/* Large masked SVG (behind the card) */}
               <defs>
-                <clipPath className=" " id="eduaiClip">
+                <clipPath className=" " id="edvayClip">
                   <path d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z" />
                 </clipPath>
               </defs>
 
               <g ref={starGroupRef} style={{ transformOrigin: "50% 50%" }}>
-                <rect x="0" y="0" width="256" height="256" fill="#FB923C" clipPath="url(#eduaiClip)" />
+                <rect x="0" y="0" width="256" height="256" fill="#FB923C" clipPath="url(#edvayClip)" />
                 <path
                   d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z"
                   fill="none"
                   stroke="rgba(255,140,0,0.12)"
                   strokeWidth="4"
-                  clipPath="url(#eduaiClip)"
+                  clipPath="url(#edvayClip)"
                 />
                 <g transform="translate(128,128)" fill="#FB923C" stroke="#FF8C00" strokeOpacity="0.14" strokeWidth="6" strokeLinecap="round">
                   <line x1="0" y1="-36" x2="0" y2="-80" />
