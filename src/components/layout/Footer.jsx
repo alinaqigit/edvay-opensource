@@ -135,11 +135,11 @@ function Footer() {
                         <div className="flex items-center gap-3 mb-4">
                             <img 
                                 src={logo} 
-                                alt="EduAI Logo" 
+                                alt="Edvay Logo" 
                                 className="w-16 h-16 object-contain rounded-xl shadow-md" 
                             />
                             <h2 className="text-3xl md:text-4xl font-black text-slate-900">
-                                EduAI
+                                Edvay
                             </h2>
                         </div>
                         <p className="text-slate-600 text-base md:text-lg leading-relaxed max-w-md mb-6 font-serif italic">
@@ -158,7 +158,7 @@ function Footer() {
                                 <Twitter className="w-5 h-5" />
                             </a>
                             <a 
-                                href="https://www.linkedin.com/company/edu-ai-o/" 
+                                href="https://www.linkedin.com/company/edvay/" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="LinkedIn"
                                 target='blank'
@@ -245,7 +245,7 @@ function Footer() {
                 {/* Bottom Bar */}
                 <div className="relative z-10 mt-12 pt-8 border-t border-slate-200">
                     <p className="text-center text-slate-600">
-                        Made with <Heart className="inline w-4 h-4 text-orange-500 fill-orange-500" /> by EduAI Team © 2025
+                        Made with <Heart className="inline w-4 h-4 text-orange-500 fill-orange-500" /> by Edvay Team © 2025
                     </p>
                 </div>
 
