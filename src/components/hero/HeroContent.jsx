@@ -1,4 +1,4 @@
-const CTA_URL = 'https://edu-ai-lac.vercel.app/'; 
+import { Link } from 'react-router-dom';
 
 function HeroContent() {
   return (
@@ -13,15 +13,13 @@ function HeroContent() {
         EduAI helps middle-schoolers learn smarter with lessons, quizzes, and personalised help tailored just for them.
       </p>
       
-      <a
-        href={CTA_URL}
-        target="_blank"
-        rel="noopener noreferrer"
+      <Link
+        to="/auth"
         className="block sm:inline-block w-full sm:w-auto px-6 py-3 sm:py-4 bg-orange-500 text-white text-base sm:text-lg font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg hover:shadow-xl text-center mt-6 sm:mt-8"
         aria-label="Begin Your Journey"
       >
         Begin Your Journey
-      </a>
+      </Link>
     </div>
   );
 }
