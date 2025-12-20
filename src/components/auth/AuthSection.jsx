@@ -105,7 +105,7 @@ export default function AuthSection() {
           <div className="relative w-full max-w-4xl flex items-center justify-center">
             {/* Large masked SVG (behind the card) */}
             <div
-              className="pointer-events-none absolute right-[-6%] md:right-[-8%] top-1/2 transform -translate-y-1/2 z-10"
+              className="hidden md:block pointer-events-none absolute right-[-6%] md:right-[-8%] top-1/2 transform -translate-y-1/2 z-10"
               style={{ width: 420, height: 420, filter: "drop-shadow(0 24px 60px rgba(255,140,0,0.06))" }}
               aria-hidden="true"
             >
