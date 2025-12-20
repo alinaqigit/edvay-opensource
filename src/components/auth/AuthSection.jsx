@@ -2,7 +2,7 @@
 import React, { useRef, useLayoutEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { login } from "../../services/authService";
+import { login, signup } from "../../services/authService";
 import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,10 +12,14 @@ export default function AuthSection() {
   const starGroupRef = useRef(null);
   const topLeftStarRef = useRef(null);
 
+  const [isLoginView, setIsLoginView] = useState(true);
+
   // Form state
   const [formData, setFormData] = useState({
+    name: '',
     email: '',
     password: '',
+    confirmPassword: ''
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,11 +41,17 @@ export default function AuthSection() {
   // Validate form data
   const validateForm = () => {
     const newErrors = {};
+    if (!isLoginView && !formData.name.trim()) {
+      newErrors.name = "Please enter your name.";
+    }
     if (!isValidEmail(formData.email)) {
       newErrors.email = "Please enter a valid email address.";
     }
     if (!isPasswordStrongEnough(formData.password)) {
       newErrors.password = "Password must be at least 8 characters long.";
+    }
+    if (!isLoginView && formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match.";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -59,10 +69,14 @@ export default function AuthSection() {
     setSubmitStatus({ type: null, message: '' });
 
     try {
-      const data = await login(formData.email, formData.password);
-
-      setSubmitStatus({ type: 'success', message: 'Login successful! Redirecting...' });
-      setFormData({ email: '', password: '' });
+      if (isLoginView) {
+        const data = await login(formData.email, formData.password);
+        setSubmitStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+      } else {
+        const data = await signup(formData.name, formData.email, formData.password);
+        setSubmitStatus({ type: 'success', message: 'Sign up successful! Redirecting...' });
+      }
+      setFormData({ name: '', email: '', password: '', confirmPassword: '' });
 
     } catch (error) {
       setSubmitStatus({ type: 'error', message: error.message || 'An unexpected error occurred.' });
@@ -94,9 +108,9 @@ export default function AuthSection() {
         {/* Section Heading */}
         <div className="mb-12 text-center">
           <span className="text-sm font-semibold text-orange-600">Begin Your Journey</span>
-          <h2 className="mt-2 text-4xl font-extrabold">Welcome Back</h2>
+          <h2 className="mt-2 text-4xl font-extrabold">{isLoginView ? 'Welcome Back' : 'Create Your Account'}</h2>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            Sign in to continue your learning adventure with Edvay.
+            {isLoginView ? 'Sign in to continue your learning adventure with Edvay.' : 'Join Edvay to start your personalized learning journey.'}
           </p>
         </div>
 
@@ -182,20 +196,36 @@ export default function AuthSection() {
               </div>
               <div className="p-8 md:p-12">
                 <h3 className="text-3xl font-extrabold mb-2" style={{ fontFamily: "Poppins, Inter, sans-serif" }}>
-                  Sign In
+                  {isLoginView ? 'Sign In' : 'Sign Up'}
                 </h3>
                 <p className="text-sm text-slate-600 mb-6">
-                  Enter your credentials to access your account.
+                  {isLoginView ? 'Enter your credentials to access your account.' : 'Fill in your details to create an account.'}
                 </p>
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
                   <div className="space-y-4">
+                    {!isLoginView && (
+                      <div>
+                        <input
+                          aria-label="Name"
+                          name="name"
+                          type="text"
+                          placeholder="Full Name"
+                          className={`input-field w-full ${errors.name ? 'border-red-500' : ''}`}
+                          value={formData.name}
+                          onChange={handleChange}
+                          required
+                          disabled={isSubmitting}
+                        />
+                        {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+                      </div>
+                    )}
                     <div>
-                      <input 
-                        aria-label="Email" 
-                        name="email" 
+                      <input
+                        aria-label="Email"
+                        name="email"
                         type="email"
-                        placeholder="Email" 
+                        placeholder="Email"
                         className={`input-field w-full ${errors.email ? 'border-red-500' : ''}`}
                         value={formData.email}
                         onChange={handleChange}
@@ -205,11 +235,11 @@ export default function AuthSection() {
                       {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                     </div>
                     <div>
-                      <input 
-                        aria-label="Password" 
-                        name="password" 
+                      <input
+                        aria-label="Password"
+                        name="password"
                         type="password"
-                        placeholder="Password" 
+                        placeholder="Password"
                         className={`input-field w-full ${errors.password ? 'border-red-500' : ''}`}
                         value={formData.password}
                         onChange={handleChange}
@@ -218,6 +248,22 @@ export default function AuthSection() {
                       />
                       {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
                     </div>
+                    {!isLoginView && (
+                      <div>
+                        <input
+                          aria-label="Confirm Password"
+                          name="confirmPassword"
+                          type="password"
+                          placeholder="Confirm Password"
+                          className={`input-field w-full ${errors.confirmPassword ? 'border-red-500' : ''}`}
+                          value={formData.confirmPassword}
+                          onChange={handleChange}
+                          required
+                          disabled={isSubmitting}
+                        />
+                        {errors.confirmPassword && <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>}
+                      </div>
+                    )}
                   </div>
 
                   {/* Status Messages */}
@@ -239,11 +285,17 @@ export default function AuthSection() {
                       className="px-6 py-3 rounded-lg text-white font-semibold shadow-sm transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
                       style={{ background: "linear-gradient(90deg,#FF8C00,#FF7A00)" }}
                     >
-                      {isSubmitting ? 'Signing In...' : 'Sign In'}
+                      {isSubmitting ? (isLoginView ? 'Signing In...' : 'Signing Up...') : (isLoginView ? 'Sign In' : 'Sign Up')}
                     </button>
-                    <a href="#" className="text-xs text-slate-500 hover:text-orange-600">Forgot Password?</a>
+                    {isLoginView && <a href="#" className="text-xs text-slate-500 hover:text-orange-600">Forgot Password?</a>}
                   </div>
                 </form>
+
+                <div className="mt-6 text-center">
+                  <button onClick={() => setIsLoginView(!isLoginView)} className="text-xs text-slate-500 hover:text-orange-600">
+                    {isLoginView ? "Don't have an account? Sign Up" : "Already have an account? Sign In"}
+                  </button>
+                </div>
               </div>
 
               {/* sheen overlay */}

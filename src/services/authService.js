@@ -23,3 +23,25 @@ export const login = async (email, password) => {
 
   return data;
 };
+
+export const signup = async (name, email, password) => {
+  const requestPayload = {
+    name,
+    email,
+    password,
+  };
+
+  // This is a mock API call. In a real application, you would have
+  // a corresponding API endpoint in your backend.
+  console.log('Signing up with:', requestPayload);
+  
+  // Simulate a successful signup after a short delay
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        user: { name, email },
+        token: 'mock-jwt-token-for-signup',
+      });
+    }, 1000);
+  });
+};
