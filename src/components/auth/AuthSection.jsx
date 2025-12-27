@@ -7,7 +7,7 @@ import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function AuthSection() {
+export default function AuthSection({ setSession }) {
   const sectionRef = useRef(null);
   const starGroupRef = useRef(null);
   const topLeftStarRef = useRef(null);
@@ -69,14 +69,15 @@ export default function AuthSection() {
     setSubmitStatus({ type: null, message: "" });
 
     try {
+      let response;
       if (isLoginView) {
-        const data = await login(formData.email, formData.password);
+        response = await login(formData.email, formData.password);
         setSubmitStatus({
           type: "success",
           message: "Login successful! Redirecting...",
         });
       } else {
-        const data = await signup(
+        response = await signup(
           formData.name,
           formData.email,
           formData.password
@@ -87,6 +88,7 @@ export default function AuthSection() {
           message: "Sign up successful! Redirecting...",
         });
       }
+      setSession(response.session)
       window.location.replace("https://edu-ai-lac.vercel.app/");
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
     } catch (error) {

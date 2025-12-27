@@ -3,7 +3,13 @@ import { SUPABASE_CONFIG } from "../config/supabase.config";
 
 const supabase = createClient(
   SUPABASE_CONFIG.URL,
-  SUPABASE_CONFIG.PUBLISHABLE_KEY
+  SUPABASE_CONFIG.PUBLISHABLE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  }
 );
 
 export const login = async (email, password) => {
@@ -13,11 +19,14 @@ export const login = async (email, password) => {
   };
 
   // try to log in the user using supabase auth
-  const session = await supabase.auth.signInWithPassword(credentials);
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.signInWithPassword(credentials);
 
   // if there was an error, thrw it
-  if (session.error) {
-    throw new Error(session.error.message);
+  if (error) {
+    throw new Error(error.message);
   }
 
   // finally return the session
@@ -32,7 +41,10 @@ export const signup = async (name, email, password) => {
   };
 
   // try to sign up the user using supabase auth
-  const session = await supabase.auth.signUp({
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.signUp({
     email: credentials.email,
     password: credentials.password,
     options: {
@@ -43,10 +55,29 @@ export const signup = async (name, email, password) => {
   });
 
   // if there was an error, thrw it
-  if (session.error) {
-    throw new Error(session.error.message);
+  if (error) {
+    throw new Error(error.message);
   }
 
   // finally return the session
   return session;
 };
+
+export const logout = async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    throw new Error(error.message);
+  }
+  return true;
+};
+
+export const getCurrentSession = async () => {
+  const userData = await supabase.auth.getSession();
+
+  return userData;
+};
+export const getCurrentUser = async () => {
+  const userData = await supabase.auth.getUser();
+
+  return userData;
+}
