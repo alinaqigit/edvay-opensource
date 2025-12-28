@@ -6,7 +6,7 @@ import Features from './pages/features';
 import Contact from './pages/contact';
 import Auth from './pages/auth';
 import { useState } from 'react';
-import { getCurrentSession } from "./services/authService";
+import { getCurrentSession, logout } from "./services/authService";
 import { useLayoutEffect } from "react";
 
 function App() {
@@ -16,9 +16,7 @@ function App() {
         const func = async () => {
             const UserData = await getCurrentSession();
             setSession(UserData.data.session);
-            console.log("Current session:", UserData.data.session);
         };
-
         func();
     }, []);
     

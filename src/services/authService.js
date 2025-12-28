@@ -76,8 +76,34 @@ export const getCurrentSession = async () => {
 
   return userData;
 };
+
 export const getCurrentUser = async () => {
   const userData = await supabase.auth.getUser();
 
   return userData;
 }
+
+export const reVerifySession = async () => {
+  /*
+    Refreshes the current session to ensure it's valid.
+  */ 
+
+  const currentSession = await getCurrentSession();
+
+  // Check if there's an active session
+  if (!currentSession.data.session) {
+    throw new Error("No active session found.");
+  }
+
+  // Refresh the session
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.refreshSession();
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  // Return the refreshed session
+  return session;
+};

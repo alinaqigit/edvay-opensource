@@ -1,18 +1,45 @@
-import React from 'react';
-import AuthSection from '../components/auth/AuthSection';
-import { useLayoutEffect } from 'react';
-
+import React from "react";
+import AuthSection from "../components/auth/AuthSection";
+import { reVerifySession } from "../services/authService";
+import { useState } from "react";
+import { useEffect } from "react";
 
 function Auth({ session, setSession }) {
-    useLayoutEffect(() => {
-    }, [session])
+    const [status, setStatus] = useState("checking");
 
-    if (session) {
-        window.location.replace("https://edu-ai-lac.vercel.app/");
-    } else 
-    return (
-        <AuthSection session={session} setSession={setSession} />
-    );
+    useEffect(() => {
+        let mounted = true;
+
+        async function verify() {
+            try {
+                const data = await reVerifySession();
+
+                setSession(data)
+                if (!mounted) return;
+
+                if (data) {
+                    window.location.replace("https://edu-ai-lac.vercel.app/");
+                } else {
+                    setStatus("unauthenticated");
+                }
+            } catch {
+                if (!mounted) return;
+                setStatus("unauthenticated");
+            }
+        }
+
+        verify();
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    if (status === "checking") {
+        return null;
+    }
+
+    return <AuthSection session={session} setSession={setSession} />;
 }
 
 export default Auth;
