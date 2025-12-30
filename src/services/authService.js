@@ -24,7 +24,7 @@ export const login = async (email, password) => {
     error,
   } = await supabase.auth.signInWithPassword(credentials);
 
-  // if there was an error, thrw it
+  // if there was an error, thorw it
   if (error) {
     throw new Error(error.message);
   }
@@ -54,7 +54,7 @@ export const signup = async (name, email, password) => {
     },
   });
 
-  // if there was an error, thrw it
+  // if there was an error, throw it
   if (error) {
     throw new Error(error.message);
   }
