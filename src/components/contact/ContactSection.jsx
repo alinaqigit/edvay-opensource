@@ -54,7 +54,7 @@ export default function ContactSection() {
         ...formData,
         reply_to: formData.from_email,
         // Ensure the recipient is set (useful if your EmailJS template uses a variable for the "To" field)
-        to_email: 'edvay.limited@gmail.com',
+        to_email: 'f25608062@nutech.edu.pk',
       };
 
       // Send email using EmailJS
@@ -168,6 +168,27 @@ export default function ContactSection() {
 
   return (
     <section ref={sectionRef} id="contact" className="py-24 bg-orange-50 relative">
+      <style>{`
+        .input-field {
+          width: 100%;
+          padding: 0.75rem 1rem;
+          border: 1px solid rgba(15, 23, 42, 0.1);
+          border-radius: 0.5rem;
+          font-size: 1rem;
+          transition: all 0.3s ease;
+          background-color: rgba(255, 255, 255, 0.5);
+        }
+        .input-field:focus {
+          outline: none;
+          border-color: #FF8C00;
+          background-color: rgba(255, 255, 255, 0.8);
+          box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.1);
+        }
+        .input-field:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      `}</style>
       <div className="container mx-auto px-4">
         {/* Section Heading */}
         <div className="mb-12 text-center">
@@ -313,13 +334,23 @@ export default function ContactSection() {
 
                 {/* Status Messages */}
                 {submitStatus === 'success' && (
-                  <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">
-                     Message sent successfully! We'll get back to you soon.
+                  <div 
+                    className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm"
+                    role="alert"
+                    aria-live="polite"
+                  >
+                    Message sent successfully! We'll get back to you soon.
                   </div>
                 )}
                 {submitStatus === 'error' && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-                     Failed to send message. Please try again or email us directly.
+                  <div 
+                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"
+                    role="alert"
+                    aria-live="polite"
+                  >
+                    {!formData.from_name || !formData.from_email || !formData.message 
+                      ? 'Please fill in all fields.' 
+                      : 'Failed to send message. Please try again or email us directly.'}
                   </div>
                 )}
 
@@ -351,7 +382,6 @@ export default function ContactSection() {
             />
           </div>
         </div>
-      </div>
       </div>
     </section>
   );
