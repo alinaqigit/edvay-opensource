@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { login, signup } from "../../services/authService";
 import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
+import PortalUrl from "../../config/portal.url";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -77,7 +78,7 @@ export default function AuthSection({ setSession }) {
           message: "Login successful! Redirecting...",
         });
       } else {
-        response = await signup(
+        session = await signup(
           formData.name,
           formData.email,
           formData.password
@@ -88,8 +89,8 @@ export default function AuthSection({ setSession }) {
           message: "Sign up successful! Redirecting...",
         });
       }
-      setSession(response.session)
-      window.location.replace("https://edu-ai-lac.vercel.app/");
+      setSession(session);
+      window.location.replace(PortalUrl);
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
     } catch (error) {
       setSubmitStatus({
@@ -398,14 +399,7 @@ export default function AuthSection({ setSession }) {
                         ? "Sign In"
                         : "Sign Up"}
                     </button>
-                    {isLoginView && (
-                      <a
-                        href="#"
-                        className="text-xs text-slate-500 hover:text-orange-600"
-                      >
-                        Forgot Password?
-                      </a>
-                    )}
+                  
                   </div>
                 </form>
 

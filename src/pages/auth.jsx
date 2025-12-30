@@ -3,6 +3,7 @@ import AuthSection from "../components/auth/AuthSection";
 import { reVerifySession } from "../services/authService";
 import { useState } from "react";
 import { useEffect } from "react";
+import { PortalUrl } from "../config/portal.url";
 
 function Auth({ session, setSession }) {
     const [status, setStatus] = useState("checking");
@@ -18,7 +19,7 @@ function Auth({ session, setSession }) {
                 if (!mounted) return;
 
                 if (data) {
-                    window.location.replace("https://edu-ai-lac.vercel.app/");
+                    window.location.replace(PortalUrl);
                 } else {
                     setStatus("unauthenticated");
                 }

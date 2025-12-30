@@ -6,7 +6,7 @@ import Features from './pages/features';
 import Contact from './pages/contact';
 import Auth from './pages/auth';
 import { useState } from 'react';
-import { getCurrentSession, logout } from "./services/authService";
+import { getCurrentSession } from "./services/authService";
 import { useLayoutEffect } from "react";
 
 function App() {
