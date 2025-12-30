@@ -54,7 +54,7 @@ export default function ContactSection() {
         ...formData,
         reply_to: formData.from_email,
         // Ensure the recipient is set (useful if your EmailJS template uses a variable for the "To" field)
-        to_email: 'f25608062@nutech.edu.pk',
+        to_email: 'edvay.limited@gmail.com',
       };
 
       // Send email using EmailJS
