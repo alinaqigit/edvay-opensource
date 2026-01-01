@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { login, signup } from "../../services/authService";
 import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
-import PortalUrl from "../../config/portal.url";
+import { PortalUrl } from "../../config/portal.url";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -399,7 +399,6 @@ export default function AuthSection({ setSession }) {
                         ? "Sign In"
                         : "Sign Up"}
                     </button>
-                  
                   </div>
                 </form>
 
