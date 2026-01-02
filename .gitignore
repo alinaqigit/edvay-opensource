@@ -67,3 +67,8 @@ public/
 # Other
 *.tsbuildinfo
 .parcel-cache
+
+./supabase/.branches
+./supabase/.migrations
+./supabase/.temp
+./supabase/config.toml
