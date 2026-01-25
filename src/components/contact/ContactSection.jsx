@@ -6,7 +6,10 @@ import emailjs from '@emailjs/browser';
 import { EMAILJS_CONFIG } from '../../config/emailjs';
 import { useThrottle } from '../../hooks/useThrottle';
 
-gsap.registerPlugin(ScrollTrigger);
+const isBrowser = typeof window !== "undefined";
+if (isBrowser) {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function ContactSection() {
   const sectionRef = useRef(null);
@@ -88,6 +91,7 @@ export default function ContactSection() {
   }, [formData]);
 
   useLayoutEffect(() => {
+    if (!isBrowser) return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
