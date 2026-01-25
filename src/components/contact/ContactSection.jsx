@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import emailjs from '@emailjs/browser';
 import { EMAILJS_CONFIG } from '../../config/emailjs';
-import { useThrottle } from '../../hooks/useThrottle';
 
 const isBrowser = typeof window !== "undefined";
 if (isBrowser) {
@@ -129,20 +128,24 @@ export default function ContactSection() {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollYRef.current;
-      
-      // Convert scroll delta to rotation velocity (adjust multiplier for speed)
-      scrollVelocityRef.current = scrollDelta * 0.5; // 0.5 = moderate rotation speed
-      
+      scrollVelocityRef.current = scrollDelta * 0.5;
       lastScrollYRef.current = currentScrollY;
-
-      // Cancel existing animation frame and start new one
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
       animationFrameRef.current = requestAnimationFrame(animateRotation);
     };
 
-    const throttledScroll = useThrottle(handleScroll, 16); // ~60fps
+    // Replaces useThrottle(handleScroll, 16) with rAF throttle
+    let isTicking = false;
+    const throttledScroll = () => {
+      if (isTicking) return;
+      isTicking = true;
+      requestAnimationFrame(() => {
+        handleScroll();
+        isTicking = false;
+      });
+    };
 
     // ScrollTrigger for entrance animation
     const trigger = ScrollTrigger.create({
