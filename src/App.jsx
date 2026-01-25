@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { lazy, Suspense, useState, useLayoutEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import Layout from './components/layout/Layout';
 import { getCurrentSession, getCurrentUser } from './services/authService';
 
@@ -8,6 +8,8 @@ const Home = lazy(() => import('./pages/home'));
 const About = lazy(() => import('./pages/about'));
 const Features = lazy(() => import('./pages/features'));
 const Contact = lazy(() => import('./pages/contact'));
+const Auth = lazy(() => import('./pages/auth'));
+const EmailConfirmation = lazy(() => import('./pages/emailConfirmation'));
 
 // Simple loading component
 function LoadingFallback() {
@@ -24,13 +26,18 @@ function LoadingFallback() {
 function App() {
     const [session, setSession] = useState({ user: null, session: null });
 
-    useLayoutEffect(() => {
-        const func = async () => {
-            const data = await getCurrentSession();
-            const user = await getCurrentUser();
-            setSession({ session: data, user });
+    useEffect(() => {
+        const initSession = async () => {
+            try {
+                const data = await getCurrentSession();
+                const user = await getCurrentUser();
+                setSession({ session: data, user });
+            } catch (error) {
+                console.error('Session initialization error:', error);
+                // Continue with null session - app should still render
+            }
         };
-        func();
+        initSession();
     }, []);
     
     return (
@@ -42,6 +49,8 @@ function App() {
                         <Route path="/about" element={<About />} />
                         <Route path="/features" element={<Features />} />
                         <Route path="/contact" element={<Contact />} />
+                        <Route path="/auth" element={<Auth session={session} setSession={setSession} />} />
+                        <Route path="/email-confirmation" element={<EmailConfirmation session={session} />} />
                     </Routes>
                 </Suspense>
             </Layout>

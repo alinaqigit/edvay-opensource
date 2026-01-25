@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Marquee from "react-fast-marquee";
-import { useDebounce } from "../../hooks/useThrottle";
 
 const phrases = [
   "AI Tutor",
@@ -25,45 +24,53 @@ function MarqueeSection() {
     marqueeWidth: "100%",
   });
 
+  // Define compute function at component level with useCallback
+  const compute = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    
+    const width = el.clientWidth || window.innerWidth;
+    // On mobile, use larger font for better readability; on desktop scale normally
+    const fontSizeCalc = width < 640 ? width * 0.035 : width * 0.04;
+    const fontSize = Math.round(Math.max(15, Math.min(30, fontSizeCalc)));
+    const gapPx = Math.round(fontSize * GAP_MULTIPLIER);
+    // Enforce larger gap on mobile screens to ensure clear separation and prevent cutting
+    const adjustedGap = width < 640 ? Math.max(100, gapPx) : gapPx;
+    // Smaller container height for mobile, larger for desktop
+    const containerHeight = width < 640 ? Math.ceil(fontSize * 2.2) : Math.ceil(fontSize * 4.2);
+    // On mobile, increase marquee width to fit all phrases with gaps
+    const marqueeWidth = width < 640 ? "150%" : "100%";
+
+    const baseSpeed = 60;
+    const speed =
+      width < 640
+        ? Math.round(baseSpeed * 0.65)
+        : baseSpeed;
+
+    const gradient = width >= 640;
+    const gradientWidth = gradient ? 60 : 0;
+
+    setSettings({
+      speed,
+      gapPx: adjustedGap,
+      gradient,
+      gradientWidth,
+      fontSize,
+      containerHeight,
+      marqueeWidth,
+    });
+  }, []);
+
   useEffect(() => {
     if (!containerRef.current) return;
     const el = containerRef.current;
 
-    const compute = useCallback(() => {
-      const width = el.clientWidth || window.innerWidth;
-      // On mobile, use larger font for better readability; on desktop scale normally
-      const fontSizeCalc = width < 640 ? width * 0.035 : width * 0.04;
-      const fontSize = Math.round(Math.max(15, Math.min(30, fontSizeCalc)));
-      const gapPx = Math.round(fontSize * GAP_MULTIPLIER);
-      // Enforce larger gap on mobile screens to ensure clear separation and prevent cutting
-      const adjustedGap = width < 640 ? Math.max(100, gapPx) : gapPx;
-      // Smaller container height for mobile, larger for desktop
-      const containerHeight = width < 640 ? Math.ceil(fontSize * 2.2) : Math.ceil(fontSize * 4.2);
-      // On mobile, increase marquee width to fit all phrases with gaps
-      const marqueeWidth = width < 640 ? "150%" : "100%";
-
-      const baseSpeed = 60;
-      const speed =
-        width < 640
-          ? Math.round(baseSpeed * 0.65)
-          : baseSpeed;
-
-      const gradient = width >= 640;
-      const gradientWidth = gradient ? 60 : 0;
-
-      setSettings({
-        speed,
-        gapPx: adjustedGap,
-        gradient,
-        gradientWidth,
-        fontSize,
-        containerHeight,
-        marqueeWidth,
-      });
-    }, []);
-
-    // Debounce the compute function to reduce calculations during resize
-    const debouncedCompute = useDebounce(compute, 150);
+    // Simple debounce without hook
+    let timeoutId = null;
+    const debouncedCompute = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(compute, 150);
+    };
 
     compute(); // Initial computation
     const ro = new ResizeObserver(debouncedCompute);
@@ -71,10 +78,11 @@ function MarqueeSection() {
     window.addEventListener("orientationchange", debouncedCompute);
 
     return () => {
+      if (timeoutId) clearTimeout(timeoutId);
       ro.disconnect();
       window.removeEventListener("orientationchange", debouncedCompute);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [compute]);
 
   const { speed, gapPx, gradient, gradientWidth, fontSize, containerHeight, marqueeWidth } =
     settings;
