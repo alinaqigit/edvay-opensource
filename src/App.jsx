@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState, useLayoutEffect } from 'react';
 import Layout from './components/layout/Layout';
+import { getCurrentSession, getCurrentUser } from './services/authService';
 
 // Lazy load route components for better initial load performance
 const Home = lazy(() => import('./pages/home'));
@@ -21,6 +22,17 @@ function LoadingFallback() {
 }
 
 function App() {
+    const [session, setSession] = useState({ user: null, session: null });
+
+    useLayoutEffect(() => {
+        const func = async () => {
+            const data = await getCurrentSession();
+            const user = await getCurrentUser();
+            setSession({ session: data, user });
+        };
+        func();
+    }, []);
+    
     return (
         <Router>
             <Layout>
