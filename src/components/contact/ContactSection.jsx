@@ -50,12 +50,16 @@ export default function ContactSection() {
     setSubmitStatus(null);
 
     try {
-      // Prepare template params and include reply_to explicitly so the email's Reply-To is the visitor
+      const recipientEmail =
+        EMAILJS_CONFIG?.TO_EMAIL ||
+        EMAILJS_CONFIG?.RECIPIENT_EMAIL ||
+        EMAILJS_CONFIG?.RECIPIENT ||
+        "";
+
       const templateParams = {
         ...formData,
         reply_to: formData.from_email,
-        // Ensure the recipient is set (useful if your EmailJS template uses a variable for the "To" field)
-        to_email: recipientEmail
+        to_email: recipientEmail,
       };
 
       // Send email using EmailJS
