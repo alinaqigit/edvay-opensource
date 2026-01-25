@@ -130,11 +130,11 @@ export default function Navbar() {
               <Link to="/" className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
                 <img 
                   src={logo} 
-                  alt="EduAI Logo" 
+                  alt="Edvay Logo" 
                   className="w-12 h-12 object-contain rounded-xl shadow-md" 
                 />
                 <span className="text-slate-800 font-semibold text-base pl-2 sm:pl-0" style={{ fontFamily: "'Poppins', 'Inter', sans-serif" }}>
-                  <strong className="font-extrabold">EduAI</strong>
+                  <strong className="font-extrabold">Edvay</strong>
                 </span>
               </Link>
             </div>
@@ -202,7 +202,7 @@ export default function Navbar() {
             <Link to="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
               <img 
                 src={logo} 
-                alt="EduAI Logo" 
+                alt="Edvay Logo" 
                 className="w-10 h-10 object-contain rounded-lg shadow-md" 
               />
             </Link>

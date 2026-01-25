@@ -1,0 +1,267 @@
+// src/components/auth/AuthSection.jsx
+import React, { useRef, useLayoutEffect, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { login } from "../../services/authService";
+import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function AuthSection() {
+  const sectionRef = useRef(null);
+  const starGroupRef = useRef(null);
+  const topLeftStarRef = useRef(null);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState({ type: null, message: '' }); // 'success' | 'error' | null
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    // Clear specific error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: null }));
+    }
+  };
+
+  // Validate form data
+  const validateForm = () => {
+    const newErrors = {};
+    if (!isValidEmail(formData.email)) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+    if (!isPasswordStrongEnough(formData.password)) {
+      newErrors.password = "Password must be at least 8 characters long.";
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return; // Stop submission if validation fails
+    }
+
+    setIsSubmitting(true);
+    setSubmitStatus({ type: null, message: '' });
+
+    try {
+      const data = await login(formData.email, formData.password);
+
+      setSubmitStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+      setFormData({ email: '', password: '' });
+
+    } catch (error) {
+      setSubmitStatus({ type: 'error', message: error.message || 'An unexpected error occurred.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  useLayoutEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const star = starGroupRef.current;
+    const topLeftStar = topLeftStarRef.current;
+    const section = sectionRef.current;
+    if (!star || !section) return;
+
+    // Kill only existing contact section triggers (if any from previous renders)
+    ScrollTrigger.getAll().forEach((t) => {
+      if (t.trigger === section) {
+        t.kill();
+      }
+    });
+  }, []);
+
+  return (
+    <section ref={sectionRef} id="auth" className="h-screen flex items-center justify-center bg-orange-50 relative">
+      <div className="container mx-auto px-4">
+        {/* Section Heading */}
+        <div className="mb-12 text-center">
+          <span className="text-sm font-semibold text-orange-600">Begin Your Journey</span>
+          <h2 className="mt-2 text-4xl font-extrabold">Welcome Back</h2>
+          <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+            Sign in to continue your learning adventure with Edvay.
+          </p>
+        </div>
+
+        {/* Auth Card with Stars */}
+        <div className="flex items-center justify-center">
+          <div className="relative w-full max-w-4xl flex items-center justify-center">
+            {/* Large masked SVG (behind the card) */}
+            <div
+              className="pointer-events-none absolute right-[-6%] md:right-[-8%] top-1/2 transform -translate-y-1/2 z-10"
+              style={{ width: 420, height: 420, filter: "drop-shadow(0 24px 60px rgba(255,140,0,0.06))" }}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">{/* Large masked SVG (behind the card) */}
+              <defs>
+                <clipPath className=" " id="edvayClip">
+                  <path d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z" />
+                </clipPath>
+              </defs>
+
+              <g ref={starGroupRef} style={{ transformOrigin: "50% 50%" }}>
+                <rect x="0" y="0" width="256" height="256" fill="#FB923C" clipPath="url(#edvayClip)" />
+                <path
+                  d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z"
+                  fill="none"
+                  stroke="rgba(255,140,0,0.12)"
+                  strokeWidth="4"
+                  clipPath="url(#edvayClip)"
+                />
+                <g transform="translate(128,128)" fill="#FB923C" stroke="#FF8C00" strokeOpacity="0.14" strokeWidth="6" strokeLinecap="round">
+                  <line x1="0" y1="-36" x2="0" y2="-80" />
+                  <line x1="36" y1="0" x2="80" y2="0" />
+                  <line x1="0" y1="36" x2="0" y2="80" />
+                  <line x1="-36" y1="0" x2="-80" y2="0" />
+                </g>
+              </g>
+              </svg>
+            </div>
+
+            {/* glassy auth card (front) */}
+            <div
+              className="relative z-20 w-full md:w-3/5 max-w-[760px]"
+              style={{
+                background: "linear-gradient(180deg, rgba(255,255,255,0.74), rgba(255,255,255,0.68))",
+                backdropFilter: "blur(20px) saturate(140%)",
+                WebkitBackdropFilter: "blur(20px) saturate(140%)",
+                borderRadius: 28,
+                border: "1px solid rgba(255,255,255,0.7)",
+                boxShadow: "0 24px 60px rgba(15,23,42,0.08), 0 12px 40px rgba(255,140,0,0.04)"
+              }}
+            >
+              {/* Small star beside "Get in touch" heading */}
+              <div
+                // Mobile: place the small star to the right of the contact card
+                // Desktop (sm+): keep the original left placement
+                className="pointer-events-none absolute -top-10 right-0 sm:-left-24 sm:right-auto z-30"
+                style={{ width: 120, height: 120 }}
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 256 256" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <clipPath id="smallStarClip">
+                      <path d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z" />
+                    </clipPath>
+                  </defs>
+
+                  <g ref={topLeftStarRef} style={{ transformOrigin: "50% 50%" }}>
+                    <rect x="0" y="0" width="256" height="256" fill="#FB923C" clipPath="url(#smallStarClip)" />
+                    <path
+                      d="M201.9018867924528,21.252830188679248L179.2,76.8L234.74716981132076,53.61509433962264L256,104.81509433962263L200.45283018867923,128L256,151.18490566037735L234.74716981132076,202.38490566037734L179.2,179.2L201.9018867924528,234.74716981132076L150.70188679245283,256L128,200.45283018867923L104.81509433962263,256L53.61509433962264,234.74716981132076L76.8,179.2L21.252830188679248,202.38490566037734L0,151.18490566037735L55.54716981132075,128L0,104.81509433962263L21.252830188679248,53.61509433962264L76.8,76.8L53.61509433962264,21.252830188679248L104.81509433962263,0L128,55.54716981132075L150.70188679245283,0L201.9018867924528,21.252830188679248Z"
+                      fill="none"
+                      stroke="rgba(255,140,0,0.12)"
+                      strokeWidth="4"
+                      clipPath="url(#smallStarClip)"
+                    />
+                    <g transform="translate(128,128)" fill="#FB923C" stroke="#FF8C00" strokeOpacity="0.14" strokeWidth="6" strokeLinecap="round">
+                      <line x1="0" y1="-36" x2="0" y2="-80" />
+                      <line x1="36" y1="0" x2="80" y2="0" />
+                      <line x1="0" y1="36" x2="0" y2="80" />
+                      <line x1="-36" y1="0" x2="-80" y2="0" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <div className="p-8 md:p-12">
+                <h3 className="text-3xl font-extrabold mb-2" style={{ fontFamily: "Poppins, Inter, sans-serif" }}>
+                  Sign In
+                </h3>
+                <p className="text-sm text-slate-600 mb-6">
+                  Enter your credentials to access your account.
+                </p>
+
+                <form className="space-y-4" onSubmit={handleSubmit}>
+                  <div className="space-y-4">
+                    <div>
+                      <input 
+                        aria-label="Email" 
+                        name="email" 
+                        type="email"
+                        placeholder="Email" 
+                        className={`input-field w-full ${errors.email ? 'border-red-500' : ''}`}
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        disabled={isSubmitting}
+                      />
+                      {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                    </div>
+                    <div>
+                      <input 
+                        aria-label="Password" 
+                        name="password" 
+                        type="password"
+                        placeholder="Password" 
+                        className={`input-field w-full ${errors.password ? 'border-red-500' : ''}`}
+                        value={formData.password}
+                        onChange={handleChange}
+                        required
+                        disabled={isSubmitting}
+                      />
+                      {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+                    </div>
+                  </div>
+
+                  {/* Status Messages */}
+                  {submitStatus.type === 'success' && (
+                    <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">
+                       {submitStatus.message}
+                    </div>
+                  )}
+                  {submitStatus.type === 'error' && (
+                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                       {submitStatus.message}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="px-6 py-3 rounded-lg text-white font-semibold shadow-sm transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
+                      style={{ background: "linear-gradient(90deg,#FF8C00,#FF7A00)" }}
+                    >
+                      {isSubmitting ? 'Signing In...' : 'Sign In'}
+                    </button>
+                    <a href="#" className="text-xs text-slate-500 hover:text-orange-600">Forgot Password?</a>
+                  </div>
+                </form>
+              </div>
+
+              {/* sheen overlay */}
+              <div
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: 28,
+                  background: "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0))",
+                  mixBlendMode: "overlay",
+                  pointerEvents: "none"
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
