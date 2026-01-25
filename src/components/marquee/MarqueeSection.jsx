@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import Marquee from "react-fast-marquee";
+import { useDebounce } from "../../hooks/useThrottle";
 
 const phrases = [
   "AI Tutor",
@@ -28,7 +29,7 @@ function MarqueeSection() {
     if (!containerRef.current) return;
     const el = containerRef.current;
 
-    const compute = () => {
+    const compute = useCallback(() => {
       const width = el.clientWidth || window.innerWidth;
       // On mobile, use larger font for better readability; on desktop scale normally
       const fontSizeCalc = width < 640 ? width * 0.035 : width * 0.04;
@@ -59,16 +60,19 @@ function MarqueeSection() {
         containerHeight,
         marqueeWidth,
       });
-    };
+    }, []);
 
-    compute();
-    const ro = new ResizeObserver(compute);
+    // Debounce the compute function to reduce calculations during resize
+    const debouncedCompute = useDebounce(compute, 150);
+
+    compute(); // Initial computation
+    const ro = new ResizeObserver(debouncedCompute);
     ro.observe(el);
-    window.addEventListener("orientationchange", compute);
+    window.addEventListener("orientationchange", debouncedCompute);
 
     return () => {
       ro.disconnect();
-      window.removeEventListener("orientationchange", compute);
+      window.removeEventListener("orientationchange", debouncedCompute);
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

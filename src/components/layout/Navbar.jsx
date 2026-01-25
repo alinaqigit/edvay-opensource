@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useThrottle } from "../../hooks/useThrottle";
 import logo from "../../assets/Illustrations/optimized/logo.webp";
 
 
@@ -10,11 +11,17 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+  // Throttled scroll handler to improve performance
+  const handleScroll = useCallback(() => {
+    setScrolled(window.scrollY > 8);
   }, []);
+
+  const throttledScroll = useThrottle(handleScroll, 100);
+
+  useEffect(() => {
+    window.addEventListener("scroll", throttledScroll, { passive: true });
+    return () => window.removeEventListener("scroll", throttledScroll);
+  }, [throttledScroll]);
 
   // refs for mobile accessibility
   const firstMobileLinkRef = useRef(null);
@@ -43,7 +50,7 @@ export default function Navbar() {
   }, [open]);
 
   // Handle smooth scroll to section
-  const handleSectionClick = (sectionId) => {
+  const handleSectionClick = useCallback((sectionId) => {
     setOpen(false);
     
     // If on home page, just scroll to section
@@ -56,7 +63,7 @@ export default function Navbar() {
       // Navigate to home and scroll to section
       navigate("/", { state: { scrollTo: sectionId } });
     }
-  };
+  }, [location.pathname, navigate]);
 
   // Handle scroll to section on page load if state is passed
   useEffect(() => {
