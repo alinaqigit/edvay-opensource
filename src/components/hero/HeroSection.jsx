@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect } from 'react';
+import { useRef, useLayoutEffect, useMemo } from 'react';
 import gsap from "gsap";
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import HeroContent from './HeroContent';
@@ -17,8 +17,8 @@ gsap.registerPlugin(ScrollTrigger);
 function HeroSection() {
   const heroRef = useRef(null);
 
-  // Define object positions and properties
-  const objects = [
+  // Memoize objects array to prevent recreation on every render
+  const objects = useMemo(() => [
     { 
       id: 1, 
       src: robot, 
@@ -64,25 +64,42 @@ function HeroSection() {
       side: 'center', 
       delay: 6 
     }
-  ];
+  ], []);
 
   useLayoutEffect(() => {
-    console.log('[GSAP DEBUG] HeroSection useLayoutEffect running. heroRef.current =', heroRef.current);
     const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let mm;
     let ctx;
 
+    // Optimized function to get visible object element - cached per id
+    const visibleElementCache = new Map();
     const getVisibleObject = (id) => {
+      // Check cache first
+      if (visibleElementCache.has(id)) {
+        const cached = visibleElementCache.get(id);
+        if (cached && cached.isConnected) return cached;
+      }
+
       const els = document.querySelectorAll(`[id="object-${id}"]`);
       if (!els || els.length === 0) return null;
+      
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
-        if (el.offsetParent !== null) return el;
+        if (el.offsetParent !== null) {
+          visibleElementCache.set(id, el);
+          return el;
+        }
         const style = window.getComputedStyle(el);
-        if (style && style.display !== 'none' && style.visibility !== 'hidden') return el;
+        if (style && style.display !== 'none' && style.visibility !== 'hidden') {
+          visibleElementCache.set(id, el);
+          return el;
+        }
       }
-      return els[0];
+      
+      const fallback = els[0];
+      visibleElementCache.set(id, fallback);
+      return fallback;
     };
 
     const init = () => {
@@ -100,18 +117,15 @@ function HeroSection() {
           try { ScrollTrigger.getAll().forEach(trigger => { if (trigger.trigger === heroRef.current) trigger.kill(); }); } catch (e) {}
 
           if (prefersReduced) {
-            console.log('[GSAP DEBUG] prefers-reduced-motion enabled; creating minimal floating animations');
             objects.forEach((obj) => {
               const el = getVisibleObject(obj.id);
               if (!el) return;
               gsap.to(el, { y: '+=6', duration: 2.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: obj.delay * 0.05 });
             });
-            try { console.log('[GSAP DEBUG] ScrollTrigger instances after reduced-motion branch:', ScrollTrigger.getAll().length); } catch (e) {}
             return () => {};
           }
 
           if (isDesktop) {
-            console.log('[GSAP DEBUG] entering desktop GSAP branch');
             objects.forEach((obj) => {
               const element = getVisibleObject(obj.id);
               if (!element) return;
@@ -138,14 +152,12 @@ function HeroSection() {
                 5: { y: '15vh', x: '-5vw', rotation: 15, scale: 0.9, opacity: 1 }
               };
 
-              const tween = gsap.fromTo(element, { x: 0, y: 0, opacity: 1, scale: 1, rotation: obj.rotation }, { ...commonConfig, ...animations[obj.id], duration: 1.5 });
-              try { console.log('[GSAP DEBUG] desktop tween for object', obj.id, 'created. scrollTrigger->', !!tween.scrollTrigger, 'registeredTriggers:', ScrollTrigger.getAll().length); } catch (e) {}
+              gsap.fromTo(element, { x: 0, y: 0, opacity: 1, scale: 1, rotation: obj.rotation }, { ...commonConfig, ...animations[obj.id], duration: 1.5 });
             });
             return () => {};
           }
 
           if (isMobile) {
-            console.log('[GSAP DEBUG] entering mobile GSAP branch');
             objects.forEach((obj) => {
               const element = getVisibleObject(obj.id);
               if (!element) return;
@@ -175,8 +187,7 @@ function HeroSection() {
                 5: { x: '0vw', y: '12vh', rotation: 12, scale: 0.9, opacity: 0.9 }
               };
 
-              const tween = gsap.fromTo(element, { x: 0, y: 0, opacity: 1, scale: 1, rotation: obj.rotation }, { ...mobileConfig, ...mobileAnimations[obj.id], duration: 1 });
-              try { console.log('[GSAP DEBUG] mobile tween for object', obj.id, 'created. scrollTrigger->', !!tween.scrollTrigger, 'registeredTriggers:', ScrollTrigger.getAll().length); } catch (e) {}
+              gsap.fromTo(element, { x: 0, y: 0, opacity: 1, scale: 1, rotation: obj.rotation }, { ...mobileConfig, ...mobileAnimations[obj.id], duration: 1 });
             });
             return () => {};
           }
@@ -189,8 +200,9 @@ function HeroSection() {
     return () => {
       try { if (ctx && typeof ctx.revert === 'function') ctx.revert(); } catch (e) {}
       try { if (mm && typeof mm.revert === 'function') mm.revert(); } catch (e) {}
+      visibleElementCache.clear();
     };
-  }, []);
+  }, []); // objects is memoized with empty deps, so it never changes
 
   return (
     <section
