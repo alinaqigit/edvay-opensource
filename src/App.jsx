@@ -6,16 +6,18 @@ import Features from './pages/features';
 import Contact from './pages/contact';
 import Auth from './pages/auth';
 import { useState } from 'react';
-import { getCurrentSession } from "./services/authService";
+import { getCurrentSession, getCurrentUser } from "./services/authService";
 import { useLayoutEffect } from "react";
+import EmailConfirmation from './pages/emailConfirmation';
 
 function App() {
-    const [session, setSession] = useState(null)
+    const [session, setSession] = useState({user: null, session: null});
 
     useLayoutEffect(() => {
         const func = async () => {
-            const UserData = await getCurrentSession();
-            setSession(UserData.data.session);
+            const data = await getCurrentSession();
+            const user = await getCurrentUser();
+            setSession({ session: data, user });
         };
         func();
     }, []);
@@ -33,6 +35,7 @@ function App() {
                                 <Route path="/about" element={<About />} />
                                 <Route path="/features" element={<Features />} />
                                 <Route path="/contact" element={<Contact />} />
+                                <Route path='/email-confirmation' element={<EmailConfirmation session={session} setSession={setSession} />} />
                             </Routes>
                         </Layout>
                     }

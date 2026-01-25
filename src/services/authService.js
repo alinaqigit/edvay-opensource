@@ -8,6 +8,7 @@ const supabase = createClient(
     auth: {
       persistSession: true,
       autoRefreshToken: true,
+      detectSessionInUrl: true,
     },
   }
 );
@@ -19,10 +20,7 @@ export const login = async (email, password) => {
   };
 
   // try to log in the user using supabase auth
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.signInWithPassword(credentials);
+  const { data, error } = await supabase.auth.signInWithPassword(credentials);
 
   // if there was an error, thorw it
   if (error) {
@@ -30,7 +28,7 @@ export const login = async (email, password) => {
   }
 
   // finally return the session
-  return session;
+  return data;
 };
 
 export const signup = async (name, email, password) => {
@@ -41,10 +39,7 @@ export const signup = async (name, email, password) => {
   };
 
   // try to sign up the user using supabase auth
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: credentials.email,
     password: credentials.password,
     options: {
@@ -60,7 +55,7 @@ export const signup = async (name, email, password) => {
   }
 
   // finally return the session
-  return session;
+  return data;
 };
 
 export const logout = async () => {
@@ -73,37 +68,35 @@ export const logout = async () => {
 
 export const getCurrentSession = async () => {
   const userData = await supabase.auth.getSession();
+  const user = await supabase.auth.getUser();
 
-  return userData;
+  return { session: userData.data.session, user: user.data.user };
 };
 
 export const getCurrentUser = async () => {
   const userData = await supabase.auth.getUser();
 
-  return userData;
-}
+  return userData.data.user;
+};
 
 export const reVerifySession = async () => {
   /*
     Refreshes the current session to ensure it's valid.
-  */ 
+  */
 
-  const currentSession = await getCurrentSession();
+  const currentSession = (await getCurrentSession()).session;
 
   // Check if there's an active session
-  if (!currentSession.data.session) {
+  if (!currentSession) {
     throw new Error("No active session found.");
   }
 
   // Refresh the session
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.refreshSession();
+  const { data, error } = await supabase.auth.refreshSession();
   if (error) {
     throw new Error(error.message);
   }
 
   // Return the refreshed session
-  return session;
+  return data;
 };

@@ -4,11 +4,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { login, signup } from "../../services/authService";
 import { isValidEmail, isPasswordStrongEnough } from "../../utils/validation";
-import PortalUrl from "../../config/portal.url";
+import { PortalUrl } from "../../config/portal.url";
+import { useNavigate } from "react-router-dom";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function AuthSection({ setSession }) {
+  const navigate = useNavigate();
   const sectionRef = useRef(null);
   const starGroupRef = useRef(null);
   const topLeftStarRef = useRef(null);
@@ -70,15 +72,19 @@ export default function AuthSection({ setSession }) {
     setSubmitStatus({ type: null, message: "" });
 
     try {
-      let response;
+      let data;
       if (isLoginView) {
-        response = await login(formData.email, formData.password);
+        data = await login(formData.email, formData.password);
         setSubmitStatus({
           type: "success",
-          message: "Login successful! Redirecting...",
+          message: "Login successful! Redirecting...", 
+          
         });
+        setSession(data);
+        window.location.replace(PortalUrl);
       } else {
-        session = await signup(
+
+        data = await signup(
           formData.name,
           formData.email,
           formData.password
@@ -88,9 +94,14 @@ export default function AuthSection({ setSession }) {
           type: "success",
           message: "Sign up successful! Redirecting...",
         });
+
+        setSession(data);
+
+        navigate(`/email-confirmation`, {
+          replace: true,
+        });
       }
-      setSession(session);
-      window.location.replace(PortalUrl);
+
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
     } catch (error) {
       setSubmitStatus({
@@ -399,7 +410,6 @@ export default function AuthSection({ setSession }) {
                         ? "Sign In"
                         : "Sign Up"}
                     </button>
-                  
                   </div>
                 </form>
 

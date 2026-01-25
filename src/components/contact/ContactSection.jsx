@@ -3,7 +3,7 @@ import React, { useRef, useLayoutEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import emailjs from '@emailjs/browser';
-import { EMAILJS_CONFIG } from '../../config/emailjs';
+import { EMAILJS_CONFIG, recipientEmail } from '../../config/emailjs';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,7 +53,12 @@ export default function ContactSection() {
       const templateParams = {
         ...formData,
         reply_to: formData.from_email,
+<<<<<<< HEAD
         to_email: process.env.REACT_APP_RECIPIENT_EMAIL || 'edvay.limited@gmail.com',
+=======
+        // Ensure the recipient is set (useful if your EmailJS template uses a variable for the "To" field)
+        to_email: recipientEmail
+>>>>>>> f0accd9018cb6a3963803fba40afc73c0a486a64
       };
 
       // Send email using EmailJS

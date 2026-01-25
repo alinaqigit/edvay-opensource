@@ -15,10 +15,10 @@ function Auth({ session, setSession }) {
             try {
                 const data = await reVerifySession();
 
-                setSession(data)
+                setSession(data);
                 if (!mounted) return;
 
-                if (data) {
+                if (data.session) {
                     window.location.replace(PortalUrl);
                 } else {
                     setStatus("unauthenticated");
