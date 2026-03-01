@@ -1,1 +1,0 @@
-export const PortalUrl = import.meta.env.VITE_PORTAL_URL;;
