@@ -1,0 +1,304 @@
+'use client';
+
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap, ScrollTrigger } from "../../lib/gsap";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const plans = [
+  {
+    name: "Starter",
+    description: "Perfect for small schools getting started with AI-powered learning",
+    price: "$499",
+    period: "/month",
+    features: [
+      "Up to 100 students",
+      "Basic AI tutoring",
+      "Subject coverage: Math & Science",
+      "Email support",
+      "Monthly progress reports",
+      "Standard dashboard"
+    ],
+    cta: "Get Started",
+    popular: false,
+    color: "blue"
+  },
+  {
+    name: "Professional",
+    description: "Ideal for growing institutions with advanced needs",
+    price: "$1,499",
+    period: "/month",
+    features: [
+      "Up to 500 students",
+      "Advanced AI tutoring",
+      "All subjects included",
+      "Voice input & output",
+      "Priority support",
+      "Detailed analytics dashboard",
+      "Custom learning paths",
+      "Parent portal access"
+    ],
+    cta: "Start Free Trial",
+    popular: true,
+    color: "orange"
+  },
+  {
+    name: "Enterprise",
+    description: "Full-scale solution for districts and large institutions",
+    price: "Custom",
+    period: "",
+    features: [
+      "Unlimited students",
+      "White-label solution",
+      "Custom AI model training",
+      "Dedicated account manager",
+      "24/7 priority support",
+      "Advanced analytics & reporting",
+      "API integration",
+      "SLA guarantee",
+      "On-premise deployment option"
+    ],
+    cta: "Contact Sales",
+    popular: false,
+    color: "purple"
+  }
+];
+
+const benefits = [
+  {
+    title: "Reduce Teacher Workload",
+    description: "Automate grading and provide instant feedback to students, freeing up teachers to focus on high-impact instruction.",
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+      </svg>
+    )
+  },
+  {
+    title: "Improve Learning Outcomes",
+    description: "Personalized AI tutoring adapts to each student's pace and learning style, improving engagement and retention.",
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    )
+  },
+  {
+    title: "Scalable Infrastructure",
+    description: "Cloud-based solution that grows with your institution without compromising performance or security.",
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+      </svg>
+    )
+  },
+  {
+    title: "Data-Driven Insights",
+    description: "Comprehensive analytics help administrators make informed decisions about curriculum and student interventions.",
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    )
+  }
+];
+
+function PricingCard({ plan, index }) {
+  const cardRef = useRef(null);
+
+  const colorMap = {
+    blue: {
+      bg: "bg-blue-50",
+      border: "border-blue-200",
+      button: "bg-blue-600 hover:bg-blue-700",
+      accent: "text-blue-600",
+      gradient: "from-blue-50 to-blue-100"
+    },
+    orange: {
+      bg: "bg-orange-50",
+      border: "border-orange-200",
+      button: "bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700",
+      accent: "text-orange-600",
+      gradient: "from-orange-50 to-orange-100"
+    },
+    purple: {
+      bg: "bg-purple-50",
+      border: "border-purple-200",
+      button: "bg-purple-600 hover:bg-purple-700",
+      accent: "text-purple-600",
+      gradient: "from-purple-50 to-purple-100"
+    }
+  };
+
+  const colors = colorMap[plan.color];
+
+  useGSAP(() => {
+    gsap.fromTo(cardRef.current, 
+      { y: 50, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: cardRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse"
+        }
+      }
+    );
+  }, { scope: cardRef });
+
+  return (
+    <div 
+      ref={cardRef}
+      className={`
+        relative flex flex-col p-6 sm:p-8 rounded-2xl border-2 transition-all duration-300
+        ${plan.popular 
+          ? `border-orange-300 bg-white shadow-xl shadow-orange-100 scale-105 z-10` 
+          : `${colors.border} bg-white/80 backdrop-blur-sm hover:shadow-lg`
+        }
+      `}
+    >
+      {plan.popular && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-md">
+          Most Popular
+        </div>
+      )}
+
+      <div className="mb-6">
+        <h3 className={`text-2xl font-extrabold ${colors.accent}`}>{plan.name}</h3>
+        <p className="mt-2 text-sm text-slate-600">{plan.description}</p>
+      </div>
+
+      <div className="mb-6">
+        <div className="flex items-baseline gap-1">
+          <span className="text-4xl font-extrabold text-slate-800">{plan.price}</span>
+          {plan.period && <span className="text-slate-500">{plan.period}</span>}
+        </div>
+      </div>
+
+      <ul className="flex-1 space-y-3 mb-8">
+        {plan.features.map((feature, idx) => (
+          <li key={idx} className="flex items-start gap-3">
+            <svg 
+              className={`w-5 h-5 ${colors.accent} flex-shrink-0 mt-0.5`} 
+              fill="currentColor" 
+              viewBox="0 0 20 20"
+            >
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+            <span className="text-sm text-slate-600">{feature}</span>
+          </li>
+        ))}
+      </ul>
+
+      <button 
+        className={`
+          w-full py-3 px-6 rounded-xl text-white font-semibold transition-all duration-300
+          ${plan.popular 
+            ? `${colors.button} shadow-lg shadow-orange-200 hover:shadow-xl hover:-translate-y-0.5` 
+            : `${colors.button} hover:shadow-md hover:-translate-y-0.5`
+          }
+        `}
+      >
+        {plan.cta}
+      </button>
+    </div>
+  );
+}
+
+function BenefitCard({ benefit, index }) {
+  const cardRef = useRef(null);
+
+  useGSAP(() => {
+    gsap.fromTo(cardRef.current,
+      { y: 30, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.6,
+        delay: index * 0.1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: cardRef.current,
+          start: "top 90%"
+        }
+      }
+    );
+  }, { scope: cardRef });
+
+  return (
+    <div 
+      ref={cardRef}
+      className="p-6 rounded-xl bg-white/60 backdrop-blur-sm border border-slate-200 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-100/50 transition-all duration-300 group"
+    >
+      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-100 to-orange-50 flex items-center justify-center text-orange-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+        {benefit.icon}
+      </div>
+      <h3 className="text-lg font-bold text-slate-800 mb-2">{benefit.title}</h3>
+      <p className="text-sm text-slate-600 leading-relaxed">{benefit.description}</p>
+    </div>
+  );
+}
+
+export default function PricingSection() {
+  const headerRef = useRef(null);
+
+  useGSAP(() => {
+    gsap.fromTo(headerRef.current,
+      { y: 30, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out"
+      }
+    );
+  }, { scope: headerRef });
+
+  return (
+    <section id="pricing" className="py-24 bg-gradient-to-br from-red-50 via-orange-50 to-pink-50 relative overflow-hidden">
+      <div className="absolute inset-0 bg-dot-black opacity-30" style={{ backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.1) 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+      
+      <div className="container mx-auto px-4 relative z-10">
+        <div ref={headerRef} className="mb-16 text-center max-w-3xl mx-auto">
+          <span className="text-sm font-semibold text-orange-600 uppercase tracking-wide">Pricing</span>
+          <h2 className="mt-2 text-4xl md:text-5xl font-extrabold">Simple, Transparent Pricing for Every Institution</h2>
+          <p className="mt-4 text-lg text-slate-600">
+            Choose the plan that fits your needs. All plans include a 14-day free trial with no credit card required.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto mb-20">
+          {plans.map((plan, index) => (
+            <PricingCard key={plan.name} plan={plan} index={index} />
+          ))}
+        </div>
+
+        <div className="text-center mb-16">
+          <h3 className="text-2xl font-extrabold text-slate-800 mb-4">Why Institutions Choose Edvay</h3>
+          <p className="text-slate-600 max-w-2xl mx-auto">
+            Join 500+ schools transforming education with AI-powered learning solutions
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          {benefits.map((benefit, index) => (
+            <BenefitCard key={benefit.title} benefit={benefit} index={index} />
+          ))}
+        </div>
+
+        <div className="mt-16 text-center">
+          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-4 p-6 bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-lg shadow-orange-100/50">
+            <p className="text-lg font-semibold text-slate-800">Need a custom solution for your district?</p>
+            <button className="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+              Talk to Sales
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
