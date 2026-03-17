@@ -5,6 +5,9 @@ import FooterClient from '../components/layout/Footer';
 export const metadata = {
   title: 'Edvay - AI-Powered Learning Platform',
   description: 'An AI-powered learning platform designed to 10x learning for the Age of AI',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({ children }) {
