@@ -6,7 +6,7 @@ export const metadata = {
   title: 'Edvay - AI-Powered Learning Platform',
   description: 'An AI-powered learning platform designed to 10x learning for the Age of AI',
   icons: {
-    icon: '/favicon.ico',
+    icon: '/images/logo.ico',
   },
 };
 
