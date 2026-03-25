@@ -1,63 +1,65 @@
 'use client';
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const plans = [
   {
-    name: "Starter",
-    description: "Perfect for small schools getting started with AI-powered learning",
-    price: "$499",
+    name: "Learner",
+    description: "Your personal AI tutor that adapts to your learning style",
+    monthlyPrice: "$19",
+    annualPrice: "$15",
     period: "/month",
+    annualNote: "Billed annually ($180/year)",
     features: [
-      "Up to 100 students",
-      "Basic AI tutoring",
-      "Subject coverage: Math & Science",
-      "Email support",
-      "Monthly progress reports",
-      "Standard dashboard"
+      "1-on-1 AI tutoring",
+      "Math, Science & Languages",
+      "Personalized study plans",
+      "Progress tracking",
+      "Mobile app access",
+      "Email support"
     ],
-    cta: "Get Started",
+    cta: "Start Free Trial",
     popular: false,
     color: "blue"
   },
   {
-    name: "Professional",
-    description: "Ideal for growing institutions with advanced needs",
-    price: "$1,499",
+    name: "Scholar",
+    description: "Unlock your full potential with advanced AI-powered features",
+    monthlyPrice: "$49",
+    annualPrice: "$39",
     period: "/month",
+    annualNote: "Billed annually ($468/year)",
     features: [
-      "Up to 500 students",
-      "Advanced AI tutoring",
+      "Everything in Learner",
       "All subjects included",
-      "Voice input & output",
+      "Voice & video tutoring",
+      "Exam prep & practice tests",
+      "Offline mode",
       "Priority support",
-      "Detailed analytics dashboard",
-      "Custom learning paths",
-      "Parent portal access"
+      "Achievement badges",
+      "Study streaks & rewards"
     ],
     cta: "Start Free Trial",
     popular: true,
     color: "orange"
   },
   {
-    name: "Enterprise",
-    description: "Full-scale solution for districts and large institutions",
+    name: "Campus",
+    description: "Full AI-powered learning solution for schools and districts",
     price: "Custom",
     period: "",
     features: [
       "Unlimited students",
-      "White-label solution",
+      "Teacher dashboard & tools",
+      "Parent portal",
       "Custom AI model training",
       "Dedicated account manager",
       "24/7 priority support",
-      "Advanced analytics & reporting",
+      "Advanced analytics",
       "API integration",
-      "SLA guarantee",
-      "On-premise deployment option"
+      "On-premise option"
     ],
     cta: "Contact Sales",
     popular: false,
@@ -106,6 +108,7 @@ const benefits = [
 
 function PricingCard({ plan, index }) {
   const cardRef = useRef(null);
+  const [isAnnual, setIsAnnual] = useState(false);
 
   const colorMap = {
     blue: {
@@ -132,6 +135,7 @@ function PricingCard({ plan, index }) {
   };
 
   const colors = colorMap[plan.color];
+  const displayPrice = isAnnual && plan.annualPrice ? plan.annualPrice : plan.monthlyPrice || plan.price;
 
   useGSAP(() => {
     gsap.fromTo(cardRef.current, 
@@ -173,10 +177,35 @@ function PricingCard({ plan, index }) {
       </div>
 
       <div className="mb-6">
-        <div className="flex items-baseline gap-1">
-          <span className="text-4xl font-extrabold text-slate-800">{plan.price}</span>
-          {plan.period && <span className="text-slate-500">{plan.period}</span>}
-        </div>
+        {plan.monthlyPrice ? (
+          <>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <span className={`text-sm font-medium ${!isAnnual ? 'text-slate-800' : 'text-slate-400'}`}>Monthly</span>
+              <button
+                onClick={() => setIsAnnual(!isAnnual)}
+                className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${isAnnual ? 'bg-orange-500' : 'bg-slate-300'}`}
+              >
+                <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${isAnnual ? 'translate-x-7' : 'translate-x-1'}`} />
+              </button>
+              <span className={`text-sm font-medium ${isAnnual ? 'text-slate-800' : 'text-slate-400'}`}>
+                Annual
+                <span className="ml-1 text-xs text-green-600 font-semibold">Save 20%</span>
+              </span>
+            </div>
+            <div className="flex items-baseline justify-center gap-1">
+              <span className="text-4xl font-extrabold text-slate-800">{displayPrice}</span>
+              <span className="text-slate-500">{plan.period}</span>
+            </div>
+            {isAnnual && plan.annualNote && (
+              <p className="text-xs text-center text-slate-500 mt-1">{plan.annualNote}</p>
+            )}
+          </>
+        ) : (
+          <div className="flex items-baseline gap-1">
+            <span className="text-4xl font-extrabold text-slate-800">{plan.price}</span>
+            {plan.period && <span className="text-slate-500">{plan.period}</span>}
+          </div>
+        )}
       </div>
 
       <ul className="flex-1 space-y-3 mb-8">
@@ -265,9 +294,9 @@ export default function PricingSection() {
       <div className="container mx-auto px-4 relative z-10">
         <div ref={headerRef} className="mb-16 text-center max-w-3xl mx-auto">
           <span className="text-sm font-semibold text-orange-600 uppercase tracking-wide">Pricing</span>
-          <h2 className="mt-2 text-4xl md:text-5xl font-extrabold">Simple, Transparent Pricing for Every Institution</h2>
+          <h2 className="mt-2 text-4xl md:text-5xl font-extrabold">Unlock Your Learning Potential</h2>
           <p className="mt-4 text-lg text-slate-600">
-            Choose the plan that fits your needs. All plans include a 14-day free trial with no credit card required.
+            Start your journey today. All plans include a 14-day free trial with no credit card required.
           </p>
         </div>
 
@@ -278,9 +307,9 @@ export default function PricingSection() {
         </div>
 
         <div className="text-center mb-16">
-          <h3 className="text-2xl font-extrabold text-slate-800 mb-4">Why Institutions Choose Edvay</h3>
+          <h3 className="text-2xl font-extrabold text-slate-800 mb-4">Why Learners & Schools Choose Edvay</h3>
           <p className="text-slate-600 max-w-2xl mx-auto">
-            Join 500+ schools transforming education with AI-powered learning solutions
+            Join 50,000+ learners and 500+ schools transforming education with AI
           </p>
         </div>
 
@@ -292,7 +321,7 @@ export default function PricingSection() {
 
         <div className="mt-16 text-center">
           <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-4 p-6 bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-lg shadow-orange-100/50">
-            <p className="text-lg font-semibold text-slate-800">Need a custom solution for your district?</p>
+            <p className="text-lg font-semibold text-slate-800">For schools & districts: Need a custom solution?</p>
             <button className="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
               Talk to Sales
             </button>
