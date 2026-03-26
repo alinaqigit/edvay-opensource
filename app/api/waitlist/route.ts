@@ -2,10 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { SUPABASE_CONFIG } from "@/lib/supabase"
 
-const supabase = createClient(
-  SUPABASE_CONFIG.URL,
-  SUPABASE_CONFIG.PUBLISHABLE_KEY,
-);
+function getSupabase() {
+  return createClient(
+    SUPABASE_CONFIG.URL,
+    SUPABASE_CONFIG.PUBLISHABLE_KEY,
+  );
+}
 
 // Generate a random referral code
 function generateReferralCode(length = 8) {
@@ -40,7 +42,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if email already exists
-    const { data: existingUser, error: checkError } = await supabase
+    const { data: existingUser, error: checkError } = await getSupabase()
       .from("waitlist")
       .select("id, referral_code")
       .ilike("email", email)
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
 
     // If referredBy is provided, validate it exists
     if (referredBy) {
-      const { data: referrer, error: referrerError } = await supabase
+      const { data: referrer, error: referrerError } = await getSupabase()
         .from("waitlist")
         .select("referral_code")
         .eq("referral_code", referredBy)
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
     const maxAttempts = 10;
 
     while (!isUnique && attempts < maxAttempts) {
-      const { data: existing } = await supabase
+      const { data: existing } = await getSupabase()
         .from("waitlist")
         .select("referral_code")
         .eq("referral_code", referralCode)
@@ -101,7 +103,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert new waitlist entry
-    const { data: newEntry, error: insertError } = await supabase
+    const { data: newEntry, error: insertError } = await getSupabase()
       .from("waitlist")
       .insert({
         name,
@@ -122,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     // If there was a referrer, increment their referral count
     if (referredBy) {
-      const { error: updateError } = await supabase.rpc(
+      const { error: updateError } = await getSupabase().rpc(
         "increment_referral_count",
         {
           code: referredBy,
@@ -131,14 +133,14 @@ export async function POST(request: NextRequest) {
 
       // If the function doesn't exist, try direct update
       if (updateError && updateError.code === "42883") {
-        const { data: referrer } = await supabase
+        const { data: referrer } = await getSupabase()
           .from("waitlist")
           .select("referral_count")
           .eq("referral_code", referredBy)
           .single();
 
         if (referrer) {
-          await supabase
+          await getSupabase()
             .from("waitlist")
             .update({ referral_count: (referrer.referral_count || 0) + 1 })
             .eq("referral_code", referredBy);
@@ -147,7 +149,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get position in waitlist
-    const { count } = await supabase
+    const { count } = await getSupabase()
       .from("waitlist")
       .select("id", { count: "exact", head: true })
       .lte("created_at", newEntry.created_at);
@@ -180,7 +182,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { data: user, error } = await supabase
+    const { data: user, error } = await getSupabase()
       .from("waitlist")
       .select("name, referral_code, referral_count, created_at")
       .ilike("email", email)
@@ -194,7 +196,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get position
-    const { count } = await supabase
+    const { count } = await getSupabase()
       .from("waitlist")
       .select("id", { count: "exact", head: true })
       .lte("created_at", user.created_at);
