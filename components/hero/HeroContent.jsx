@@ -1,18 +1,8 @@
 'use client';
 
-import { useAuth } from '../../contexts/AuthContext';
 import Link from 'next/link';
 
 function HeroContent() {
-  const { isAuthenticated } = useAuth();
-
-  const getCtaHref = () => {
-    if (isAuthenticated) {
-      return '/waitlist';
-    }
-    return '/auth?redirectTo=/waitlist';
-  };
-
   return (
     <div className="relative z-10 text-center max-w-4xl px-4 sm:px-6 py-8 sm:py-0">
       <h1 className="text-4xl sm:text-6xl md:text-8xl font-black leading-tight mb-4 sm:mb-6">
@@ -26,7 +16,7 @@ function HeroContent() {
       </p>
 
       <Link
-        href={getCtaHref()}
+        href="/waitlist"
         className="block sm:inline-block w-full sm:w-auto px-6 py-3 sm:py-4 bg-orange-500 text-white text-base sm:text-lg font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg hover:shadow-xl text-center mt-6 sm:mt-8"
         aria-label="Begin Your Journey"
       >
