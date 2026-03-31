@@ -64,7 +64,6 @@ export default function Navbar() {
   const navRight = [
     { label: "Features", action: () => scrollToSection("features-section") },
     { label: "Contact", action: () => scrollToSection("contact") },
-    { label: "Join Waitlist", href: "/waitlist", highlight: true },
   ];
 
   return (
