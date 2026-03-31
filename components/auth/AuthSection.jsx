@@ -1,18 +1,30 @@
 'use client';
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
-import { login, signup } from "../../lib/auth";
 import { isValidEmail, isPasswordStrongEnough } from "../../lib/validation";
-import { PortalUrl } from "../../lib/portal";
+import { useAuth } from "../../contexts/AuthContext";
+import { useRouter, useSearchParams } from "next/navigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function AuthSection({ setSession }) {
+export default function AuthSection() {
   const sectionRef = useRef(null);
   const starGroupRef = useRef(null);
   const topLeftStarRef = useRef(null);
+
+  const { login, signup, user, isAuthenticated } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const redirectTo = searchParams.get('redirectTo') || '/waitlist';
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      router.replace(redirectTo);
+    }
+  }, [isAuthenticated, user, router, redirectTo]);
 
   const [isLoginView, setIsLoginView] = useState(true);
 
@@ -25,6 +37,16 @@ export default function AuthSection({ setSession }) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState({ type: null, message: "" });
+
+  useEffect(() => {
+    if (user && !formData.email && !formData.name) {
+      setFormData(prev => ({
+        ...prev,
+        email: user.email || '',
+        name: user.user_metadata?.full_name || '',
+      }));
+    }
+  }, [user, formData.email, formData.name]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -66,29 +88,20 @@ export default function AuthSection({ setSession }) {
     setSubmitStatus({ type: null, message: "" });
 
     try {
-      let data;
       if (isLoginView) {
-        data = await login(formData.email, formData.password);
+        await login(formData.email, formData.password);
         setSubmitStatus({
           type: "success",
-          message: "Login successful! Redirecting...", 
+          message: "Login successful! Redirecting...",
         });
-        if (setSession) setSession(data);
-        window.location.replace(PortalUrl);
+        router.replace(redirectTo);
       } else {
-        data = await signup(
-          formData.name,
-          formData.email,
-          formData.password
-        );
-
+        await signup(formData.name, formData.email, formData.password);
         setSubmitStatus({
           type: "success",
-          message: "Sign up successful! Redirecting...",
+          message: "Sign up successful! Please check your email to confirm your account.",
         });
-
-        if (setSession) setSession(data);
-        window.location.href = "/email-confirmation";
+        router.replace('/email-confirmation');
       }
 
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
@@ -109,7 +122,6 @@ export default function AuthSection({ setSession }) {
     if (prefersReduced) return;
 
     const star = starGroupRef.current;
-    const topLeftStar = topLeftStarRef.current;
     const section = sectionRef.current;
     if (!star || !section) return;
 
@@ -136,7 +148,7 @@ export default function AuthSection({ setSession }) {
           </h2>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
             {isLoginView
-              ? "Sign in to continue your learning adventure with Edvay."
+              ? "Sign in to join our waitlist and continue your learning adventure with Edvay."
               : "Join Edvay to start your personalized learning journey."}
           </p>
         </div>

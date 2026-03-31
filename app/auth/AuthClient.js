@@ -1,43 +1,52 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { Suspense } from "react";
 import AuthSection from "../../components/auth/AuthSection";
-import { reVerifySession } from "../../lib/auth";
+import { useAuth } from "../../contexts/AuthContext";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+
+function AuthContent() {
+  const { isAuthenticated, loading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get('redirectTo') || '/waitlist';
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace(redirectTo);
+    }
+  }, [isAuthenticated, loading, router, redirectTo]);
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-orange-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-slate-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return null;
+  }
+
+  return <AuthSection />;
+}
 
 export default function AuthClient() {
-    const [session, setSession] = useState(null);
-    const [status, setStatus] = useState("checking");
-
-    useEffect(() => {
-        let mounted = true;
-
-        async function verify() {
-            try {
-                const data = await reVerifySession();
-                setSession(data);
-                if (!mounted) return;
-
-                if (data.session) {
-                    window.location.replace(process.env.NEXT_PUBLIC_PORTAL_URL || 'https://edu-ai-lac.vercel.app');
-                } else {
-                    setStatus("unauthenticated");
-                }
-            } catch {
-                if (!mounted) return;
-                setStatus("unauthenticated");
-            }
-        }
-
-        verify();
-
-        return () => {
-            mounted = false;
-        };
-    }, []);
-
-    if (status === "checking") {
-        return null;
-    }
-
-    return <AuthSection session={session} setSession={setSession} />;
+  return (
+    <Suspense fallback={
+      <div className="h-screen flex items-center justify-center bg-orange-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-slate-600">Loading...</p>
+        </div>
+      </div>
+    }>
+      <AuthContent />
+    </Suspense>
+  );
 }

@@ -1,6 +1,7 @@
 import '../styles/globals.css';
 import NavbarClient from '../components/layout/Navbar';
 import FooterClient from '../components/layout/Footer';
+import { AuthProvider } from '../contexts/AuthContext';
 
 export const metadata = {
   title: 'Edvay - AI-Powered Learning Platform',
@@ -14,9 +15,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="min-h-screen">
-        <NavbarClient />
-        <main>{children}</main>
-        <FooterClient />
+        <AuthProvider>
+          <NavbarClient />
+          <main>{children}</main>
+          <FooterClient />
+        </AuthProvider>
       </body>
     </html>
   );

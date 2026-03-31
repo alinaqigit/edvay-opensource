@@ -5,6 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
 import { isValidEmail } from "../../lib/validation";
 import { SUPABASE_CONFIG } from "../../lib/supabase";
+import { useAuth } from "../../contexts/AuthContext";
+import Link from "next/link";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +18,8 @@ export default function WaitlistSection() {
   const rotationRef = useRef(0);
   const animationFrameRef = useRef(null);
 
+  const { user, isAuthenticated, logout, loading } = useAuth();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -25,8 +29,18 @@ export default function WaitlistSection() {
   const [submitStatus, setSubmitStatus] = useState(null);
   const [userReferralCode, setUserReferralCode] = useState("");
   const [position, setPosition] = useState(null);
+  const [alreadyOnWaitlist, setAlreadyOnWaitlist] = useState(false);
 
-  // Extract referral code from URL on mount
+  useEffect(() => {
+    if (user && isAuthenticated) {
+      setFormData(prev => ({
+        ...prev,
+        name: user.user_metadata?.full_name || prev.name,
+        email: user.email || prev.email,
+      }));
+    }
+  }, [user, isAuthenticated]);
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -81,7 +95,7 @@ export default function WaitlistSection() {
               email: formData.email.trim().toLowerCase(),
               referredBy: formData.referralCode.trim() || null,
             }),
-          },
+          }
         );
 
         const data = await response.json();
@@ -90,13 +104,24 @@ export default function WaitlistSection() {
           throw new Error(data.error || "Failed to join waitlist");
         }
 
-        setSubmitStatus({
-          type: "success",
-          message: data.message || "Successfully joined the waitlist!",
-        });
-        setUserReferralCode(data.referralCode);
-        setPosition(data.position);
-        setFormData({ name: "", email: "", referralCode: "" });
+        if (data.alreadyOnList) {
+          setAlreadyOnWaitlist(true);
+          setUserReferralCode(data.referralCode);
+          setPosition(data.position);
+          setSubmitStatus({
+            type: "success",
+            message: data.message || "You're already on the waitlist!",
+          });
+        } else {
+          setSubmitStatus({
+            type: "success",
+            message: data.message || "Successfully joined the waitlist!",
+          });
+          setUserReferralCode(data.referralCode);
+          setPosition(data.position);
+          setAlreadyOnWaitlist(true);
+          setFormData({ name: "", email: "", referralCode: "" });
+        }
       } catch (error) {
         console.error("Waitlist Error:", error);
         setSubmitStatus({
@@ -109,7 +134,7 @@ export default function WaitlistSection() {
         setIsSubmitting(false);
       }
     },
-    [formData],
+    [formData]
   );
 
   const copyReferralLink = useCallback(() => {
@@ -117,12 +142,22 @@ export default function WaitlistSection() {
     navigator.clipboard
       .writeText(link)
       .then(() => {
-        alert("Referral link copied to clipboard!");
+        setSubmitStatus({ type: "success", message: "Referral link copied to clipboard!" });
+        setTimeout(() => setSubmitStatus(null), 3000);
       })
       .catch(() => {
-        alert("Failed to copy link. Please copy manually: " + link);
+        setSubmitStatus({ type: "error", message: "Failed to copy link" });
+        setTimeout(() => setSubmitStatus(null), 3000);
       });
   }, [userReferralCode]);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   useGSAP(
     () => {
@@ -172,7 +207,7 @@ export default function WaitlistSection() {
             start: "top 80%",
             toggleActions: "play none none reverse",
           },
-        },
+        }
       );
 
       return () => {
@@ -182,15 +217,45 @@ export default function WaitlistSection() {
         }
       };
     },
-    { scope: sectionRef },
+    { scope: sectionRef }
   );
+
+  if (loading) {
+    return (
+      <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-orange-50 to-pink-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-slate-600">Loading...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <section className="min-h-screen py-24 bg-gradient-to-br from-red-50 via-orange-50 to-pink-50 text-slate-900 flex items-center justify-center">
+        <div className="max-w-md mx-auto text-center px-4">
+          <div className="text-6xl mb-6">🔒</div>
+          <h1 className="text-3xl font-extrabold mb-4">Authentication Required</h1>
+          <p className="text-slate-600 mb-8">
+            Please sign in or create an account to join the waitlist.
+          </p>
+          <Link
+            href="/auth?redirectTo=/waitlist"
+            className="inline-block px-8 py-4 bg-orange-500 text-white font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg"
+          >
+            Sign In / Sign Up
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
       ref={sectionRef}
       className="relative min-h-screen py-24 bg-gradient-to-br from-red-50 via-orange-50 to-pink-50 text-slate-900 overflow-hidden"
     >
-      {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-16 left-8 w-72 h-72 bg-orange-300/25 rounded-full blur-3xl animate-pulse"></div>
         <div
@@ -199,7 +264,6 @@ export default function WaitlistSection() {
         ></div>
       </div>
 
-      {/* Decorative Star */}
       <div
         ref={starGroupRef}
         className="absolute top-16 right-8 md:right-16 w-16 h-16 opacity-60"
@@ -213,25 +277,42 @@ export default function WaitlistSection() {
         </svg>
       </div>
 
-      {/* Main Content */}
       <div className="relative z-10 container mx-auto px-4">
         <div className="max-w-2xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-4">
+            {user && (
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold">
+                  {user.user_metadata?.full_name?.charAt(0) || user.email?.charAt(0) || 'U'}
+                </div>
+                <div className="text-left">
+                  <p className="font-semibold text-slate-900">
+                    {user.user_metadata?.full_name || 'User'}
+                  </p>
+                  <p className="text-sm text-slate-500">{user.email}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="ml-4 px-3 py-1 text-sm text-slate-500 hover:text-orange-600 transition-colors"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
             <span className="text-sm font-semibold text-orange-600 uppercase tracking-wide">
               Early Access
             </span>
             <h1 className="mt-2 text-4xl md:text-5xl font-extrabold text-slate-900">
-              Join the Waitlist
+              {alreadyOnWaitlist ? "You're on the List!" : "Join the Waitlist"}
             </h1>
             <p className="mt-4 text-lg md:text-xl text-slate-600">
-              Be among the first to experience the future of AI-powered
-              education. Get early access and exclusive benefits!
+              {alreadyOnWaitlist
+                ? "Thank you for joining! Share your referral link to move up the list."
+                : "Be among the first to experience the future of AI-powered education. Get early access and exclusive benefits!"}
             </p>
           </div>
 
-          {/* Success State with Referral */}
-          {submitStatus?.type === "success" && userReferralCode && (
+          {alreadyOnWaitlist && userReferralCode && (
             <div className="bg-white/70 border border-emerald-200 rounded-2xl p-8 mb-8 backdrop-blur-xl shadow-xl">
               <h3 className="text-2xl font-bold text-emerald-700 mb-4">
                 You are on the list!
@@ -264,13 +345,11 @@ export default function WaitlistSection() {
             </div>
           )}
 
-          {/* Form */}
-          {!userReferralCode && (
+          {!alreadyOnWaitlist && (
             <form
               onSubmit={handleSubmit}
               className="bg-white/75 backdrop-blur-xl rounded-2xl p-8 shadow-2xl border border-white/90"
             >
-              {/* Name Input */}
               <div className="mb-6">
                 <label
                   htmlFor="name"
@@ -291,7 +370,6 @@ export default function WaitlistSection() {
                 />
               </div>
 
-              {/* Email Input */}
               <div className="mb-6">
                 <label
                   htmlFor="email"
@@ -312,7 +390,6 @@ export default function WaitlistSection() {
                 />
               </div>
 
-              {/* Referral Code Input (Optional) */}
               <div className="mb-6">
                 <label
                   htmlFor="referralCode"
@@ -333,8 +410,7 @@ export default function WaitlistSection() {
                 />
               </div>
 
-              {/* Status Message */}
-              {submitStatus && !userReferralCode && (
+              {submitStatus && (
                 <div
                   className={`mb-6 p-4 rounded-lg ${
                     submitStatus.type === "success"
@@ -346,7 +422,6 @@ export default function WaitlistSection() {
                 </div>
               )}
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -355,7 +430,6 @@ export default function WaitlistSection() {
                 {isSubmitting ? "Joining..." : "Join Waitlist"}
               </button>
 
-              {/* Benefits */}
               <div className="mt-8 pt-8 border-t border-slate-200">
                 <h3 className="text-lg font-semibold mb-4 text-center">
                   What you&apos;ll get:

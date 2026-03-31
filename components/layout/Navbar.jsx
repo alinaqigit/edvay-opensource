@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useThrottle } from "../../hooks/useThrottle";
+import { useAuth } from "../../contexts/AuthContext";
 
 const logo = "/images/logo.webp";
 
@@ -11,6 +12,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isAuthenticated, logout, loading } = useAuth();
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 8);
@@ -56,6 +59,30 @@ export default function Navbar() {
       element.scrollIntoView({ behavior: "smooth" });
     }
   }, [pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setOpen(false);
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
+  const handleAuthClick = () => {
+    setOpen(false);
+    router.push("/auth?redirectTo=/waitlist");
+  };
+
+  const handleWaitlistClick = () => {
+    setOpen(false);
+    if (isAuthenticated) {
+      router.push("/waitlist");
+    } else {
+      router.push("/auth?redirectTo=/waitlist");
+    }
+  };
 
   const navLeft = [
     { label: "Home", href: "/" },
@@ -141,6 +168,51 @@ export default function Navbar() {
                 ))}
               </ul>
 
+              {!loading && (
+                <div className="hidden sm:flex items-center gap-2">
+                  {isAuthenticated ? (
+                    <>
+                      <button
+                        onClick={handleWaitlistClick}
+                        className="px-4 py-2 rounded-lg text-sm font-bold transition bg-orange-500 text-white hover:bg-orange-600"
+                      >
+                        Waitlist
+                      </button>
+                      <div className="relative group">
+                        <button className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold text-sm">
+                          {user?.user_metadata?.full_name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                        </button>
+                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                          <div className="p-3 border-b border-slate-100">
+                            <p className="font-semibold text-slate-900 text-sm truncate">
+                              {user?.user_metadata?.full_name || 'User'}
+                            </p>
+                            <p className="text-xs text-slate-500 truncate">
+                              {user?.email}
+                            </p>
+                          </div>
+                          <div className="p-2">
+                            <button
+                              onClick={handleLogout}
+                              className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                            >
+                              Sign Out
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <button
+                      onClick={handleAuthClick}
+                      className="px-4 py-2 rounded-lg text-sm font-bold transition bg-orange-500 text-white hover:bg-orange-600"
+                    >
+                      Sign In
+                    </button>
+                  )}
+                </div>
+              )}
+
               <button
                 className="sm:hidden inline-flex p-2 rounded-lg bg-white/30 hover:bg-white/40 border border-white/40"
                 aria-label="Toggle menu"
@@ -218,6 +290,32 @@ export default function Navbar() {
                 )}
               </React.Fragment>
             ))}
+
+            <div className="border-t border-slate-200 my-2 pt-2">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    onClick={handleWaitlistClick}
+                    className="w-full block px-3 py-2 rounded-lg text-sm font-bold transition bg-orange-500 text-white hover:bg-orange-600 text-center"
+                  >
+                    Waitlist
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full block px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-red-600 hover:bg-red-50 transition text-center mt-1"
+                  >
+                    Sign Out ({user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0]})
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={handleAuthClick}
+                  className="w-full block px-3 py-2 rounded-lg text-sm font-bold transition bg-orange-500 text-white hover:bg-orange-600 text-center"
+                >
+                  Sign In
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
