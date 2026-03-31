@@ -5,8 +5,6 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
 import { isValidEmail } from "../../lib/validation";
 import { SUPABASE_CONFIG } from "../../lib/supabase";
-import { useAuth } from "../../contexts/AuthContext";
-import Link from "next/link";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,8 +16,6 @@ export default function WaitlistSection() {
   const rotationRef = useRef(0);
   const animationFrameRef = useRef(null);
 
-  const { user, isAuthenticated, logout, loading } = useAuth();
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -30,16 +26,6 @@ export default function WaitlistSection() {
   const [userReferralCode, setUserReferralCode] = useState("");
   const [position, setPosition] = useState(null);
   const [alreadyOnWaitlist, setAlreadyOnWaitlist] = useState(false);
-
-  useEffect(() => {
-    if (user && isAuthenticated) {
-      setFormData(prev => ({
-        ...prev,
-        name: user.user_metadata?.full_name || prev.name,
-        email: user.email || prev.email,
-      }));
-    }
-  }, [user, isAuthenticated]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -151,14 +137,6 @@ export default function WaitlistSection() {
       });
   }, [userReferralCode]);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
-  };
-
   useGSAP(
     () => {
       const prefersReduced =
@@ -220,37 +198,6 @@ export default function WaitlistSection() {
     { scope: sectionRef }
   );
 
-  if (loading) {
-    return (
-      <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-orange-50 to-pink-50">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-slate-600">Loading...</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <section className="min-h-screen py-24 bg-gradient-to-br from-red-50 via-orange-50 to-pink-50 text-slate-900 flex items-center justify-center">
-        <div className="max-w-md mx-auto text-center px-4">
-          <div className="text-6xl mb-6">🔒</div>
-          <h1 className="text-3xl font-extrabold mb-4">Authentication Required</h1>
-          <p className="text-slate-600 mb-8">
-            Please sign in or create an account to join the waitlist.
-          </p>
-          <Link
-            href="/auth?redirectTo=/waitlist"
-            className="inline-block px-8 py-4 bg-orange-500 text-white font-semibold rounded-full hover:bg-orange-600 transition-all duration-300 shadow-lg"
-          >
-            Sign In / Sign Up
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section
       ref={sectionRef}
@@ -279,26 +226,7 @@ export default function WaitlistSection() {
 
       <div className="relative z-10 container mx-auto px-4">
         <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-4">
-            {user && (
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold">
-                  {user.user_metadata?.full_name?.charAt(0) || user.email?.charAt(0) || 'U'}
-                </div>
-                <div className="text-left">
-                  <p className="font-semibold text-slate-900">
-                    {user.user_metadata?.full_name || 'User'}
-                  </p>
-                  <p className="text-sm text-slate-500">{user.email}</p>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="ml-4 px-3 py-1 text-sm text-slate-500 hover:text-orange-600 transition-colors"
-                >
-                  Sign Out
-                </button>
-              </div>
-            )}
+          <div className="text-center mb-12">
             <span className="text-sm font-semibold text-orange-600 uppercase tracking-wide">
               Early Access
             </span>
