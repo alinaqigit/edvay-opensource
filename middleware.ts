@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED_PATHS = ['/waitlist'];
+const PROTECTED_PATHS: string[] = [];
 const AUTH_PATH = '/auth';
 
 export async function middleware(request: NextRequest) {
