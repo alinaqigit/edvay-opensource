@@ -52,7 +52,7 @@ export const metadata = {
       'Personalized AI tutoring for students of all ages. Adaptive explanations, visual learning, voice input/output in 100+ languages.',
     images: [
       {
-        url: '/images/og-image.png',
+        url: '/opengraph-image.png',
         width: 1200,
         height: 630,
         alt: 'Edvay - AI-Powered Learning Platform',
@@ -64,7 +64,7 @@ export const metadata = {
     title: 'Edvay - AI-Powered Learning Platform',
     description:
       'Personalized AI tutoring for students. Adaptive explanations, visual learning, voice input/output in 100+ languages.',
-    images: ['/images/og-image.png'],
+    images: ['/opengraph-image.png'],
     creator: '@edvay',
   },
   alternates: {
