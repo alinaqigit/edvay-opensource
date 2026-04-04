@@ -1,0 +1,14 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Disallow API routes and internal paths
+Disallow: /api/
+Disallow: /auth/
+Disallow: /email-confirmation/
+
+# Sitemap location
+Sitemap: https://edvay.com/sitemap.xml
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1
