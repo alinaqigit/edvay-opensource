@@ -12,6 +12,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const isOnboardingRoute = pathname?.startsWith("/onboarding");
+  const isDashboardRoute = pathname === "/dashboard";
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 8);
@@ -68,7 +69,7 @@ export default function Navbar() {
     { label: "Contact", action: () => scrollToSection("contact") },
   ];
 
-  if (isOnboardingRoute) {
+  if (isOnboardingRoute || isDashboardRoute) {
     return null;
   }
 
