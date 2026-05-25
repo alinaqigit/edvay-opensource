@@ -71,9 +71,8 @@ export const metadata = {
     canonical: BASE_URL,
   },
   icons: {
-    icon: '/images/logo.ico',
-    shortcut: '/images/logo-192.png',
-    apple: '/images/logo-apple.png',
+    icon: '/images/logo.webp',
+    shortcut: '/images/logo.webp',
   },
 };
 
