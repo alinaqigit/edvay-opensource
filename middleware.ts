@@ -47,7 +47,10 @@ export async function middleware(request: NextRequest) {
     }
 
     if (user && pathname === AUTH_PATH) {
-      const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/waitlist';
+      const isOnboarded = request.cookies.get('edvay_onboarded')?.value === 'true';
+      const redirectTo =
+        request.nextUrl.searchParams.get('redirectTo') ||
+        (isOnboarded ? '/dashboard' : '/onboarding/step-1');
       const url = request.nextUrl.clone();
       url.pathname = redirectTo;
       url.searchParams.delete('redirectTo');

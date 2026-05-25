@@ -10,11 +10,12 @@ function AuthContent() {
   const { isAuthenticated, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo') || '/waitlist';
+  const redirectTo = searchParams.get('redirectTo');
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
-      router.replace(redirectTo);
+      const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
+      router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
     }
   }, [isAuthenticated, loading, router, redirectTo]);
 

@@ -18,11 +18,12 @@ export default function AuthSection() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const redirectTo = searchParams.get('redirectTo') || '/waitlist';
+  const redirectTo = searchParams.get('redirectTo');
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      router.replace(redirectTo);
+      const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
+      router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
     }
   }, [isAuthenticated, user, router, redirectTo]);
 
@@ -94,14 +95,15 @@ export default function AuthSection() {
           type: "success",
           message: "Login successful! Redirecting...",
         });
-        router.replace(redirectTo);
+        const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
+        router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
       } else {
         await signup(formData.name, formData.email, formData.password);
         setSubmitStatus({
           type: "success",
-          message: "Sign up successful! Please check your email to confirm your account.",
+          message: "Sign up successful! Let's finish your setup.",
         });
-        router.replace('/email-confirmation');
+        router.replace('/onboarding/step-1');
       }
 
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
