@@ -30,7 +30,6 @@ export default function AuthSection() {
   const [isLoginView, setIsLoginView] = useState(true);
 
   const [formData, setFormData] = useState({
-    name: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -40,14 +39,13 @@ export default function AuthSection() {
   const [submitStatus, setSubmitStatus] = useState({ type: null, message: "" });
 
   useEffect(() => {
-    if (user && !formData.email && !formData.name) {
+    if (user && !formData.email) {
       setFormData(prev => ({
         ...prev,
         email: user.email || '',
-        name: user.user_metadata?.full_name || '',
       }));
     }
-  }, [user, formData.email, formData.name]);
+  }, [user, formData.email]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,9 +60,6 @@ export default function AuthSection() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!isLoginView && !formData.name.trim()) {
-      newErrors.name = "Please enter your name.";
-    }
     if (!isValidEmail(formData.email)) {
       newErrors.email = "Please enter a valid email address.";
     }
@@ -98,7 +93,7 @@ export default function AuthSection() {
         const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
         router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
       } else {
-        await signup(formData.name, formData.email, formData.password);
+        await signup(formData.email, formData.password);
         setSubmitStatus({
           type: "success",
           message: "Sign up successful! Let's finish your setup.",
@@ -106,7 +101,7 @@ export default function AuthSection() {
         router.replace('/onboarding/step-1');
       }
 
-      setFormData({ name: "", email: "", password: "", confirmPassword: "" });
+      setFormData({ email: "", password: "", confirmPassword: "" });
     } catch (error) {
       setSubmitStatus({
         type: "error",
@@ -286,28 +281,6 @@ export default function AuthSection() {
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
                   <div className="space-y-4">
-                    {!isLoginView && (
-                      <div>
-                        <input
-                          aria-label="Name"
-                          name="name"
-                          type="text"
-                          placeholder="Full Name"
-                          className={`input-field w-full ${
-                            errors.name ? "border-red-500" : ""
-                          }`}
-                          value={formData.name}
-                          onChange={handleChange}
-                          required
-                          disabled={isSubmitting}
-                        />
-                        {errors.name && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {errors.name}
-                          </p>
-                        )}
-                      </div>
-                    )}
                     <div>
                       <input
                         aria-label="Email"

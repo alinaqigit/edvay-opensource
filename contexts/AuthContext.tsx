@@ -10,7 +10,7 @@ interface AuthContextType {
   loading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ user: User | null; session: Session | null }>;
-  signup: (name: string, email: string, password: string) => Promise<{ user: User | null; session: Session | null }>;
+  signup: (email: string, password: string) => Promise<{ user: User | null; session: Session | null }>;
   logout: () => Promise<void>;
   supabase: SupabaseClient | null;
 }
@@ -80,16 +80,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data;
   }, [supabase]);
 
-  const signup = useCallback(async (name: string, email: string, password: string) => {
+  const signup = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error('Auth not configured');
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          full_name: name,
-        },
-      },
     });
     if (error) throw error;
     return data;
