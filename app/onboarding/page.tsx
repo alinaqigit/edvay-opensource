@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import ConfirmEmail from "@/components/confirmEmail/ConfirmEmail";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
@@ -11,17 +11,11 @@ import GradeStep from "@/components/onboarding/steps/GradeStep";
 import SchoolStep from "@/components/onboarding/steps/SchoolStep";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
-const STEP_COMPONENTS: Record<number, () => JSX.Element> = {
-  1: NameStep,
-  2: AgeStep,
-  3: GradeStep,
-  4: SchoolStep,
-};
-
 export default function OnboardingPage() {
-  const { user, loading } = useAuth();
+  const { user, supabase, loading: authLoading } = useAuth();
   const [pendingConfirmation, setPendingConfirmation] = useState(false);
   const isEmailConfirmed = !!(user?.email_confirmed_at || user?.confirmed_at);
+  const [dbComplete, setDbComplete] = useState<boolean | null>(null);
 
   const name = useOnboardingStore((state) => state.name);
   const age = useOnboardingStore((state) => state.age);
@@ -47,6 +41,32 @@ export default function OnboardingPage() {
     }
   }, [user, isEmailConfirmed]);
 
+  useEffect(() => {
+    if (authLoading || !user || !supabase) return;
+
+    const loadOnboardingStatus = async () => {
+      const { data, error } = await supabase
+        .from("pupil")
+        .select("is_complete")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        setDbComplete(null);
+        return;
+      }
+
+      const completed = !!data?.is_complete;
+      setDbComplete(completed);
+
+      if (!completed && typeof window !== "undefined") {
+        localStorage.removeItem("edvay_onboarded");
+      }
+    };
+
+    loadOnboardingStatus();
+  }, [authLoading, supabase, user]);
+
   const maxAllowedStep = !name ? 1 : !age ? 2 : !grade ? 3 : 4;
   const effectiveStep = Math.min(Math.max(currentStep, 1), maxAllowedStep);
 
@@ -56,15 +76,25 @@ export default function OnboardingPage() {
     }
   }, [currentStep, effectiveStep, setStep]);
 
-  if (!loading && !isEmailConfirmed && (user || pendingConfirmation)) {
+  if (!authLoading && !isEmailConfirmed && (user || pendingConfirmation)) {
     return <ConfirmEmail />;
   }
 
-  if (isComplete) {
+  const resolvedComplete = user ? dbComplete === true : isComplete;
+
+  if (resolvedComplete) {
     return <OnboardingComplete />;
   }
 
-  const StepComponent = STEP_COMPONENTS[effectiveStep] ?? NameStep;
+  let content = <NameStep />;
+
+  if (effectiveStep === 2) {
+    content = <AgeStep />;
+  } else if (effectiveStep === 3) {
+    content = <GradeStep />;
+  } else if (effectiveStep === 4) {
+    content = <SchoolStep onSaved={() => setDbComplete(true)} />;
+  }
 
   return (
     <OnboardingLayout
@@ -72,7 +102,7 @@ export default function OnboardingPage() {
       showBack={effectiveStep > 1}
       onBack={() => prevStep()}
     >
-      <StepComponent />
+      {content}
     </OnboardingLayout>
   );
 }

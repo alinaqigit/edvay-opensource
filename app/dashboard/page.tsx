@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Mic, SendHorizontal, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
 const ORANGE = "#F97316";
@@ -21,7 +22,12 @@ function RaysBackground() {
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      <svg className="h-full w-full" preserveAspectRatio="none" viewBox="0 0 1000 800" aria-hidden="true">
+      <svg
+        className="h-full w-full"
+        preserveAspectRatio="none"
+        viewBox="0 0 1000 800"
+        aria-hidden="true"
+      >
         {rays.map((angle) => {
           const rad = (angle * Math.PI) / 180;
           const x2 = Math.cos(rad) * 1600;
@@ -46,7 +52,9 @@ function RaysBackground() {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { user, supabase, loading: authLoading } = useAuth();
   const isComplete = useOnboardingStore((state) => state.isComplete);
+  const [dbComplete, setDbComplete] = useState<boolean | null>(null);
   const [query, setQuery] = useState("");
   const [hasMounted, setHasMounted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -58,13 +66,38 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (!hasMounted || authLoading || !user || !supabase) return;
+
+    const loadOnboardingStatus = async () => {
+      const { data, error } = await supabase
+        .from("pupil")
+        .select("is_complete")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        setDbComplete(null);
+        return;
+      }
+
+      setDbComplete(!!data?.is_complete);
+    };
+
+    loadOnboardingStatus();
+  }, [authLoading, hasMounted, supabase, user]);
+
+  useEffect(() => {
     if (!hasMounted) return;
 
-    const onboardedFromStorage = window.localStorage.getItem("edvay_onboarded") === "true";
-    if (!isComplete && !onboardedFromStorage) {
+    const onboardedFromStorage =
+      window.localStorage.getItem("edvay_onboarded") === "true";
+    const localComplete = isComplete || onboardedFromStorage;
+    const resolvedComplete = dbComplete ?? localComplete;
+
+    if (!resolvedComplete) {
       router.replace("/onboarding");
     }
-  }, [hasMounted, isComplete, router]);
+  }, [dbComplete, hasMounted, isComplete, router]);
 
   if (!hasMounted) {
     return null;
@@ -88,7 +121,9 @@ export default function DashboardPage() {
   return (
     <div className="relative min-h-screen bg-[#F97316] p-6">
       <div className="absolute left-0 right-0 top-0 z-20 flex h-[56px] items-center justify-between px-8">
-        <span className="text-xl font-extrabold tracking-tight text-white">Edvay</span>
+        <span className="text-xl font-extrabold tracking-tight text-white">
+          Edvay
+        </span>
         <button
           type="button"
           aria-label="Open dashboard settings"
@@ -101,8 +136,12 @@ export default function DashboardPage() {
       <div className="relative mt-[44px] min-h-[calc(100vh-68px)] w-full overflow-hidden rounded-[24px] bg-[#FDF6F0]">
         <RaysBackground />
         <div className="relative z-10 flex min-h-[calc(100vh-68px)] flex-col items-center justify-center gap-3 px-6 text-center">
-          <h1 className="text-2xl font-black text-[#F97316]">Welcome to Edvay</h1>
-          <p className="text-sm font-medium text-[#9CA3AF]">Ask anything to start learning</p>
+          <h1 className="text-2xl font-black text-[#F97316]">
+            Welcome to Edvay
+          </h1>
+          <p className="text-sm font-medium text-[#9CA3AF]">
+            Ask anything to start learning
+          </p>
         </div>
       </div>
 
@@ -114,12 +153,16 @@ export default function DashboardPage() {
                 Edvay AI Response
               </span>
               {isGenerating && (
-                <span className="text-xs font-semibold text-[#B45309]">Generating...</span>
+                <span className="text-xs font-semibold text-[#B45309]">
+                  Generating...
+                </span>
               )}
             </div>
 
             {lastPrompt && (
-              <p className="mb-3 text-xs font-medium text-[#9A3412]/90">Prompt: {lastPrompt}</p>
+              <p className="mb-3 text-xs font-medium text-[#9A3412]/90">
+                Prompt: {lastPrompt}
+              </p>
             )}
 
             {isGenerating ? (
@@ -129,14 +172,19 @@ export default function DashboardPage() {
                 <div className="h-3 w-8/12 animate-pulse rounded bg-white/55" />
               </div>
             ) : (
-              <p className="whitespace-pre-line text-sm leading-6 text-[#7C2D12]">{response}</p>
+              <p className="whitespace-pre-line text-sm leading-6 text-[#7C2D12]">
+                {response}
+              </p>
             )}
           </div>
         </div>
       )}
 
       <div className="absolute left-1/2 top-[22px] z-20 w-[300px] -translate-x-1/2 md:w-[440px]">
-        <div className="absolute -inset-x-2 -inset-y-2 rounded-full bg-[#F97316]" aria-hidden="true" />
+        <div
+          className="absolute -inset-x-2 -inset-y-2 rounded-full bg-[#F97316]"
+          aria-hidden="true"
+        />
 
         <svg
           aria-hidden="true"

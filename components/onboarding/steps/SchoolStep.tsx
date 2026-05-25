@@ -32,8 +32,12 @@ function createSchoolId(name: string, city: string) {
     .replace(/^-|-$/g, "");
 }
 
-export default function SchoolStep() {
-  const { user, supabase } = useAuth();
+interface SchoolStepProps {
+  onSaved?: () => void;
+}
+
+export default function SchoolStep({ onSaved }: SchoolStepProps) {
+  const { user, supabase, loading: authLoading } = useAuth();
   const age = useOnboardingStore((state) => state.age);
   const grade = useOnboardingStore((state) => state.grade);
   const storedSchoolId = useOnboardingStore((state) => state.schoolId);
@@ -108,6 +112,10 @@ export default function SchoolStep() {
 
   const handleComplete = async () => {
     if (!selectedSchool) return;
+    if (authLoading) {
+      setSaveError("Please wait a moment and try again.");
+      return;
+    }
     if (!supabase || !user) {
       setSaveError("Please sign in to complete onboarding.");
       return;
@@ -116,24 +124,25 @@ export default function SchoolStep() {
     setIsSaving(true);
     setSaveError("");
 
-    const { error } = await supabase
-      .from("pupil")
-      .upsert(
-        {
-          user_id: user.id,
-          age: age ?? null,
-          grade,
-          school_id: selectedSchool.id,
-          school_name: selectedSchool.name,
-          school_city: selectedSchool.city,
-          current_step: 4,
-          is_complete: true,
-        },
-        { onConflict: "user_id" },
-      );
+    const { error } = await supabase.from("pupil").upsert(
+      {
+        user_id: user.id,
+        age: age ?? null,
+        grade,
+        school_id: selectedSchool.id,
+        school_name: selectedSchool.name,
+        school_city: selectedSchool.city,
+        current_step: 4,
+        is_complete: true,
+      },
+      { onConflict: "user_id" },
+    );
 
     if (error) {
-      setSaveError("Unable to save your onboarding data. Please try again.");
+      setSaveError(
+        error.message ||
+          "Unable to save your onboarding data. Please try again.",
+      );
       setIsSaving(false);
       return;
     }
@@ -142,6 +151,7 @@ export default function SchoolStep() {
     localStorage.setItem("edvay_onboarded", "true");
     document.cookie =
       "edvay_onboarded=true; path=/; max-age=31536000; samesite=lax";
+    onSaved?.();
     setIsSaving(false);
   };
 
@@ -371,7 +381,7 @@ export default function SchoolStep() {
       <button
         type="button"
         onClick={handleComplete}
-        disabled={!selectedSchool || isSaving}
+        disabled={!selectedSchool || isSaving || authLoading}
         className={buttonClass}
       >
         <span className="inline-flex items-center justify-center gap-2">
