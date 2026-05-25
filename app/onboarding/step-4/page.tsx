@@ -188,11 +188,11 @@ export default function SchoolStepPage() {
           <AnimatePresence>
             {isOpen && results.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-2xl border border-[#F3F4F6] bg-white shadow-xl"
+                className="mt-3 max-h-60 overflow-y-auto rounded-2xl border border-[#F3F4F6] bg-white shadow-lg"
               >
                 <div className="border-b border-[#F9FAFB] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                   {query.trim().length < 2 ? "Popular schools" : "Matching schools"}
@@ -331,4 +331,3 @@ export default function SchoolStepPage() {
     </OnboardingLayout>
   );
 }
-

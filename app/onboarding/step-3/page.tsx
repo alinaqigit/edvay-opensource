@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
@@ -14,7 +14,7 @@ const GRADES = [
   { grade: "4", label: "Grade 4", ageRange: "Ages 9-10", description: "Core practice", bg: "bg-amber-50", iconColor: "text-amber-500" },
   { grade: "5", label: "Grade 5", ageRange: "Ages 10-11", description: "Skill building", bg: "bg-rose-50", iconColor: "text-rose-500" },
   { grade: "6", label: "Grade 6", ageRange: "Ages 11-12", description: "Foundation concepts", bg: "bg-blue-50", iconColor: "text-blue-500" },
-  { grade: "7", label: "Grade 7", ageRange: "Ages 12-13", description: "Core curriculum", bg: "bg-orange-50", iconColor: "text-[#F97316]", popular: true },
+  { grade: "7", label: "Grade 7", ageRange: "Ages 12-13", description: "Core curriculum", bg: "bg-orange-50", iconColor: "text-[#F97316]" },
   { grade: "8", label: "Grade 8", ageRange: "Ages 13-14", description: "Advanced topics", bg: "bg-purple-50", iconColor: "text-purple-500" },
   { grade: "9", label: "Grade 9", ageRange: "Ages 14-15", description: "Exam readiness", bg: "bg-indigo-50", iconColor: "text-indigo-500" },
   { grade: "10", label: "Grade 10", ageRange: "Ages 15-16", description: "Board prep", bg: "bg-teal-50", iconColor: "text-teal-500" },
@@ -120,20 +120,12 @@ export default function GradeStepPage() {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setSelectedGrade(item.grade)}
                 className={`relative flex min-h-56 min-w-[185px] snap-start cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:min-w-[210px] ${
-                  item.popular ? "pt-9" : ""
-                } ${
                   isSelected
                     ? "border-[#F97316] bg-[#FFFBF5]"
                     : "border-transparent bg-white"
                 }`}
                 aria-pressed={isSelected}
               >
-                {item.popular && (
-                  <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#F97316] px-3 py-1 text-[11px] font-bold text-white">
-                    <Star size={11} aria-hidden="true" />
-                    Most Popular
-                  </span>
-                )}
                 {isSelected && (
                   <motion.span
                     initial={{ scale: 0 }}
@@ -167,4 +159,3 @@ export default function GradeStepPage() {
     </OnboardingLayout>
   );
 }
-
