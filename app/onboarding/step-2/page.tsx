@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Lightbulb } from "lucide-react";
+import { ArrowRight, Cake, Check, Lightbulb } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
@@ -54,7 +54,8 @@ export default function AgeStepPage() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6 mt-8 inline-flex items-center gap-2 rounded-full bg-[#FFF7ED] px-4 py-1.5 text-sm font-bold text-[#F97316]"
       >
-        🎂 Good to meet you, {name || "friend"}!
+        <Cake size={16} aria-hidden="true" />
+        Good to meet you, {name || "friend"}!
       </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: 16 }}
@@ -119,7 +120,10 @@ export default function AgeStepPage() {
       </StepCard>
 
       <button type="button" onClick={handleContinue} disabled={selectedAge === null} className={buttonClass}>
-        Continue →
+        <span className="inline-flex items-center justify-center gap-2">
+          Continue
+          <ArrowRight size={18} aria-hidden="true" />
+        </span>
       </button>
     </OnboardingLayout>
   );

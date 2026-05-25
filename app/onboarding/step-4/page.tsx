@@ -2,20 +2,22 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
   Building2,
   Check,
   CheckCircle,
   CheckCircle2,
-  Loader2,
   PlusCircle,
+  School,
   Search,
+  Zap,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
-import { SCHOOLS, type School } from "@/lib/data/schools";
+import { SCHOOLS, type School as SchoolRecord } from "@/lib/data/schools";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
 const inputClass =
@@ -42,8 +44,8 @@ export default function SchoolStepPage() {
   const prevStep = useOnboardingStore((state) => state.prevStep);
 
   const [query, setQuery] = useState(storedSchoolName);
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState<School | null>(
+  const [isOpen, setIsOpen] = useState(!storedSchoolId);
+  const [selectedSchool, setSelectedSchool] = useState<SchoolRecord | null>(
     storedSchoolId
       ? {
           id: storedSchoolId,
@@ -63,16 +65,20 @@ export default function SchoolStepPage() {
   }, [grade, router]);
 
   const results = useMemo(() => {
-    if (query.trim().length < 2 || selectedSchool) return [];
+    if (selectedSchool) return [];
+    if (query.trim().length < 2) return SCHOOLS.slice(0, 6);
+
     const lowerQuery = query.trim().toLowerCase();
-    return SCHOOLS.filter(
+    const filtered = SCHOOLS.filter(
       (school) =>
         school.name.toLowerCase().includes(lowerQuery) ||
         school.city.toLowerCase().includes(lowerQuery),
     ).slice(0, 6);
+
+    return filtered.length > 0 ? filtered : SCHOOLS.slice(0, 6);
   }, [query, selectedSchool]);
 
-  const chooseSchool = (school: School) => {
+  const chooseSchool = (school: SchoolRecord) => {
     setSelectedSchool(school);
     setQuery(school.name);
     setIsOpen(false);
@@ -82,6 +88,7 @@ export default function SchoolStepPage() {
   const clearSchool = () => {
     setSelectedSchool(null);
     setQuery("");
+    setIsOpen(true);
     setSchool("", "", "");
     requestAnimationFrame(() => inputRef.current?.focus());
   };
@@ -90,7 +97,7 @@ export default function SchoolStepPage() {
     const name = customSchoolName.trim();
     const city = customCity.trim();
     if (!name || !city) return;
-    const school: School = {
+    const school: SchoolRecord = {
       id: createSchoolId(name, city),
       name,
       city,
@@ -123,7 +130,8 @@ export default function SchoolStepPage() {
         className="mb-6 mt-8 inline-flex items-center gap-2 rounded-full bg-[#FFF7ED] px-4 py-1.5 text-sm font-bold text-[#F97316]"
       >
         <Check size={14} aria-hidden="true" />
-        🏫 Last step, promise!
+        <School size={16} aria-hidden="true" />
+        Last step, promise!
       </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: 16 }}
@@ -161,25 +169,13 @@ export default function SchoolStepPage() {
               value={query}
               autoFocus
               onChange={(event) => {
-                const nextQuery = event.target.value;
-                setQuery(nextQuery);
-                setIsOpen(nextQuery.trim().length >= 2);
-                if (selectedSchool) {
-                  setSelectedSchool(null);
-                }
+                setQuery(event.target.value);
+                setIsOpen(true);
+                if (selectedSchool) setSelectedSchool(null);
               }}
-              onFocus={() => {
-                if (results.length > 0) setIsOpen(true);
-              }}
+              onFocus={() => setIsOpen(true)}
               className={`${inputClass} pl-11 pr-11`}
             />
-            {query.length > 0 && !selectedSchool && (
-              <Loader2
-                size={16}
-                className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#9CA3AF]"
-                aria-hidden="true"
-              />
-            )}
             {selectedSchool && (
               <CheckCircle
                 size={18}
@@ -198,6 +194,9 @@ export default function SchoolStepPage() {
                 transition={{ duration: 0.15 }}
                 className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-2xl border border-[#F3F4F6] bg-white shadow-xl"
               >
+                <div className="border-b border-[#F9FAFB] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
+                  {query.trim().length < 2 ? "Popular schools" : "Matching schools"}
+                </div>
                 {results.map((school) => (
                   <button
                     key={school.id}
@@ -305,14 +304,17 @@ export default function SchoolStepPage() {
                 disabled={!customSchoolName.trim() || !customCity.trim()}
                 className="mt-4 rounded-full bg-[#F97316] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#EA6C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] disabled:pointer-events-none disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]"
               >
-                Submit School →
+                <span className="inline-flex items-center gap-1">
+                  Submit School
+                  <ArrowRight size={14} aria-hidden="true" />
+                </span>
               </button>
             </motion.div>
           )}
         </AnimatePresence>
 
         <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#FFF7ED] p-3">
-          <span className="text-lg">⚡</span>
+          <Zap size={18} className="shrink-0 text-[#F97316]" aria-hidden="true" />
           <span className="text-sm text-[#6B7280]">
             Complete setup and earn <span className="font-bold text-[#F97316]">50 XP</span> +
             unlock your first badge!
@@ -321,8 +323,12 @@ export default function SchoolStepPage() {
       </StepCard>
 
       <button type="button" onClick={handleComplete} disabled={!selectedSchool} className={buttonClass}>
-        Complete My Setup →
+        <span className="inline-flex items-center justify-center gap-2">
+          Complete My Setup
+          <ArrowRight size={18} aria-hidden="true" />
+        </span>
       </button>
     </OnboardingLayout>
   );
 }
+

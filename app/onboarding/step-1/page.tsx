@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Hand, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
@@ -45,7 +46,8 @@ export default function NameStepPage() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6 mt-8 inline-flex items-center gap-2 rounded-full bg-[#FFF7ED] px-4 py-1.5 text-sm font-bold text-[#F97316]"
       >
-        👋 Let&apos;s get started
+        <Hand size={16} aria-hidden="true" />
+        Let&apos;s get started
       </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: 16 }}
@@ -95,13 +97,17 @@ export default function NameStepPage() {
           className={inputClass}
         />
         <p className="mt-1 text-right text-xs text-[#9CA3AF]">{name.length} / 30</p>
-        <p className="mt-4 flex items-center justify-center gap-1 text-center text-xs text-[#9CA3AF]">
-          ⚡ Completing setup earns you 50 XP
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-[#9CA3AF]">
+          <Zap size={14} className="text-[#F97316]" aria-hidden="true" />
+          Completing setup earns you 50 XP
         </p>
       </StepCard>
 
       <button type="button" onClick={handleContinue} disabled={!isValid} className={buttonClass}>
-        Continue →
+        <span className="inline-flex items-center justify-center gap-2">
+          Continue
+          <ArrowRight size={18} aria-hidden="true" />
+        </span>
       </button>
     </OnboardingLayout>
   );
