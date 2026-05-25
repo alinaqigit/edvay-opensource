@@ -1,11 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Heart, Twitter, Linkedin, Instagram, Mail } from 'lucide-react';
 
 const logo = "/images/logo.webp";
 
 function Footer() {
+    const pathname = usePathname();
+
+    if (pathname?.startsWith('/onboarding')) {
+        return null;
+    }
+
     return (
         <footer className="bg-orange-50 pt-12 pb-6 px-4">
             <div 

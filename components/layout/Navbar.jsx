@@ -11,6 +11,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const isOnboardingRoute = pathname?.startsWith("/onboarding");
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 8);
@@ -19,9 +20,10 @@ export default function Navbar() {
   const throttledScroll = useThrottle(handleScroll, 100);
 
   useEffect(() => {
+    if (isOnboardingRoute) return;
     window.addEventListener("scroll", throttledScroll, { passive: true });
     return () => window.removeEventListener("scroll", throttledScroll);
-  }, [throttledScroll]);
+  }, [isOnboardingRoute, throttledScroll]);
 
   const firstMobileLinkRef = useRef(null);
 
@@ -65,6 +67,10 @@ export default function Navbar() {
     { label: "Features", action: () => scrollToSection("features-section") },
     { label: "Contact", action: () => scrollToSection("contact") },
   ];
+
+  if (isOnboardingRoute) {
+    return null;
+  }
 
   return (
     <>
