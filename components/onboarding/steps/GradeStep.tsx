@@ -1,52 +1,106 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
 const GRADES = [
-  { grade: "2", label: "Grade 2", ageRange: "Ages 7-8", description: "Early skills", bg: "bg-sky-50", iconColor: "text-sky-500" },
-  { grade: "3", label: "Grade 3", ageRange: "Ages 8-9", description: "Growing confidence", bg: "bg-emerald-50", iconColor: "text-emerald-500" },
-  { grade: "4", label: "Grade 4", ageRange: "Ages 9-10", description: "Core practice", bg: "bg-amber-50", iconColor: "text-amber-500" },
-  { grade: "5", label: "Grade 5", ageRange: "Ages 10-11", description: "Skill building", bg: "bg-rose-50", iconColor: "text-rose-500" },
-  { grade: "6", label: "Grade 6", ageRange: "Ages 11-12", description: "Foundation concepts", bg: "bg-blue-50", iconColor: "text-blue-500" },
-  { grade: "7", label: "Grade 7", ageRange: "Ages 12-13", description: "Core curriculum", bg: "bg-orange-50", iconColor: "text-[#F97316]" },
-  { grade: "8", label: "Grade 8", ageRange: "Ages 13-14", description: "Advanced topics", bg: "bg-purple-50", iconColor: "text-purple-500" },
-  { grade: "9", label: "Grade 9", ageRange: "Ages 14-15", description: "Exam readiness", bg: "bg-indigo-50", iconColor: "text-indigo-500" },
-  { grade: "10", label: "Grade 10", ageRange: "Ages 15-16", description: "Board prep", bg: "bg-teal-50", iconColor: "text-teal-500" },
+  {
+    grade: "2",
+    label: "Grade 2",
+    ageRange: "Ages 7-8",
+    description: "Early skills",
+    bg: "bg-sky-50",
+    iconColor: "text-sky-500",
+  },
+  {
+    grade: "3",
+    label: "Grade 3",
+    ageRange: "Ages 8-9",
+    description: "Growing confidence",
+    bg: "bg-emerald-50",
+    iconColor: "text-emerald-500",
+  },
+  {
+    grade: "4",
+    label: "Grade 4",
+    ageRange: "Ages 9-10",
+    description: "Core practice",
+    bg: "bg-amber-50",
+    iconColor: "text-amber-500",
+  },
+  {
+    grade: "5",
+    label: "Grade 5",
+    ageRange: "Ages 10-11",
+    description: "Skill building",
+    bg: "bg-rose-50",
+    iconColor: "text-rose-500",
+  },
+  {
+    grade: "6",
+    label: "Grade 6",
+    ageRange: "Ages 11-12",
+    description: "Foundation concepts",
+    bg: "bg-blue-50",
+    iconColor: "text-blue-500",
+  },
+  {
+    grade: "7",
+    label: "Grade 7",
+    ageRange: "Ages 12-13",
+    description: "Core curriculum",
+    bg: "bg-orange-50",
+    iconColor: "text-[#F97316]",
+  },
+  {
+    grade: "8",
+    label: "Grade 8",
+    ageRange: "Ages 13-14",
+    description: "Advanced topics",
+    bg: "bg-purple-50",
+    iconColor: "text-purple-500",
+  },
+  {
+    grade: "9",
+    label: "Grade 9",
+    ageRange: "Ages 14-15",
+    description: "Exam readiness",
+    bg: "bg-indigo-50",
+    iconColor: "text-indigo-500",
+  },
+  {
+    grade: "10",
+    label: "Grade 10",
+    ageRange: "Ages 15-16",
+    description: "Board prep",
+    bg: "bg-teal-50",
+    iconColor: "text-teal-500",
+  },
 ];
 
 const buttonClass =
   "mx-auto mt-6 block w-full max-w-sm rounded-full bg-[#F97316] px-8 py-4 font-bold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-all hover:bg-[#EA6C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:shadow-none";
 
-export default function GradeStepPage() {
-  const router = useRouter();
+export default function GradeStep() {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const age = useOnboardingStore((state) => state.age);
   const storedGrade = useOnboardingStore((state) => state.grade);
   const setGrade = useOnboardingStore((state) => state.setGrade);
   const nextStep = useOnboardingStore((state) => state.nextStep);
-  const prevStep = useOnboardingStore((state) => state.prevStep);
   const [selectedGrade, setSelectedGrade] = useState(storedGrade);
-
-  useEffect(() => {
-    if (!age) router.replace("/onboarding/step-2");
-  }, [age, router]);
 
   const handleContinue = () => {
     if (!selectedGrade) return;
     setGrade(selectedGrade);
     nextStep();
-    router.push("/onboarding/step-4");
-  };
-
-  const handleBack = () => {
-    prevStep();
-    router.back();
   };
 
   const scrollGrades = (direction: "left" | "right") => {
@@ -57,7 +111,7 @@ export default function GradeStepPage() {
   };
 
   return (
-    <OnboardingLayout step={3} showBack onBack={handleBack}>
+    <>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -133,13 +187,25 @@ export default function GradeStepPage() {
                     transition={{ type: "spring" }}
                     className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#F97316]"
                   >
-                    <Check size={12} className="text-white" aria-hidden="true" />
+                    <Check
+                      size={12}
+                      className="text-white"
+                      aria-hidden="true"
+                    />
                   </motion.span>
                 )}
-                <span className={`flex h-16 w-16 items-center justify-center rounded-2xl ${item.bg}`}>
-                  <BookOpen size={30} className={item.iconColor} aria-hidden="true" />
+                <span
+                  className={`flex h-16 w-16 items-center justify-center rounded-2xl ${item.bg}`}
+                >
+                  <BookOpen
+                    size={30}
+                    className={item.iconColor}
+                    aria-hidden="true"
+                  />
                 </span>
-                <span className="text-xl font-black text-[#111827]">{item.label}</span>
+                <span className="text-xl font-black text-[#111827]">
+                  {item.label}
+                </span>
                 <span className="text-sm text-[#9CA3AF]">{item.ageRange}</span>
                 <span className="rounded-lg bg-[#F9FAFB] px-2 py-1 text-xs font-medium text-[#6B7280]">
                   {item.description}
@@ -150,12 +216,17 @@ export default function GradeStepPage() {
         </div>
       </StepCard>
 
-      <button type="button" onClick={handleContinue} disabled={!selectedGrade} className={buttonClass}>
+      <button
+        type="button"
+        onClick={handleContinue}
+        disabled={!selectedGrade}
+        className={buttonClass}
+      >
         <span className="inline-flex items-center justify-center gap-2">
           Continue
           <ArrowRight size={18} aria-hidden="true" />
         </span>
       </button>
-    </OnboardingLayout>
+    </>
   );
 }

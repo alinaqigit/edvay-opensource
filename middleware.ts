@@ -50,7 +50,7 @@ export async function middleware(request: NextRequest) {
       const isOnboarded = request.cookies.get('edvay_onboarded')?.value === 'true';
       const redirectTo =
         request.nextUrl.searchParams.get('redirectTo') ||
-        (isOnboarded ? '/dashboard' : '/onboarding/step-1');
+        (isOnboarded ? '/dashboard' : '/onboarding');
       const url = request.nextUrl.clone();
       url.pathname = redirectTo;
       url.searchParams.delete('redirectTo');

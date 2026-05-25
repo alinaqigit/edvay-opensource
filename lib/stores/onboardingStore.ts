@@ -14,6 +14,7 @@ interface OnboardingState {
   setAge: (age: number) => void;
   setGrade: (grade: string) => void;
   setSchool: (id: string, name: string, city: string) => void;
+  setStep: (step: number) => void;
   nextStep: () => void;
   prevStep: () => void;
   setComplete: () => void;
@@ -41,6 +42,8 @@ export const useOnboardingStore = create<OnboardingState>()(
         setGrade: (grade) => set({ grade }),
         setSchool: (schoolId, schoolName, schoolCity) =>
           set({ schoolId, schoolName, schoolCity }),
+        setStep: (step) =>
+          set({ currentStep: Math.min(Math.max(step, 1), 4) }),
         nextStep: () =>
           set((state) => ({ currentStep: Math.min(state.currentStep + 1, 4) })),
         prevStep: () =>

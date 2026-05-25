@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Hand, Zap } from "lucide-react";
-import { useRouter } from "next/navigation";
-import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
@@ -14,8 +12,7 @@ const inputClass =
 const buttonClass =
   "mx-auto mt-6 block w-full max-w-sm rounded-full bg-[#F97316] px-8 py-4 font-bold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-all hover:bg-[#EA6C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:shadow-none";
 
-export default function NameStepPage() {
-  const router = useRouter();
+export default function NameStep() {
   const storedName = useOnboardingStore((state) => state.name);
   const setName = useOnboardingStore((state) => state.setName);
   const nextStep = useOnboardingStore((state) => state.nextStep);
@@ -36,11 +33,10 @@ export default function NameStepPage() {
     if (!isValid) return;
     setName(trimmedName);
     nextStep();
-    router.push("/onboarding/step-2");
   };
 
   return (
-    <OnboardingLayout step={1}>
+    <>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -109,7 +105,6 @@ export default function NameStepPage() {
           <ArrowRight size={18} aria-hidden="true" />
         </span>
       </button>
-    </OnboardingLayout>
+    </>
   );
 }
-

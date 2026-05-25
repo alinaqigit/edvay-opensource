@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useRef, useState, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
@@ -18,12 +18,16 @@ export default function AuthSection() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const redirectTo = searchParams.get('redirectTo');
+  const redirectTo = searchParams.get("redirectTo");
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
-      router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
+      const hasCompletedOnboarding =
+        localStorage.getItem("edvay_onboarded") === "true";
+      router.replace(
+        redirectTo ||
+          (hasCompletedOnboarding ? "/dashboard" : "/onboarding"),
+      );
     }
   }, [isAuthenticated, user, router, redirectTo]);
 
@@ -40,9 +44,9 @@ export default function AuthSection() {
 
   useEffect(() => {
     if (user && !formData.email) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        email: user.email || '',
+        email: user.email || "",
       }));
     }
   }, [user, formData.email]);
@@ -90,15 +94,22 @@ export default function AuthSection() {
           type: "success",
           message: "Login successful! Redirecting...",
         });
-        const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
-        router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
+        const hasCompletedOnboarding =
+          localStorage.getItem("edvay_onboarded") === "true";
+        router.replace(
+          redirectTo ||
+            (hasCompletedOnboarding ? "/dashboard" : "/onboarding"),
+        );
       } else {
         await signup(formData.email, formData.password);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("edvay_pending_confirmation", "true");
+        }
         setSubmitStatus({
           type: "success",
           message: "Sign up successful! Let's finish your setup.",
         });
-        router.replace('/onboarding/step-1');
+        router.replace("/onboarding");
       }
 
       setFormData({ email: "", password: "", confirmPassword: "" });
@@ -112,22 +123,25 @@ export default function AuthSection() {
     }
   };
 
-  useGSAP(() => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
+  useGSAP(
+    () => {
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (prefersReduced) return;
 
-    const star = starGroupRef.current;
-    const section = sectionRef.current;
-    if (!star || !section) return;
+      const star = starGroupRef.current;
+      const section = sectionRef.current;
+      if (!star || !section) return;
 
-    ScrollTrigger.getAll().forEach((t) => {
-      if (t.trigger === section) {
-        t.kill();
-      }
-    });
-  }, { scope: sectionRef });
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger === section) {
+          t.kill();
+        }
+      });
+    },
+    { scope: sectionRef },
+  );
 
   return (
     <section
@@ -370,8 +384,8 @@ export default function AuthSection() {
                           ? "Signing In..."
                           : "Signing Up..."
                         : isLoginView
-                        ? "Sign In"
-                        : "Sign Up"}
+                          ? "Sign In"
+                          : "Sign Up"}
                     </button>
                   </div>
                 </form>

@@ -57,7 +57,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initAuth = async () => {
       try {
         const { data } = await supabase.auth.getSession();
-        handleAuthChange('INIT', data.session);
+        const session = data.session ?? null;
+
+        if (!session) {
+          handleAuthChange('INIT', null);
+        } else {
+          const { data: userData, error: userError } = await supabase.auth.getUser();
+          if (userError || !userData.user) {
+            await supabase.auth.signOut();
+            handleAuthChange('INIT', null);
+          } else {
+            handleAuthChange('INIT', session);
+          }
+        }
       } catch (error) {
         console.error('Error initializing auth:', error);
         setLoading(false);

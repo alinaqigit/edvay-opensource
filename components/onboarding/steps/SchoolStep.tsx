@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Building2,
@@ -14,9 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
+import { useAuth } from "@/contexts/AuthContext";
 import { SCHOOLS, type School as SchoolRecord } from "@/lib/data/schools";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
@@ -33,15 +32,15 @@ function createSchoolId(name: string, city: string) {
     .replace(/^-|-$/g, "");
 }
 
-export default function SchoolStepPage() {
-  const router = useRouter();
+export default function SchoolStep() {
+  const { user, supabase } = useAuth();
+  const age = useOnboardingStore((state) => state.age);
   const grade = useOnboardingStore((state) => state.grade);
   const storedSchoolId = useOnboardingStore((state) => state.schoolId);
   const storedSchoolName = useOnboardingStore((state) => state.schoolName);
   const storedSchoolCity = useOnboardingStore((state) => state.schoolCity);
   const setSchool = useOnboardingStore((state) => state.setSchool);
   const setComplete = useOnboardingStore((state) => state.setComplete);
-  const prevStep = useOnboardingStore((state) => state.prevStep);
 
   const [query, setQuery] = useState(storedSchoolName);
   const [isOpen, setIsOpen] = useState(!storedSchoolId);
@@ -59,10 +58,8 @@ export default function SchoolStepPage() {
   const [customSchoolName, setCustomSchoolName] = useState("");
   const [customCity, setCustomCity] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!grade) router.replace("/onboarding/step-3");
-  }, [grade, router]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const results = useMemo(() => {
     if (selectedSchool) return [];
@@ -109,21 +106,47 @@ export default function SchoolStepPage() {
     setCustomCity("");
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (!selectedSchool) return;
+    if (!supabase || !user) {
+      setSaveError("Please sign in to complete onboarding.");
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError("");
+
+    const { error } = await supabase
+      .from("pupil")
+      .upsert(
+        {
+          user_id: user.id,
+          age: age ?? null,
+          grade,
+          school_id: selectedSchool.id,
+          school_name: selectedSchool.name,
+          school_city: selectedSchool.city,
+          current_step: 4,
+          is_complete: true,
+        },
+        { onConflict: "user_id" },
+      );
+
+    if (error) {
+      setSaveError("Unable to save your onboarding data. Please try again.");
+      setIsSaving(false);
+      return;
+    }
+
     setComplete();
     localStorage.setItem("edvay_onboarded", "true");
-    document.cookie = "edvay_onboarded=true; path=/; max-age=31536000; samesite=lax";
-    router.push("/onboarding/complete");
-  };
-
-  const handleBack = () => {
-    prevStep();
-    router.back();
+    document.cookie =
+      "edvay_onboarded=true; path=/; max-age=31536000; samesite=lax";
+    setIsSaving(false);
   };
 
   return (
-    <OnboardingLayout step={4} showBack onBack={handleBack}>
+    <>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -195,7 +218,9 @@ export default function SchoolStepPage() {
                 className="mt-3 max-h-60 overflow-y-auto rounded-2xl border border-[#F3F4F6] bg-white shadow-lg"
               >
                 <div className="border-b border-[#F9FAFB] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
-                  {query.trim().length < 2 ? "Popular schools" : "Matching schools"}
+                  {query.trim().length < 2
+                    ? "Popular schools"
+                    : "Matching schools"}
                 </div>
                 {results.map((school) => (
                   <button
@@ -205,10 +230,16 @@ export default function SchoolStepPage() {
                     className="flex w-full cursor-pointer items-center gap-3 border-b border-[#F9FAFB] px-4 py-3 text-left transition-colors duration-100 last:border-0 hover:bg-[#FFF7ED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F97316]"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED]">
-                      <Building2 size={18} className="text-[#F97316]" aria-hidden="true" />
+                      <Building2
+                        size={18}
+                        className="text-[#F97316]"
+                        aria-hidden="true"
+                      />
                     </span>
                     <span className="flex flex-col">
-                      <span className="text-sm font-semibold text-[#111827]">{school.name}</span>
+                      <span className="text-sm font-semibold text-[#111827]">
+                        {school.name}
+                      </span>
                       <span className="text-xs text-[#9CA3AF]">
                         {school.city}, {school.province}
                       </span>
@@ -240,10 +271,18 @@ export default function SchoolStepPage() {
               className="mt-3 flex items-center justify-between rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-4"
             >
               <div className="flex items-center">
-                <CheckCircle2 size={20} className="shrink-0 text-[#22C55E]" aria-hidden="true" />
+                <CheckCircle2
+                  size={20}
+                  className="shrink-0 text-[#22C55E]"
+                  aria-hidden="true"
+                />
                 <div className="ml-3 flex flex-col">
-                  <span className="text-sm font-semibold text-[#111827]">{selectedSchool.name}</span>
-                  <span className="text-xs text-[#6B7280]">{selectedSchool.city}</span>
+                  <span className="text-sm font-semibold text-[#111827]">
+                    {selectedSchool.name}
+                  </span>
+                  <span className="text-xs text-[#6B7280]">
+                    {selectedSchool.city}
+                  </span>
                 </div>
               </div>
               <button
@@ -266,7 +305,9 @@ export default function SchoolStepPage() {
               className="mt-4 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#111827]">Add Your School</h2>
+                <h2 className="text-sm font-bold text-[#111827]">
+                  Add Your School
+                </h2>
                 <button
                   type="button"
                   onClick={() => setShowCustomForm(false)}
@@ -314,20 +355,33 @@ export default function SchoolStepPage() {
         </AnimatePresence>
 
         <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#FFF7ED] p-3">
-          <Zap size={18} className="shrink-0 text-[#F97316]" aria-hidden="true" />
+          <Zap
+            size={18}
+            className="shrink-0 text-[#F97316]"
+            aria-hidden="true"
+          />
           <span className="text-sm text-[#6B7280]">
-            Complete setup and earn <span className="font-bold text-[#F97316]">50 XP</span> +
-            unlock your first badge!
+            Complete setup and earn{" "}
+            <span className="font-bold text-[#F97316]">50 XP</span> + unlock
+            your first badge!
           </span>
         </div>
       </StepCard>
 
-      <button type="button" onClick={handleComplete} disabled={!selectedSchool} className={buttonClass}>
+      <button
+        type="button"
+        onClick={handleComplete}
+        disabled={!selectedSchool || isSaving}
+        className={buttonClass}
+      >
         <span className="inline-flex items-center justify-center gap-2">
-          Complete My Setup
+          {isSaving ? "Saving..." : "Complete My Setup"}
           <ArrowRight size={18} aria-hidden="true" />
         </span>
       </button>
-    </OnboardingLayout>
+      {saveError && (
+        <p className="mt-3 text-center text-sm text-red-600">{saveError}</p>
+      )}
+    </>
   );
 }

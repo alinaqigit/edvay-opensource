@@ -62,7 +62,7 @@ export default function DashboardPage() {
 
     const onboardedFromStorage = window.localStorage.getItem("edvay_onboarded") === "true";
     if (!isComplete && !onboardedFromStorage) {
-      router.replace("/onboarding/step-1");
+      router.replace("/onboarding");
     }
   }, [hasMounted, isComplete, router]);
 

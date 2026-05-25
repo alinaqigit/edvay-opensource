@@ -15,7 +15,7 @@ function AuthContent() {
   useEffect(() => {
     if (!loading && isAuthenticated) {
       const hasCompletedOnboarding = localStorage.getItem('edvay_onboarded') === 'true';
-      router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding/step-1'));
+      router.replace(redirectTo || (hasCompletedOnboarding ? '/dashboard' : '/onboarding'));
     }
   }, [isAuthenticated, loading, router, redirectTo]);
 

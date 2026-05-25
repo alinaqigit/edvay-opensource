@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Cake, Check, Lightbulb } from "lucide-react";
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import StepCard from "@/components/onboarding/StepCard";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
@@ -22,33 +20,21 @@ const AGES = [
 const buttonClass =
   "mx-auto mt-6 block w-full max-w-sm rounded-full bg-[#F97316] px-8 py-4 font-bold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-all hover:bg-[#EA6C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:shadow-none";
 
-export default function AgeStepPage() {
-  const router = useRouter();
+export default function AgeStep() {
   const name = useOnboardingStore((state) => state.name);
   const storedAge = useOnboardingStore((state) => state.age);
   const setAge = useOnboardingStore((state) => state.setAge);
   const nextStep = useOnboardingStore((state) => state.nextStep);
-  const prevStep = useOnboardingStore((state) => state.prevStep);
   const [selectedAge, setSelectedAge] = useState<number | null>(storedAge);
-
-  useEffect(() => {
-    if (!name) router.replace("/onboarding/step-1");
-  }, [name, router]);
 
   const handleContinue = () => {
     if (selectedAge === null) return;
     setAge(selectedAge);
     nextStep();
-    router.push("/onboarding/step-3");
-  };
-
-  const handleBack = () => {
-    prevStep();
-    router.back();
   };
 
   return (
-    <OnboardingLayout step={2} showBack onBack={handleBack}>
+    <>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -102,30 +88,46 @@ export default function AgeStepPage() {
                     transition={{ type: "spring" }}
                     className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#F97316]"
                   >
-                    <Check size={12} className="text-white" aria-hidden="true" />
+                    <Check
+                      size={12}
+                      className="text-white"
+                      aria-hidden="true"
+                    />
                   </motion.span>
                 )}
-                <span className={`text-2xl font-black ${isSelected ? "text-[#F97316]" : "text-[#111827]"}`}>
+                <span
+                  className={`text-2xl font-black ${isSelected ? "text-[#F97316]" : "text-[#111827]"}`}
+                >
                   {item.age}
                 </span>
-                <span className="text-center text-[10px] text-[#9CA3AF]">{item.year}</span>
+                <span className="text-center text-[10px] text-[#9CA3AF]">
+                  {item.year}
+                </span>
               </motion.button>
             );
           })}
         </div>
         <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF7ED] p-3 text-xs text-[#6B7280]">
-          <Lightbulb size={16} className="mt-0.5 shrink-0 text-[#F97316]" aria-hidden="true" />
+          <Lightbulb
+            size={16}
+            className="mt-0.5 shrink-0 text-[#F97316]"
+            aria-hidden="true"
+          />
           <p>Students your age complete 3x more lessons on Edvay!</p>
         </div>
       </StepCard>
 
-      <button type="button" onClick={handleContinue} disabled={selectedAge === null} className={buttonClass}>
+      <button
+        type="button"
+        onClick={handleContinue}
+        disabled={selectedAge === null}
+        className={buttonClass}
+      >
         <span className="inline-flex items-center justify-center gap-2">
           Continue
           <ArrowRight size={18} aria-hidden="true" />
         </span>
       </button>
-    </OnboardingLayout>
+    </>
   );
 }
-
