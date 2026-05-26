@@ -7,15 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const ORANGE = "#F97316";
 
-function generateMockResponse(prompt: string): string {
-  const cleanPrompt = prompt.trim();
-  if (!cleanPrompt) {
-    return "Ask a question to get a personalized explanation, examples, and practice tasks.";
-  }
-
-  return `Here is a quick explanation for: \"${cleanPrompt}\"\n\n1. Core idea: Break the topic into small, clear parts.\n2. Simple example: Apply it to a real-life case.\n3. Practice step: Solve one easy question, then one challenge question.\n\nWant me to turn this into a 15-minute study plan?`;
-}
-
 function RaysBackground() {
   const rays = useMemo(() => Array.from({ length: 24 }, (_, i) => i * 15), []);
 
@@ -57,6 +48,7 @@ export default function DashboardPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [lastPrompt, setLastPrompt] = useState("");
   const [response, setResponse] = useState("");
+  const resolvedGrade = pupil?.grade || "3";
 
   useEffect(() => {
     setHasMounted(true);
@@ -81,19 +73,52 @@ export default function DashboardPage() {
     return null;
   }
 
-  const handleGenerate = (input: string) => {
+  const handleGenerate = async (input: string) => {
     const trimmed = input.trim();
     if (!trimmed || isGenerating) return;
 
     setLastPrompt(trimmed);
     setIsGenerating(true);
-
-    window.setTimeout(() => {
-      setResponse(generateMockResponse(trimmed));
-      setIsGenerating(false);
-    }, 650);
-
+    setResponse("");
     setQuery("");
+
+    try {
+      const apiResponse = await fetch("/api/ai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prompt: trimmed, grade: resolvedGrade }),
+      });
+
+      if (!apiResponse.ok) {
+        const errorBody = await apiResponse.json().catch(() => ({}));
+        const baseMessage =
+          typeof errorBody.error === "string"
+            ? errorBody.error
+            : "Something went wrong. Please try again.";
+        const details =
+          typeof errorBody.details === "string" ? errorBody.details : "";
+        const message = details ? `${baseMessage} (${details})` : baseMessage;
+        setResponse(message);
+        return;
+      }
+
+      const data = (await apiResponse.json()) as {
+        text?: string;
+        finishReason?: string;
+      };
+      const baseText = data.text || "No response received.";
+      const suffix =
+        data.finishReason === "length"
+          ? "\n\n(Truncated. Ask me to continue.)"
+          : "";
+      setResponse(`${baseText}${suffix}`);
+    } catch (error) {
+      setResponse("Network error. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
