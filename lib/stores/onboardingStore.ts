@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { devtools, persist } from "zustand/middleware";
+import { devtools } from "zustand/middleware";
 
 interface OnboardingState {
   name: string;
@@ -34,27 +34,22 @@ const initialState = {
 
 export const useOnboardingStore = create<OnboardingState>()(
   devtools(
-    persist(
-      (set) => ({
-        ...initialState,
-        setName: (name) => set({ name }),
-        setAge: (age) => set({ age }),
-        setGrade: (grade) => set({ grade }),
-        setSchool: (schoolId, schoolName, schoolCity) =>
-          set({ schoolId, schoolName, schoolCity }),
-        setStep: (step) =>
-          set({ currentStep: Math.min(Math.max(step, 1), 4) }),
-        nextStep: () =>
-          set((state) => ({ currentStep: Math.min(state.currentStep + 1, 4) })),
-        prevStep: () =>
-          set((state) => ({ currentStep: Math.max(state.currentStep - 1, 1) })),
-        setComplete: () => set({ isComplete: true, currentStep: 4 }),
-        reset: () => set(initialState),
-      }),
-      {
-        name: "edvay_onboarding",
-      },
-    ),
+    (set) => ({
+      ...initialState,
+      setName: (name) => set({ name }),
+      setAge: (age) => set({ age }),
+      setGrade: (grade) => set({ grade }),
+      setSchool: (schoolId, schoolName, schoolCity) =>
+        set({ schoolId, schoolName, schoolCity }),
+      setStep: (step) =>
+        set({ currentStep: Math.min(Math.max(step, 1), 4) }),
+      nextStep: () =>
+        set((state) => ({ currentStep: Math.min(state.currentStep + 1, 4) })),
+      prevStep: () =>
+        set((state) => ({ currentStep: Math.max(state.currentStep - 1, 1) })),
+      setComplete: () => set({ isComplete: true, currentStep: 4 }),
+      reset: () => set(initialState),
+    }),
     { name: "edvay_onboarding" },
   ),
 );

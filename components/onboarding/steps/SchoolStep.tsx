@@ -37,7 +37,7 @@ interface SchoolStepProps {
 }
 
 export default function SchoolStep({ onSaved }: SchoolStepProps) {
-  const { user, supabase, loading: authLoading } = useAuth();
+  const { user, supabase, loading: authLoading, refreshPupil } = useAuth();
   const age = useOnboardingStore((state) => state.age);
   const grade = useOnboardingStore((state) => state.grade);
   const storedSchoolId = useOnboardingStore((state) => state.schoolId);
@@ -147,10 +147,8 @@ export default function SchoolStep({ onSaved }: SchoolStepProps) {
       return;
     }
 
+    await refreshPupil();
     setComplete();
-    localStorage.setItem("edvay_onboarded", "true");
-    document.cookie =
-      "edvay_onboarded=true; path=/; max-age=31536000; samesite=lax";
     onSaved?.();
     setIsSaving(false);
   };

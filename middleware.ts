@@ -1,8 +1,13 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED_PATHS: string[] = [];
 const AUTH_PATH = '/auth';
+const PUBLIC_PATHS: string[] = ['/', AUTH_PATH];
+
+function isPublicPath(pathname: string) {
+  if (pathname === '/') return true;
+  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -39,21 +44,15 @@ export async function middleware(request: NextRequest) {
 
     const { pathname } = request.nextUrl;
 
-    if (!user && PROTECTED_PATHS.some(path => pathname.startsWith(path))) {
+    if (!user && !isPublicPath(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = AUTH_PATH;
-      url.searchParams.set('redirectTo', pathname);
       return NextResponse.redirect(url);
     }
 
     if (user && pathname === AUTH_PATH) {
-      const isOnboarded = request.cookies.get('edvay_onboarded')?.value === 'true';
-      const redirectTo =
-        request.nextUrl.searchParams.get('redirectTo') ||
-        (isOnboarded ? '/dashboard' : '/onboarding');
       const url = request.nextUrl.clone();
-      url.pathname = redirectTo;
-      url.searchParams.delete('redirectTo');
+      url.pathname = '/dashboard';
       return NextResponse.redirect(url);
     }
   } catch (error) {

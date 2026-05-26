@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Mic, SendHorizontal, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 
 const ORANGE = "#F97316";
 
@@ -52,9 +51,7 @@ function RaysBackground() {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, supabase, loading: authLoading } = useAuth();
-  const isComplete = useOnboardingStore((state) => state.isComplete);
-  const [dbComplete, setDbComplete] = useState<boolean | null>(null);
+  const { user, loading: authLoading, pupil, pupilLoading } = useAuth();
   const [query, setQuery] = useState("");
   const [hasMounted, setHasMounted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -66,38 +63,19 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!hasMounted || authLoading || !user || !supabase) return;
+    if (!hasMounted || authLoading || pupilLoading) return;
 
-    const loadOnboardingStatus = async () => {
-      const { data, error } = await supabase
-        .from("pupil")
-        .select("is_complete")
-        .eq("user_id", user.id)
-        .maybeSingle();
+    if (!user) {
+      router.replace("/auth");
+      return;
+    }
 
-      if (error) {
-        setDbComplete(null);
-        return;
-      }
-
-      setDbComplete(!!data?.is_complete);
-    };
-
-    loadOnboardingStatus();
-  }, [authLoading, hasMounted, supabase, user]);
-
-  useEffect(() => {
-    if (!hasMounted) return;
-
-    const onboardedFromStorage =
-      window.localStorage.getItem("edvay_onboarded") === "true";
-    const localComplete = isComplete || onboardedFromStorage;
-    const resolvedComplete = dbComplete ?? localComplete;
+    const resolvedComplete = pupil?.is_complete === true;
 
     if (!resolvedComplete) {
       router.replace("/onboarding");
     }
-  }, [dbComplete, hasMounted, isComplete, router]);
+  }, [authLoading, hasMounted, pupil?.is_complete, pupilLoading, router, user]);
 
   if (!hasMounted) {
     return null;

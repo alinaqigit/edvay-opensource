@@ -5,7 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
 import { isValidEmail, isPasswordStrongEnough } from "../../lib/validation";
 import { useAuth } from "../../contexts/AuthContext";
-import { useRouter, useSearchParams } from "next/navigation";
+import ConfirmEmail from "../../components/confirmEmail/ConfirmEmail";
+import { useRouter } from "next/navigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,22 +17,14 @@ export default function AuthSection() {
 
   const { login, signup, user, isAuthenticated } = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const redirectTo = searchParams.get("redirectTo");
-
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      const hasCompletedOnboarding =
-        localStorage.getItem("edvay_onboarded") === "true";
-      router.replace(
-        redirectTo ||
-          (hasCompletedOnboarding ? "/dashboard" : "/onboarding"),
-      );
-    }
-  }, [isAuthenticated, user, router, redirectTo]);
 
   const [isLoginView, setIsLoginView] = useState(true);
+  const [showConfirmEmail, setShowConfirmEmail] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user || showConfirmEmail) return;
+    router.replace("/dashboard");
+  }, [isAuthenticated, router, showConfirmEmail, user]);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -89,27 +82,39 @@ export default function AuthSection() {
 
     try {
       if (isLoginView) {
-        await login(formData.email, formData.password);
-        setSubmitStatus({
-          type: "success",
-          message: "Login successful! Redirecting...",
-        });
-        const hasCompletedOnboarding =
-          localStorage.getItem("edvay_onboarded") === "true";
-        router.replace(
-          redirectTo ||
-            (hasCompletedOnboarding ? "/dashboard" : "/onboarding"),
+        const { user: loginUser, session: loginSession } = await login(
+          formData.email,
+          formData.password,
         );
-      } else {
-        await signup(formData.email, formData.password);
-        if (typeof window !== "undefined") {
-          localStorage.setItem("edvay_pending_confirmation", "true");
-        }
         setSubmitStatus({
           type: "success",
-          message: "Sign up successful! Let's finish your setup.",
+          message: "Login successful! Redirecting..router.",
         });
-        router.replace("/onboarding");
+        const loginConfirmed = !!(
+          loginUser?.email_confirmed_at || loginUser?.confirmed_at
+        );
+        if (!loginConfirmed || !loginSession) {
+          setShowConfirmEmail(true);
+          return;
+        }
+        router.replace("/dashboard");
+      } else {
+        const { user: signupUser, session: signupSession } = await signup(
+          formData.email,
+          formData.password,
+        );
+        setSubmitStatus({
+          type: "success",
+          message: "Sign up successful! Check your email to confirm.",
+        });
+        const signupConfirmed = !!(
+          signupUser?.email_confirmed_at || signupUser?.confirmed_at
+        );
+        if (!signupConfirmed || !signupSession) {
+          setShowConfirmEmail(true);
+          return;
+        }
+        router.replace("/dashboard");
       }
 
       setFormData({ email: "", password: "", confirmPassword: "" });
@@ -142,6 +147,10 @@ export default function AuthSection() {
     },
     { scope: sectionRef },
   );
+
+  if (showConfirmEmail) {
+    return <ConfirmEmail />;
+  }
 
   return (
     <section
