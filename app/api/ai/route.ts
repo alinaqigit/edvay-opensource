@@ -8,7 +8,7 @@ const MAX_CONTINUATIONS = 3;
 const BASE_SYSTEM_PROMPT =
   "You are a patient, friendly tutor. Explain concepts clearly for a student, " +
   "use simple language, and include a short example. If a question is ambiguous, " +
-  "ask one clarifying question first.";
+  "make a reasonable assumption and continue without asking a follow-up question.";
 
 function buildSystemPrompt(grade: string) {
   if (!grade) {
@@ -18,7 +18,8 @@ function buildSystemPrompt(grade: string) {
   return (
     `${BASE_SYSTEM_PROMPT} ` +
     `The student is in grade ${grade}. ` +
-    "Use age-appropriate language and examples."
+    "Use age-appropriate language and examples. Do not ask follow-up questions; " +
+    "give the best possible complete answer in one response."
   );
 }
 

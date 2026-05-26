@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Mic, SendHorizontal, Settings } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -138,50 +140,97 @@ export default function DashboardPage() {
 
       <div className="relative mt-[44px] min-h-[calc(100vh-68px)] w-full overflow-hidden rounded-[24px] bg-[#FDF6F0]">
         <RaysBackground />
-        <div className="relative z-10 flex min-h-[calc(100vh-68px)] flex-col items-center justify-center gap-3 px-6 text-center">
-          <h1 className="text-2xl font-black text-[#F97316]">
-            Welcome to Edvay
-          </h1>
-          <p className="text-sm font-medium text-[#9CA3AF]">
-            Ask anything to start learning
-          </p>
+        <div className="relative z-10 mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-4xl flex-col items-center gap-6 px-6 pb-16 pt-24 text-center">
+          <div className="flex flex-col items-center gap-3">
+            <h1 className="text-2xl font-black text-[#F97316]">
+              Welcome to Edvay
+            </h1>
+            <p className="text-sm font-medium text-[#9CA3AF]">
+              Ask anything to start learning
+            </p>
+          </div>
+
+          {(isGenerating || response) && (
+            <div className="w-full max-w-2xl text-left">
+              <div className="rounded-3xl border border-white/45 bg-white/25 p-5 shadow-[0_16px_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl md:p-6">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-white/60 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#9A3412]">
+                    Edvay AI Response
+                  </span>
+                  {isGenerating && (
+                    <span className="text-xs font-semibold text-[#B45309]">
+                      Generating...
+                    </span>
+                  )}
+                </div>
+
+                {lastPrompt && (
+                  <p className="mb-3 text-xs font-medium text-[#9A3412]/90">
+                    Prompt: {lastPrompt}
+                  </p>
+                )}
+
+                {isGenerating ? (
+                  <div className="space-y-2">
+                    <div className="h-3 w-11/12 animate-pulse rounded bg-white/65" />
+                    <div className="h-3 w-10/12 animate-pulse rounded bg-white/60" />
+                    <div className="h-3 w-8/12 animate-pulse rounded bg-white/55" />
+                  </div>
+                ) : (
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    className="text-sm leading-6 text-[#7C2D12]"
+                    components={{
+                      h1: ({ ...props }) => (
+                        <h1
+                          className="mb-3 text-base font-bold text-[#7C2D12]"
+                          {...props}
+                        />
+                      ),
+                      h2: ({ ...props }) => (
+                        <h2
+                          className="mb-3 text-sm font-bold text-[#7C2D12]"
+                          {...props}
+                        />
+                      ),
+                      h3: ({ ...props }) => (
+                        <h3
+                          className="mb-2 text-sm font-semibold text-[#7C2D12]"
+                          {...props}
+                        />
+                      ),
+                      p: ({ ...props }) => (
+                        <p className="mb-3 last:mb-0" {...props} />
+                      ),
+                      ul: ({ ...props }) => (
+                        <ul className="mb-3 list-disc pl-5" {...props} />
+                      ),
+                      ol: ({ ...props }) => (
+                        <ol className="mb-3 list-decimal pl-5" {...props} />
+                      ),
+                      li: ({ ...props }) => <li className="mb-1" {...props} />,
+                      a: ({ ...props }) => (
+                        <a
+                          className="font-semibold text-[#9A3412] underline underline-offset-2"
+                          {...props}
+                        />
+                      ),
+                      code: ({ ...props }) => (
+                        <code
+                          className="rounded bg-white/70 px-1 py-0.5 text-xs text-[#7C2D12]"
+                          {...props}
+                        />
+                      ),
+                    }}
+                  >
+                    {response}
+                  </ReactMarkdown>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {(isGenerating || response) && (
-        <div className="absolute left-1/2 top-[108px] z-30 w-[92%] max-w-2xl -translate-x-1/2">
-          <div className="rounded-3xl border border-white/45 bg-white/25 p-5 shadow-[0_16px_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl md:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="rounded-full bg-white/60 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#9A3412]">
-                Edvay AI Response
-              </span>
-              {isGenerating && (
-                <span className="text-xs font-semibold text-[#B45309]">
-                  Generating...
-                </span>
-              )}
-            </div>
-
-            {lastPrompt && (
-              <p className="mb-3 text-xs font-medium text-[#9A3412]/90">
-                Prompt: {lastPrompt}
-              </p>
-            )}
-
-            {isGenerating ? (
-              <div className="space-y-2">
-                <div className="h-3 w-11/12 animate-pulse rounded bg-white/65" />
-                <div className="h-3 w-10/12 animate-pulse rounded bg-white/60" />
-                <div className="h-3 w-8/12 animate-pulse rounded bg-white/55" />
-              </div>
-            ) : (
-              <p className="whitespace-pre-line text-sm leading-6 text-[#7C2D12]">
-                {response}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="absolute left-1/2 top-[22px] z-20 w-[300px] -translate-x-1/2 md:w-[440px]">
         <div
