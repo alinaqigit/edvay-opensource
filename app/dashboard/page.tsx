@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, ReactNode, useEffect, useMemo, useState } from "react";
 import { Mic, SendHorizontal, Settings } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -42,13 +40,139 @@ function RaysBackground() {
   );
 }
 
+function renderInline(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const pattern = /(`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > lastIndex) {
+      parts.push(text.slice(lastIndex, index));
+    }
+
+    const token = match[0];
+    if (token.startsWith("`")) {
+      parts.push(
+        <code
+          key={`${index}-code`}
+          className="rounded-md border border-white/60 bg-white/60 px-1.5 py-0.5 text-[13px] text-[#7C2D12]"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    } else {
+      const splitIndex = token.lastIndexOf("](");
+      const label = token.slice(1, splitIndex);
+      const href = token.slice(splitIndex + 2, -1);
+
+      parts.push(
+        <a
+          key={`${index}-link`}
+          className="font-semibold text-[#9A3412] underline decoration-white/80 underline-offset-4"
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {label}
+        </a>
+      );
+    }
+
+    lastIndex = index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
+
+function MarkdownResponse({ content }: { content: string }) {
+  const sections = content
+    .split(/\n{2,}/)
+    .map((section) => section.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="max-w-none text-[15px] leading-7 tracking-[-0.01em] text-[#6C2D12] md:text-[16px]">
+      {sections.map((section, sectionIndex) => {
+        const lines = section.split("\n").map((line) => line.trim()).filter(Boolean);
+        const firstLine = lines[0] ?? "";
+
+        if (firstLine.startsWith("### ")) {
+          return (
+            <h3
+              key={sectionIndex}
+              className="mb-3 text-[16px] font-semibold leading-tight text-[#5D220E] md:text-[18px]"
+            >
+              {renderInline(firstLine.slice(4))}
+            </h3>
+          );
+        }
+
+        if (firstLine.startsWith("## ")) {
+          return (
+            <h2
+              key={sectionIndex}
+              className="mb-3 text-[18px] font-bold leading-tight text-[#5D220E] md:text-[21px]"
+            >
+              {renderInline(firstLine.slice(3))}
+            </h2>
+          );
+        }
+
+        if (firstLine.startsWith("# ")) {
+          return (
+            <h1
+              key={sectionIndex}
+              className="mb-4 text-[20px] font-black leading-tight text-[#5D220E] md:text-[24px]"
+            >
+              {renderInline(firstLine.slice(2))}
+            </h1>
+          );
+        }
+
+        if (lines.every((line) => /^(-|\*|\d+\.)\s+/.test(line))) {
+          return (
+            <ul key={sectionIndex} className="mb-4 list-disc space-y-2 pl-5">
+              {lines.map((line, lineIndex) => (
+                <li key={lineIndex} className="pl-1">
+                  {renderInline(line.replace(/^(-|\*|\d+\.)\s+/, ""))}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        if (firstLine.startsWith(">")) {
+          return (
+            <blockquote
+              key={sectionIndex}
+              className="mb-4 border-l-4 border-[#F97316]/40 pl-4 italic text-[#7C2D12]/90"
+            >
+              {renderInline(section.replace(/^>\s?/gm, ""))}
+            </blockquote>
+          );
+        }
+
+        return (
+          <p key={sectionIndex} className="mb-4 last:mb-0">
+            {renderInline(section)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading, pupil, pupilLoading } = useAuth();
   const [query, setQuery] = useState("");
   const [hasMounted, setHasMounted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [lastPrompt, setLastPrompt] = useState("");
   const [response, setResponse] = useState("");
   const resolvedGrade = pupil?.grade || "3";
 
@@ -79,7 +203,6 @@ export default function DashboardPage() {
     const trimmed = input.trim();
     if (!trimmed || isGenerating) return;
 
-    setLastPrompt(trimmed);
     setIsGenerating(true);
     setResponse("");
     setQuery("");
@@ -140,92 +263,44 @@ export default function DashboardPage() {
 
       <div className="relative mt-[44px] min-h-[calc(100vh-68px)] w-full overflow-hidden rounded-[24px] bg-[#FDF6F0]">
         <RaysBackground />
-        <div className="relative z-10 mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-4xl flex-col items-center gap-6 px-6 pb-16 pt-24 text-center">
-          <div className="flex flex-col items-center gap-3">
-            <h1 className="text-2xl font-black text-[#F97316]">
-              Welcome to Edvay
-            </h1>
-            <p className="text-sm font-medium text-[#9CA3AF]">
-              Ask anything to start learning
-            </p>
-          </div>
+        <div className="relative z-10 mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-5xl flex-col items-center justify-center px-4 pb-16 pt-20 text-center">
+          {!isGenerating && !response && (
+            <div className="flex flex-col items-center gap-3 transition-all duration-300">
+              <h1 className="text-2xl font-black text-[#F97316]">
+                Welcome to Edvay
+              </h1>
+              <p className="text-sm font-medium text-[#9CA3AF]">
+                Ask anything to start learning
+              </p>
+            </div>
+          )}
 
           {(isGenerating || response) && (
-            <div className="w-full max-w-2xl text-left">
-              <div className="rounded-3xl border border-white/45 bg-white/25 p-5 shadow-[0_16px_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl md:p-6">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-white/60 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#9A3412]">
-                    Edvay AI Response
-                  </span>
-                  {isGenerating && (
-                    <span className="text-xs font-semibold text-[#B45309]">
-                      Generating...
-                    </span>
+            <div className="w-full max-w-4xl">
+              <div className="relative overflow-hidden rounded-[34px] border border-white/60 bg-gradient-to-br from-white/48 via-white/26 to-white/18 p-[1px] shadow-[0_24px_80px_rgba(249,115,22,0.14)] backdrop-blur-3xl">
+                <div className="absolute inset-0 rounded-[34px] bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.7),rgba(255,255,255,0.06)_42%,rgba(249,115,22,0.08)_100%)]" />
+                <div className="relative rounded-[33px] border border-white/50 bg-white/22 px-6 py-6 text-left md:px-8 md:py-7">
+                  <div className="mb-5 flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/55 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#9A3412] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                      Edvay AI Response
+                    </div>
+                    {isGenerating && (
+                      <span className="text-xs font-semibold text-[#B45309]">
+                        Generating...
+                      </span>
+                    )}
+                  </div>
+
+                  {isGenerating ? (
+                    <div className="space-y-3">
+                      <div className="h-3 w-11/12 animate-pulse rounded-full bg-white/65" />
+                      <div className="h-3 w-10/12 animate-pulse rounded-full bg-white/55" />
+                      <div className="h-3 w-9/12 animate-pulse rounded-full bg-white/45" />
+                    </div>
+                  ) : (
+                    <MarkdownResponse content={response} />
                   )}
                 </div>
-
-                {lastPrompt && (
-                  <p className="mb-3 text-xs font-medium text-[#9A3412]/90">
-                    Prompt: {lastPrompt}
-                  </p>
-                )}
-
-                {isGenerating ? (
-                  <div className="space-y-2">
-                    <div className="h-3 w-11/12 animate-pulse rounded bg-white/65" />
-                    <div className="h-3 w-10/12 animate-pulse rounded bg-white/60" />
-                    <div className="h-3 w-8/12 animate-pulse rounded bg-white/55" />
-                  </div>
-                ) : (
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    className="text-sm leading-6 text-[#7C2D12]"
-                    components={{
-                      h1: ({ ...props }) => (
-                        <h1
-                          className="mb-3 text-base font-bold text-[#7C2D12]"
-                          {...props}
-                        />
-                      ),
-                      h2: ({ ...props }) => (
-                        <h2
-                          className="mb-3 text-sm font-bold text-[#7C2D12]"
-                          {...props}
-                        />
-                      ),
-                      h3: ({ ...props }) => (
-                        <h3
-                          className="mb-2 text-sm font-semibold text-[#7C2D12]"
-                          {...props}
-                        />
-                      ),
-                      p: ({ ...props }) => (
-                        <p className="mb-3 last:mb-0" {...props} />
-                      ),
-                      ul: ({ ...props }) => (
-                        <ul className="mb-3 list-disc pl-5" {...props} />
-                      ),
-                      ol: ({ ...props }) => (
-                        <ol className="mb-3 list-decimal pl-5" {...props} />
-                      ),
-                      li: ({ ...props }) => <li className="mb-1" {...props} />,
-                      a: ({ ...props }) => (
-                        <a
-                          className="font-semibold text-[#9A3412] underline underline-offset-2"
-                          {...props}
-                        />
-                      ),
-                      code: ({ ...props }) => (
-                        <code
-                          className="rounded bg-white/70 px-1 py-0.5 text-xs text-[#7C2D12]"
-                          {...props}
-                        />
-                      ),
-                    }}
-                  >
-                    {response}
-                  </ReactMarkdown>
-                )}
               </div>
             </div>
           )}
