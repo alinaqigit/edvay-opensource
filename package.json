@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "@fal-ai/client": "^1.10.1",
     "@gsap/react": "^2.1.2",
     "@supabase/ssr": "^0.10.0",
     "@supabase/supabase-js": "^2.98.0",

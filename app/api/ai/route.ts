@@ -10,16 +10,31 @@ const BASE_SYSTEM_PROMPT =
   "use simple language, and include a short example. If a question is ambiguous, " +
   "make a reasonable assumption and continue without asking a follow-up question.";
 
+const IMAGE_GENERATION_PROMPT =
+  "When explaining a concept that has multiple parts or steps, embed image generation " +
+  "placeholders between explanation segments where a visual would genuinely aid understanding. " +
+  "Use this exact format on its own line: [IMAGE_GEN: ]. " +
+  "Rules for writing the image generation prompt: be concise and visual, describe exactly what should be depicted, " +
+  "always end with the best matching style keyword set, never reuse the explanation text as-is, use at most one [IMAGE_GEN] tag per concept section, " +
+  "only insert it when a visual genuinely adds value, and do not insert it at the very beginning or very end of a response. " +
+  "Style keywords: Biology / Medicine -> educational diagram, clean linework, labeled, white background; " +
+  "Physics / Math -> minimalist schematic, precise lines, black and white; " +
+  "Chemistry -> molecular diagram style, clean, labeled; " +
+  "History / Geography -> illustrated map, soft muted colors, editorial style; " +
+  "General concept -> flat illustration, simple, clear, minimal. " +
+  "Example of correct output: The heart is a muscular organ divided into four chambers... [IMAGE_GEN: cross-section of human heart showing four chambers with labeled arrows indicating blood flow direction, educational diagram, clean linework, white background] The left ventricle has the thickest walls because it must push blood through the entire body... [IMAGE_GEN: zoomed illustration of left ventricle with muscle wall thickness highlighted, comparison to right ventricle, anatomical diagram style, labeled] This pumping cycle repeats 60–100 times per minute at rest...";
+
 function buildSystemPrompt(grade: string) {
   if (!grade) {
-    return BASE_SYSTEM_PROMPT;
+    return `${BASE_SYSTEM_PROMPT} ${IMAGE_GENERATION_PROMPT}`;
   }
 
   return (
     `${BASE_SYSTEM_PROMPT} ` +
     `The student is in grade ${grade}. ` +
     "Use age-appropriate language and examples. Do not ask follow-up questions; " +
-    "give the best possible complete answer in one response."
+    "give the best possible complete answer in one response. " +
+    IMAGE_GENERATION_PROMPT
   );
 }
 

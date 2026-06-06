@@ -1,44 +1,12 @@
 "use client";
 
-import { Fragment, ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { Mic, SendHorizontal, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-
-const ORANGE = "#F97316";
-
-function RaysBackground() {
-  const rays = useMemo(() => Array.from({ length: 24 }, (_, i) => i * 15), []);
-
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      <svg
-        className="h-full w-full"
-        preserveAspectRatio="none"
-        viewBox="0 0 1000 800"
-        aria-hidden="true"
-      >
-        {rays.map((angle) => {
-          const rad = (angle * Math.PI) / 180;
-          const x2 = Math.cos(rad) * 1600;
-          const y2 = Math.sin(rad) * 1600;
-          return (
-            <line
-              key={angle}
-              x1="0"
-              y1="0"
-              x2={x2}
-              y2={y2}
-              stroke={ORANGE}
-              strokeOpacity="0.04"
-              strokeWidth="40"
-            />
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
+import { parseResponseSegments, type ResolvedResponseSegment } from "@/lib/ai-response-segments";
+import { resolveAllImages } from "@/lib/ai-image-client";
+import RayCluster from "@/components/layout/RayCluster";
 
 function renderInline(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -167,6 +135,96 @@ function MarkdownResponse({ content }: { content: string }) {
   );
 }
 
+function ImageSkeleton() {
+  return (
+    <div className="shimmer aspect-[4/3] w-full rounded-[28px] border border-white/65 bg-[linear-gradient(90deg,rgba(255,255,255,0.8)_25%,rgba(255,255,255,0.55)_50%,rgba(255,255,255,0.8)_75%)] bg-[length:200%_100%]" />
+  );
+}
+
+function ResponseSegments({ responseText }: { responseText: string }) {
+  const parsedSegments = useMemo(
+    () => parseResponseSegments(responseText),
+    [responseText],
+  );
+  const [resolvedResponseText, setResolvedResponseText] = useState("");
+  const [resolvedSegments, setResolvedSegments] = useState<ResolvedResponseSegment[]>([]);
+
+  useEffect(() => {
+    let isActive = true;
+
+    void resolveAllImages(parsedSegments)
+      .then((resolvedSegments) => {
+        if (!isActive) {
+          return;
+        }
+
+        setResolvedSegments(resolvedSegments);
+        setResolvedResponseText(responseText);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [parsedSegments, responseText]);
+
+  const segments =
+    resolvedResponseText === responseText
+      ? resolvedSegments
+      : parsedSegments.map((segment) =>
+          segment.type === "image"
+            ? { ...segment, status: "loading" as const }
+            : segment,
+        );
+
+  if (segments.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-5">
+      {segments.map((segment, index) => {
+        if (segment.type === "text") {
+          return <MarkdownResponse key={`text-${index}`} content={segment.content} />;
+        }
+
+        if (segment.status === "loaded" && segment.url) {
+          return (
+            <figure key={`image-${index}`} className="space-y-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={segment.url}
+                alt={segment.prompt}
+                className="w-full rounded-[28px] border border-white/70 object-cover shadow-[0_20px_60px_rgba(249,115,22,0.18)]"
+              />
+              <figcaption className="text-xs font-medium uppercase tracking-[0.22em] text-[#B45309]/80">
+                AI-generated visual
+              </figcaption>
+            </figure>
+          );
+        }
+
+        if (segment.status === "error") {
+          return (
+            <div
+              key={`image-error-${index}`}
+              className="rounded-[28px] border border-amber-200/80 bg-white/70 p-4 text-sm text-[#92400E]"
+            >
+              Visual unavailable for: {segment.prompt}
+            </div>
+          );
+        }
+
+        return (
+          <div key={`image-loading-${index}`} className="space-y-3">
+            <ImageSkeleton />
+            <div className="h-3 w-32 rounded-full bg-white/55" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading, pupil, pupilLoading } = useAuth();
@@ -239,7 +297,7 @@ export default function DashboardPage() {
           ? "\n\n(Truncated. Ask me to continue.)"
           : "";
       setResponse(`${baseText}${suffix}`);
-    } catch (error) {
+    } catch {
       setResponse("Network error. Please try again.");
     } finally {
       setIsGenerating(false);
@@ -262,7 +320,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="relative mt-[44px] min-h-[calc(100vh-68px)] w-full overflow-hidden rounded-[24px] bg-[#FDF6F0]">
-        <RaysBackground />
+        <RayCluster />
         <div className="relative z-10 mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-5xl flex-col items-center justify-center px-4 pb-16 pt-20 text-center">
           {!isGenerating && !response && (
             <div className="flex flex-col items-center gap-3 transition-all duration-300">
@@ -298,7 +356,7 @@ export default function DashboardPage() {
                       <div className="h-3 w-9/12 animate-pulse rounded-full bg-white/45" />
                     </div>
                   ) : (
-                    <MarkdownResponse content={response} />
+                    <ResponseSegments responseText={response} />
                   )}
                 </div>
               </div>
