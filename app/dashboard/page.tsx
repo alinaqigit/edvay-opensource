@@ -379,7 +379,7 @@ export default function DashboardPage() {
           height="14"
           viewBox="0 0 14 14"
         >
-          <path d="M 0 0 H 14 V 14 Q 14 0 0 0 Z" fill={ORANGE} />
+          <path d="M 0 0 H 14 V 14 Q 14 0 0 0 Z" fill="#F97316" />
         </svg>
         <svg
           aria-hidden="true"
@@ -389,7 +389,7 @@ export default function DashboardPage() {
           height="14"
           viewBox="0 0 14 14"
         >
-          <path d="M 14 0 H 0 V 14 Q 0 0 14 0 Z" fill={ORANGE} />
+          <path d="M 14 0 H 0 V 14 Q 0 0 14 0 Z" fill="#F97316" />
         </svg>
 
         <form
