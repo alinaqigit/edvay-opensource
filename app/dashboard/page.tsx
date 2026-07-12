@@ -188,18 +188,33 @@ function ResponseSegments({ responseText }: { responseText: string }) {
         }
 
         if (segment.status === "loaded" && segment.url) {
+          const isUrl = segment.url.startsWith("http://") || segment.url.startsWith("https://");
+          if (isUrl) {
+            return (
+              <figure key={`image-${index}`} className="space-y-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={segment.url}
+                  alt={segment.prompt}
+                  className="w-full rounded-[28px] border border-white/70 object-cover shadow-[0_20px_60px_rgba(249,115,22,0.18)]"
+                />
+                <figcaption className="text-xs font-medium uppercase tracking-[0.22em] text-[#B45309]/80">
+                  AI-generated visual
+                </figcaption>
+              </figure>
+            );
+          }
+
           return (
-            <figure key={`image-${index}`} className="space-y-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={segment.url}
-                alt={segment.prompt}
-                className="w-full rounded-[28px] border border-white/70 object-cover shadow-[0_20px_60px_rgba(249,115,22,0.18)]"
-              />
-              <figcaption className="text-xs font-medium uppercase tracking-[0.22em] text-[#B45309]/80">
-                AI-generated visual
-              </figcaption>
-            </figure>
+            <div
+              key={`image-text-${index}`}
+              className="rounded-[28px] border border-[#F97316]/30 bg-orange-50/50 p-6 text-sm text-[#7C2D12] italic shadow-[inset_0_1px_3px_rgba(0,0,0,0.02)]"
+            >
+              <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B45309] mb-2 not-italic">
+                Concept Visualization Idea
+              </div>
+              "{segment.url}"
+            </div>
           );
         }
 
