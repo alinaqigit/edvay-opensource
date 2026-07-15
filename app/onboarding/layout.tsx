@@ -36,7 +36,7 @@ export default async function OnboardingLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth");
+    redirect("/signin");
   }
 
   const isEmailConfirmed = !!(user.email_confirmed_at || user.confirmed_at);

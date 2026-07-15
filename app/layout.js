@@ -1,8 +1,7 @@
 import '../styles/globals.css';
-import NavbarClient from '../components/layout/Navbar';
-import FooterClient from '../components/layout/Footer';
 import { AuthProvider } from '../contexts/AuthContext';
 import { OrganizationSchema } from '../components/seo/OrganizationSchema';
+import LayoutWrapper from './layout-wrapper';
 
 const BASE_URL = 'https://edvay.com';
 
@@ -87,9 +86,9 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-screen">
         <AuthProvider>
-          <NavbarClient />
-          <main>{children}</main>
-          <FooterClient />
+          <LayoutWrapper>
+            {children}
+          </LayoutWrapper>
         </AuthProvider>
       </body>
     </html>

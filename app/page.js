@@ -1,7 +1,10 @@
-import HeroSection from '../components/hero/HeroSection';
-import FeaturesSection from '../components/features/FeaturesSection';
-import ContactSection from '../components/contact/ContactSection';
-import MarqueeSection from '../components/marquee/MarqueeSection';
+import Hero from '../components/new-ui/Hero';
+import Bear from '../components/new-ui/Bear';
+import Modes from '../components/new-ui/Modes';
+import EdvayLLM from '../components/new-ui/EdvayLLM';
+import WhatsComing from '../components/new-ui/WhatsComing';
+import Testimonials from '../components/new-ui/Testimonials';
+import CTA from '../components/new-ui/CTA';
 
 const BASE_URL = 'https://edvay.com';
 
@@ -50,11 +53,14 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <>
-      <HeroSection />
-      <MarqueeSection />
-      <FeaturesSection />
-      <ContactSection />
-    </>
+    <main>
+      <Hero />
+      <Bear />
+      <Modes />
+      <EdvayLLM />
+      <WhatsComing />
+      <Testimonials />
+      <CTA />
+    </main>
   );
 }
