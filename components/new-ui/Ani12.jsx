@@ -288,7 +288,7 @@ function HeroBear({ activeMode, onBearClick }) {
           </g>
 
           {/* MAIN BODY */}
-          <motion.g id="torso" variants={torsoVariants} style={{ transformOrigin: "250px 460px" }}>
+          <motion.g id="torso" variants={torsoVariants} style={{ transformOrigin: "250px 460px", transformBox: "view-box" }}>
             <path d="M 250 120 C 320 120, 360 180, 370 280 C 380 400, 350 460, 250 460 C 150 460, 130 400, 155 280 C 165 180, 180 120, 250 120 Z" fill="#FF8247" />
             <path d="M 360 280 C 370 395, 345 450, 250 450 C 310 440, 340 380, 330 280 C 320 180, 280 140, 250 125 C 315 125, 350 185, 360 280 Z" fill="#E06A33" opacity="0.4" />
             <path d="M 250 125 C 315 125, 350 185, 360 280 C 370 395, 345 450, 250 450 C 155 450, 140 395, 165 280 C 175 185, 185 125, 250 125 Z" fill="none" stroke="#FFFFFF" strokeWidth="4" opacity="0.18" />
@@ -298,7 +298,7 @@ function HeroBear({ activeMode, onBearClick }) {
             <path d="M 170 270 Q 250 310 330 270 Q 250 240 170 270 Z" fill="#E06A33" opacity="0.1" />
 
             {/* HEAD */}
-            <motion.g id="head" variants={headVariants} style={{ transformOrigin: "250px 180px" }}>
+            <motion.g id="head" variants={headVariants} style={{ transformOrigin: "250px 180px", transformBox: "view-box" }}>
               <circle cx="190" cy="130" r="18" fill="#FF8247" />
               <circle cx="190" cy="132" r="10" fill="#E06A33" opacity="0.4" />
               <circle cx="310" cy="130" r="18" fill="#FF8247" />
@@ -400,15 +400,15 @@ function HeroBear({ activeMode, onBearClick }) {
             </motion.g>
 
             {/* RIGHT ARM */}
-            <motion.g id="right-arm" variants={rightArmVariants} style={{ transformOrigin: "170px 240px" }}>
-              <path d="M 170 230 C 100 270, 80 350, 110 420 C 130 450, 160 430, 150 380 C 140 330, 160 270, 190 240 Z" fill="#E06A33" />
-              <path d="M 175 235 C 105 275, 85 355, 115 425 C 135 455, 165 440, 155 395 C 145 345, 165 280, 200 250 Z" fill="#FF8247" />
+            <motion.g id="right-arm" variants={rightArmVariants} style={{ transformOrigin: "170px 240px", transformBox: "view-box" }}>
+              <path d="M 170 230 C 100 270, 80 350, 110 420 C 130 450, 160 430, 150 380 C 140 330, 160 270, 190 240 C 195 220, 180 215, 170 230 Z" fill="#E06A33" />
+              <path d="M 175 235 C 105 275, 85 355, 115 425 C 135 455, 165 440, 155 395 C 145 345, 165 280, 200 250 C 205 235, 190 225, 175 235 Z" fill="#FF8247" />
               <path d="M 106 415 L 102 422 M 116 422 L 112 430 M 126 418 L 123 426" stroke="#2E2218" strokeWidth="5" strokeLinecap="round" />
             </motion.g>
           </motion.g>
 
           {/* LEFT ARM (Waving/Cheering Paw) */}
-          <motion.g id="left-arm" variants={leftArmVariants} style={{ transformOrigin: "330px 240px" }}>
+          <motion.g id="left-arm" variants={leftArmVariants} style={{ transformOrigin: "330px 240px", transformBox: "view-box" }}>
             <path d="M 325 245 C 350 200, 390 190, 420 235 C 435 275, 395 320, 360 310 C 335 300, 320 280, 325 245 Z" fill="#E06A33" />
             <path d="M 330 250 C 355 205, 395 195, 425 240 C 440 280, 400 325, 365 315 C 340 305, 325 285, 330 250 Z" fill="#FF8247" />
 
@@ -422,7 +422,7 @@ function HeroBear({ activeMode, onBearClick }) {
               <circle cx="390" cy="220" r="4.5" fill="#2E2218" />
               <circle cx="389" cy="219" r="1.5" fill="#FFFFFF" opacity="0.25" />
             </g>
-            <path d="M 425 233 L 431 229 M 415 220 L 421 214 M 399 214 L 405 207" stroke="#2E2218" strokeWidth="5" strokeLinecap="round" />
+            <path d="M 415 231 L 421 223 M 405 221 L 411 213 M 390 216 L 396 208" stroke="#2E2218" strokeWidth="5" strokeLinecap="round" />
           </motion.g>
         </motion.g>
       </svg>

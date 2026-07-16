@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { generateImageURL } from "../../../lib/ai-image-generator";
 
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const DEFAULT_MODEL = "deepseek-chat";
@@ -15,7 +14,6 @@ const BASE_SYSTEM_PROMPT =
   "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic. " +
   "You must respond with a JSON object containing exactly the following keys:\n" +
   "- \"text1\": The first part of the explanation in age-appropriate, encouraging markdown text.\n" +
-  "- \"imagePrompt\": A concise, highly visual prompt for generating a safe, age-appropriate educational image depicting the concept. The image must be completely clean, safe for kids, have less/no text, and present the concept through a concrete action (e.g., 'a student sliding down a slide showing friction force'). Do not include style keywords or sensitive themes.\n" +
   "- \"text2\": The second part of the explanation in age-appropriate markdown text, continuing from where the first part left off.\n" +
   "- \"graph\": A string containing a valid Mermaid.js diagram representing the concept visually. Use this ONLY if it helps visualize the middle school concept; otherwise, set this key to null.\n\n" +
   "Do not wrap your output in markdown code blocks or ```json fences; output the raw, unescaped JSON object directly.";
@@ -305,7 +303,6 @@ export async function POST(request: NextRequest) {
   // Parse structured JSON response
   let structuredData: {
     text1: string;
-    imagePrompt: string;
     text2: string;
     graph: string | null;
   };
@@ -316,25 +313,13 @@ export async function POST(request: NextRequest) {
     console.error("Failed to parse JSON response from DeepSeek:", parseError, combinedText);
     structuredData = {
       text1: "I encountered an error trying to format the explanation. Please try again.",
-      imagePrompt: `diagram of ${prompt}`,
       text2: "",
       graph: null,
     };
   }
 
-  // Generate image URL inline from the backend if Ideogram API key is present
-  let imageUrl: string | null = null;
-  try {
-    imageUrl = await generateImageURL(structuredData.imagePrompt);
-  } catch (imageError) {
-    console.error("Inline image generation failed:", imageError);
-  }
-
-  // Synthesize text response for backward compatibility using either the generated image URL or the raw image prompt
-  const imagePlaceholder = imageUrl || structuredData.imagePrompt;
   const synthesizedText = 
     `${structuredData.text1}\n\n` +
-    `[IMAGE_GEN: ${imagePlaceholder}]\n\n` +
     `${structuredData.text2}` +
     (structuredData.graph ? `\n\n\`\`\`mermaid\n${structuredData.graph}\n\`\`\`` : "");
 
@@ -342,8 +327,6 @@ export async function POST(request: NextRequest) {
     200,
     {
       text1: structuredData.text1,
-      imagePrompt: structuredData.imagePrompt,
-      imageUrl: imageUrl,
       text2: structuredData.text2,
       graph: structuredData.graph,
       text: synthesizedText,
@@ -354,8 +337,6 @@ export async function POST(request: NextRequest) {
     {
       text1: structuredData.text1,
       text2: structuredData.text2,
-      imagePrompt: structuredData.imagePrompt,
-      imageUrl,
       graph: structuredData.graph,
       finishReason,
       usage,

@@ -52,7 +52,7 @@ export default async function OnboardingLayout({
     .maybeSingle();
 
   if (pupil?.is_complete) {
-    redirect("/dashboard");
+    redirect("/chat");
   }
 
   return <>{children}</>;

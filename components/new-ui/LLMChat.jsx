@@ -17,6 +17,7 @@ import QuizLoading from './QuizLoading';
 import QuizView from './QuizView';
 import QuizResults from './QuizResults';
 import Ani4 from './Ani4';
+import Mermaid from './Mermaid';
 
 /* ─── Bear thought suggestions ─── */
 const BEAR_THOUGHTS = [
@@ -123,10 +124,17 @@ export default function LLMChat() {
 
   const inputRef = useRef(null);
   const contentRef = useRef(null);
+  const searchingRef = useRef(false);
+  const streamIntervalRef = useRef(null);
 
   /* ─── Auth and Mounting Check ─── */
   useEffect(() => {
     setHasMounted(true);
+    return () => {
+      if (streamIntervalRef.current) {
+        clearInterval(streamIntervalRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -165,6 +173,12 @@ export default function LLMChat() {
   // Map bear state to Ani4 state names
   const ani4State = bearState === 'active' ? 'hover' : 'idle';
 
+  /* ─── Quiz Functions ─── */
+  const extractTopics = useCallback(() => {
+    if (!currentTopic) return [];
+    return [currentTopic];
+  }, [currentTopic]);
+
   if (!hasMounted || authLoading || pupilLoading || !user) {
     return (
       <div className="content-loading" style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: darkMode ? '#1a1a1a' : '#fcf6f0' }}>
@@ -180,7 +194,13 @@ export default function LLMChat() {
 
   /* ─── Handle Search ─── */
   const handleSearch = async () => {
-    if (!inputValue.trim() || isLoading) return;
+    if (!inputValue.trim() || isLoading || searchingRef.current) return;
+
+    searchingRef.current = true;
+    if (streamIntervalRef.current) {
+      clearInterval(streamIntervalRef.current);
+      streamIntervalRef.current = null;
+    }
 
     const topic = inputValue.trim();
     setCurrentTopic(topic);
@@ -210,19 +230,25 @@ export default function LLMChat() {
       setGraph(data.graph || null);
       setIsVisualLoading(false);
       setIsLoading(false);
+      searchingRef.current = false;
 
       let i = 0;
       setTopicContent('');
-      const interval = setInterval(() => {
+      streamIntervalRef.current = setInterval(() => {
         if (i < fullText.length) {
-          setTopicContent((prev) => prev + fullText[i]);
+          const char = fullText[i];
+          setTopicContent((prev) => prev + char);
           i++;
         } else {
-          clearInterval(interval);
+          if (streamIntervalRef.current) {
+            clearInterval(streamIntervalRef.current);
+            streamIntervalRef.current = null;
+          }
         }
       }, 6);
       
     } catch (error) {
+      searchingRef.current = false;
       setIsLoading(false);
       setIsVisualLoading(false);
       console.error('API Error:', error);
@@ -240,6 +266,11 @@ export default function LLMChat() {
   };
 
   const handleNewSearch = () => {
+    if (streamIntervalRef.current) {
+      clearInterval(streamIntervalRef.current);
+      streamIntervalRef.current = null;
+    }
+    searchingRef.current = false;
     setCurrentTopic('');
     setTopicContent('');
     setInputValue('');
@@ -254,11 +285,7 @@ export default function LLMChat() {
     }
   };
 
-  /* ─── Quiz Functions ─── */
-  const extractTopics = useCallback(() => {
-    if (!currentTopic) return [];
-    return [currentTopic];
-  }, [currentTopic]);
+
 
   const generateQuiz = async (config) => {
     setQuizConfig(config);
@@ -455,98 +482,41 @@ export default function LLMChat() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="content-header">
-                  <h1 className="content-topic-title">{currentTopic}</h1>
-                  <span className="content-ai-badge">AI-Generated</span>
+                <div className="llm-content-inner">
+                  <div className="content-header">
+                    <h1 className="content-topic-title">{currentTopic}</h1>
+                    <span className="content-ai-badge">AI-Generated</span>
+                  </div>
+
+                  {isLoading ? (
+                    <div className="content-loading">
+                      <div className="content-loading-dots">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                      <p>Generating explanation...</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div
+                        className="content-body"
+                        ref={contentRef}
+                        dangerouslySetInnerHTML={{ __html: renderMarkdown(topicContent) }}
+                      />
+                      
+                      {graph && (
+                        <div className="visual-graph-wrapper" style={{ marginTop: '2.5rem', borderRadius: '20px', padding: '1.5rem', background: darkMode ? '#262626' : '#FFF7ED', border: '1px solid rgba(255,255,255,0.4)', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+                          <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: darkMode ? '#a3a3a3' : '#6B7280', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span>📊</span> Concept Flowchart
+                          </div>
+                          <Mermaid chart={graph} isDarkMode={darkMode} />
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-
-                {isLoading ? (
-                  <div className="content-loading">
-                    <div className="content-loading-dots">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-                    <p>Generating explanation...</p>
-                  </div>
-                ) : (
-                  <div
-                    className="content-body"
-                    ref={contentRef}
-                    dangerouslySetInnerHTML={{ __html: renderMarkdown(topicContent) }}
-                  />
-                )}
               </motion.main>
-
-              {/* Right Column — Visual Learning */}
-              <motion.aside
-                className="llm-visuals"
-                initial={{ opacity: 0, x: 40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <h3 className="visuals-header">🖼️ Visual Learning</h3>
-                
-                {isVisualLoading ? (
-                  <div className="visuals-skeleton">
-                    <div className="spinner-ring">
-                      <svg viewBox="0 0 50 50">
-                        <circle
-                          cx="25"
-                          cy="25"
-                          r="20"
-                          fill="none"
-                          strokeWidth="4"
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeDasharray="80, 200"
-                          strokeDashoffset="0"
-                        >
-                          <animateTransform
-                            attributeName="transform"
-                            type="rotate"
-                            dur="1.5s"
-                            values="0 25 25;360 25 25"
-                            repeatCount="indefinite"
-                          />
-                        </circle>
-                      </svg>
-                    </div>
-                    <p className="visuals-loading-text">Creating visual content...</p>
-                    <div className="visuals-placeholder-box" />
-                  </div>
-                ) : (
-                  <div className="visuals-content" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
-                    {imageUrl && (
-                      <div className="visual-image-wrapper" style={{ borderRadius: '20px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.4)', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
-                        <img 
-                          src={imageUrl} 
-                          alt={currentTopic} 
-                          style={{ width: '100%', height: 'auto', display: 'block' }} 
-                        />
-                        <div style={{ padding: '0.75rem', fontSize: '0.75rem', fontWeight: 'bold', color: darkMode ? '#a3a3a3' : '#6B7280', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: 'center', background: darkMode ? '#262626' : '#FFF7ED' }}>
-                          AI Visual Illustration
-                        </div>
-                      </div>
-                    )}
-                    {graph && (
-                      <div className="visual-graph-wrapper" style={{ borderRadius: '20px', padding: '1rem', background: darkMode ? '#262626' : '#FFF7ED', border: '1px solid rgba(255,255,255,0.4)', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
-                        <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: darkMode ? '#a3a3a3' : '#6B7280', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
-                          Concept Flowchart (Mermaid)
-                        </div>
-                        <pre style={{ margin: 0, fontSize: '0.8rem', overflowX: 'auto', color: darkMode ? '#f3f4f6' : '#1f2937', fontFamily: 'monospace' }}>
-                          {graph}
-                        </pre>
-                      </div>
-                    )}
-                    {!imageUrl && !graph && (
-                      <div style={{ padding: '2rem', textAlign: 'center', color: darkMode ? '#a3a3a3' : '#6B7280' }}>
-                        No visual diagram generated for this topic.
-                      </div>
-                    )}
-                  </div>
-                )}
-              </motion.aside>
             </motion.div>
           )}
         </AnimatePresence>

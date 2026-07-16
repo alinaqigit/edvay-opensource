@@ -339,7 +339,7 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
 
           {/* ── Torso group ────────────────────────────────────── */}
           <motion.g
-            style={{ transformOrigin: '250px 300px' }}
+            style={{ transformOrigin: '250px 300px', transformBox: 'view-box' }}
             animate={cfg.torso}
             transition={cfg.torso.transition || spring}
           >
@@ -381,7 +381,7 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
 
             {/* ── Head group ───────────────────────────────────── */}
             <motion.g
-              style={{ transformOrigin: '250px 150px' }}
+              style={{ transformOrigin: '250px 150px', transformBox: 'view-box' }}
               animate={cfg.head}
               transition={cfg.head.transition || spring}
             >
@@ -581,16 +581,16 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
             {/* ── Arms ─────────────────────────────────────────── */}
             {/* Right arm (viewer's left) */}
             <motion.g
-              style={{ transformOrigin: '180px 235px' }}
+              style={{ transformOrigin: '180px 235px', transformBox: 'view-box' }}
               animate={cfg.rightArm}
               transition={cfg.rightArm.transition || spring}
             >
               <path
-                d="M 170 230 C 100 270, 80 350, 110 420 C 130 450, 160 430, 150 380 C 140 330, 160 270, 190 240 Z"
+                d="M 170 230 C 100 270, 80 350, 110 420 C 130 450, 160 430, 150 380 C 140 330, 160 270, 190 240 C 195 220, 180 215, 170 230 Z"
                 fill="#E06A33"
               />
               <path
-                d="M 175 235 C 105 275, 85 355, 115 425 C 135 455, 165 440, 155 395 C 145 345, 165 280, 200 250 Z"
+                d="M 175 235 C 105 275, 85 355, 115 425 C 135 455, 165 440, 155 395 C 145 345, 165 280, 200 250 C 205 235, 190 225, 175 235 Z"
                 fill="#FF8247"
               />
               <path
@@ -602,7 +602,7 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
             </motion.g>
             {/* Left arm (viewer's right / waving arm) */}
             <motion.g
-              style={{ transformOrigin: '330px 240px' }}
+              style={{ transformOrigin: '330px 240px', transformBox: 'view-box' }}
               animate={cfg.leftArm}
               transition={cfg.leftArm.transition || spring}
             >
@@ -620,7 +620,7 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
               <circle cx="405" cy="225" r="4.5" fill="#2E2218" />
               <circle cx="390" cy="220" r="4.5" fill="#2E2218" />
               <path
-                d="M 425 233 L 431 229 M 415 220 L 421 214 M 399 214 L 405 207"
+                d="M 415 231 L 421 223 M 405 221 L 411 213 M 390 216 L 396 208"
                 stroke="#2E2218"
                 strokeWidth="5"
                 strokeLinecap="round"
@@ -641,50 +641,52 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
             style={{
               position: 'absolute',
-              right: -20,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              maxWidth: 260,
+              bottom: '100%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: 'max-content',
+              maxWidth: 280,
               background: '#FFFFFF',
               border: '3px solid #FFCE99',
               borderRadius: 16,
-              padding: '14px 20px',
-              boxShadow: '0 6px 24px rgba(0,0,0,0.10)',
+              padding: '12px 18px',
+              boxShadow: '0 6px 24px rgba(0,0,0,0.08)',
               fontFamily: 'inherit',
-              fontSize: '1.05rem',
+              fontSize: '1rem',
               fontWeight: 700,
               color: '#2E2218',
-              lineHeight: 1.5,
+              lineHeight: 1.4,
               zIndex: 10,
+              marginBottom: 20,
+              textAlign: 'center',
             }}
           >
-            {/* Tail pointing left toward the bear */}
+            {/* Tail pointing down toward the bear */}
             <span
               style={{
                 position: 'absolute',
-                left: -14,
-                top: '50%',
-                transform: 'translateY(-50%)',
+                bottom: -13,
+                left: '50%',
+                transform: 'translateX(-50%)',
                 width: 0,
                 height: 0,
-                borderTop: '10px solid transparent',
-                borderBottom: '10px solid transparent',
-                borderRight: '14px solid #FFCE99',
-                filter: 'drop-shadow(-2px 0 1px rgba(0,0,0,0.04))',
+                borderLeft: '10px solid transparent',
+                borderRight: '10px solid transparent',
+                borderTop: '13px solid #FFCE99',
               }}
             />
             {/* Inner tail (white fill) */}
             <span
               style={{
                 position: 'absolute',
-                left: -9,
-                top: '50%',
-                transform: 'translateY(-50%)',
+                bottom: -9,
+                left: '50%',
+                transform: 'translateX(-50%)',
                 width: 0,
                 height: 0,
-                borderTop: '8px solid transparent',
-                borderBottom: '8px solid transparent',
-                borderRight: '11px solid #FFFFFF',
+                borderLeft: '8px solid transparent',
+                borderRight: '8px solid transparent',
+                borderTop: '10px solid #FFFFFF',
               }}
             />
             {speechText}

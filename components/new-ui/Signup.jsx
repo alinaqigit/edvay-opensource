@@ -1,33 +1,25 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from 'react';
+
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Eye, EyeSlash, CheckCircle, Sparkle } from '@phosphor-icons/react';
+import { ArrowLeft, Eye, EyeSlash } from '@phosphor-icons/react';
 import SignupBear from './SignupBear';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Signup() {
-  const [step, setStep] = useState(0); // 0-9
+  const [step, setStep] = useState(0); // 0-2
   const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
   const [profile, setProfile] = useState({
-    name: '',
-    age: null,
-    grade: '',
-    favSubjects: [],
-    struggles: [],
-    learningStyle: '',
     email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [demoTopic, setDemoTopic] = useState('');
-  const [demoResponse, setDemoResponse] = useState('');
-  const [demoStreaming, setDemoStreaming] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const { supabase, refreshPupil } = useAuth();
+  const { signup, refreshPupil, pendingEmailConfirmation } = useAuth();
   
   const router = useRouter();
   const navigate = (path) => router.push(path);
@@ -38,7 +30,7 @@ export default function Signup() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        setProfile(parsed.profile || {});
+        setProfile(parsed.profile || { email: '', password: '' });
         setStep(parsed.step || 0);
       } catch (e) {}
     }
@@ -52,7 +44,7 @@ export default function Signup() {
   // ── Navigation ──────────────────────────────────────────────
   const goNext = () => {
     setDirection(1);
-    setStep((s) => Math.min(s + 1, 9));
+    setStep((s) => Math.min(s + 1, 2));
   };
 
   const goBack = () => {
@@ -62,154 +54,48 @@ export default function Signup() {
 
   // ── Step definitions ────────────────────────────────────────
   const STEPS = [
-    { id: 'welcome', bearState: 'waving', bearSpeech: "hey there! 👋 i'm barnaby. let's set up your learning brain!" },
-    { id: 'name', bearState: 'curious', bearSpeech: 'first things first — what should i call you?' },
-    { id: 'age', bearState: 'thinking', bearSpeech: 'and how old are you? this helps me talk your language.' },
-    { id: 'grade', bearState: 'pointing', bearSpeech: 'which grade are you in right now?' },
-    { id: 'favSubjects', bearState: 'excited', bearSpeech: 'ooh, the fun part — what subjects do you love? 🤩' },
-    { id: 'struggles', bearState: 'gentle', bearSpeech: 'and which ones are a bit tricky? no judgment, i promise 🫢' },
-    { id: 'learningStyle', bearState: 'curious', bearSpeech: 'one more thing — how do you learn best?' },
-    { id: 'demo', bearState: 'presenting', bearSpeech: 'check this out — type any topic and watch the magic! ✨' },
-    { id: 'account', bearState: 'waving', bearSpeech: "that was cool right? let's save your profile so we never forget!" },
+    { id: 'welcome', bearState: 'waving', bearSpeech: "hey there! 👋 i'm barnaby. let's create your account to start learning!" },
+    { id: 'account', bearState: 'thinking', bearSpeech: "enter your email and password to create your profile." },
     {
       id: 'celebrate',
       bearState: 'celebrate',
-      bearSpeech: profile.name ? `welcome, ${profile.name}! 🎉` : 'welcome to edvay! 🎉',
+      bearSpeech: 'welcome to edvay! 🎉 let\'s finish setting up your learning profile.',
     },
   ];
 
-  // Override bear state when password field is focused on the account step
   const currentStep = STEPS[step];
-  const currentBearState =
-    step === 8 && focusedField === 'password' ? 'privacy' : currentStep.bearState;
+  let currentBearState =
+    step === 1 && focusedField === 'password' ? 'privacy' : currentStep.bearState;
+  let currentBearSpeech = currentStep.bearSpeech;
 
-  // ── Data ────────────────────────────────────────────────────
-  const SUBJECTS = [
-    { id: 'math', emoji: '🔢', label: 'Math' },
-    { id: 'science', emoji: '🔬', label: 'Science' },
-    { id: 'english', emoji: '📖', label: 'English' },
-    { id: 'history', emoji: '🌍', label: 'History' },
-    { id: 'art', emoji: '🎨', label: 'Art' },
-    { id: 'coding', emoji: '💻', label: 'Coding' },
-    { id: 'languages', emoji: '🇪🇸', label: 'Languages' },
-    { id: 'health', emoji: '🏃', label: 'Health/PE' },
-  ];
-
-  const LEARNING_STYLES = [
-    { id: 'visual', emoji: '👁️', label: 'Visual', desc: 'Diagrams, charts & images' },
-    { id: 'reading', emoji: '📖', label: 'Reading/Writing', desc: 'Step-by-step text' },
-    { id: 'handson', emoji: '🖐️', label: 'Hands-on', desc: 'Interactive examples' },
-    { id: 'listening', emoji: '👂', label: 'Listening', desc: 'Stories & analogies' },
-  ];
-
-  const AGES = [10, 11, 12, 13, 14, 15];
-
-  const GRADES = [
-    { id: '5th', label: '5th Grade' },
-    { id: '6th', label: '6th Grade' },
-    { id: '7th', label: '7th Grade' },
-    { id: '8th', label: '8th Grade' },
-    { id: '9th', label: '9th Grade' },
-  ];
+  if (step === 2 && pendingEmailConfirmation) {
+    currentBearState = 'gentle';
+    currentBearSpeech = "go check your email inbox! i sent you a confirmation link there ✉️";
+  }
 
   // ── Validation ──────────────────────────────────────────────
   const canContinue = () => {
     switch (step) {
       case 0:
-        return true; // welcome
+        return true;
       case 1:
-        return profile.name.trim().length >= 2;
-      case 2:
-        return profile.age !== null;
-      case 3:
-        return profile.grade !== '';
-      case 4:
-        return profile.favSubjects.length >= 1;
-      case 5:
-        return profile.struggles.length >= 1;
-      case 6:
-        return profile.learningStyle !== '';
-      case 7:
-        return true; // demo is optional
-      case 8:
         return profile.email.includes('@') && profile.password.length >= 6;
       default:
         return true;
     }
   };
 
-  // ── LLM Demo simulation ────────────────────────────────────
-  const LLM_RESPONSES = {
-    photosynthesis: `hey {name}! 🌱 imagine the leaf is a tiny solar kitchen. sunlight acts like the stove, water comes up from the roots, and CO₂ sneaks in through tiny leaf pores. the leaf "cooks" all of it into energy sugar — that's the plant's food!`,
-    fractions: `yo {name}! 🍕 think of a pizza cut into 8 slices. if you eat 3 slices, you ate 3/8 of the pizza. the bottom number (8) tells you how many total pieces, and the top (3) tells you how many you grabbed. that's literally all fractions are!`,
-    gravity: `hey {name}! 🌍 gravity is like an invisible magnet inside Earth. it pulls everything toward the ground — that's why you don't float away! the bigger something is, the stronger its pull. Earth is HUGE, so it pulls you down pretty hard.`,
-    default: `hey {name}! great question about "{topic}"! 🧠 let me break this down in a way that makes sense for {grade}...`,
-  };
-
-  const simulateLLM = useCallback(
-    (topic) => {
-      setDemoStreaming(true);
-      setDemoResponse('');
-      const key = topic.toLowerCase().trim();
-      let template = LLM_RESPONSES[key] || LLM_RESPONSES.default;
-      const fullResponse = template
-        .replace(/{name}/g, profile.name || 'friend')
-        .replace(/{topic}/g, topic)
-        .replace(/{grade}/g, profile.grade || 'your grade');
-
-      let i = 0;
-      const interval = setInterval(() => {
-        if (i < fullResponse.length) {
-          setDemoResponse((prev) => prev + fullResponse[i]);
-          i++;
-        } else {
-          clearInterval(interval);
-          setDemoStreaming(false);
-        }
-      }, 25);
-    },
-    [profile.name, profile.grade]
-  );
-
   const handleSignUp = async () => {
     setLoading(true);
     setErrorMsg('');
     try {
-      if (!supabase) {
-        throw new Error('Supabase not configured');
+      const data = await signup(profile.email, profile.password);
+      if (!data?.user) throw new Error('Signup failed - no user returned');
+
+      // If user already exists, Supabase returns empty identities for security/obfuscation
+      if (data.user.identities && data.user.identities.length === 0) {
+        throw new Error('An account with this email already exists.');
       }
-      
-      const { data, error } = await supabase.auth.signUp({
-        email: profile.email,
-        password: profile.password,
-        options: {
-          data: {
-            name: profile.name,
-            fav_subjects: profile.favSubjects,
-            struggles: profile.struggles,
-            learning_style: profile.learningStyle
-          }
-        }
-      });
-      
-      if (error) throw error;
-      if (!data.user) throw new Error('Signup failed - no user returned');
-
-      const { error: upsertError } = await supabase.from('pupil').upsert(
-        {
-          user_id: data.user.id,
-          age: profile.age ?? null,
-          grade: profile.grade,
-          school_id: 'default-school',
-          school_name: 'Default School',
-          school_city: 'Default City',
-          current_step: 4,
-          is_complete: true,
-        },
-        { onConflict: 'user_id' }
-      );
-
-      if (upsertError) throw upsertError;
 
       await refreshPupil();
       goNext();
@@ -222,19 +108,16 @@ export default function Signup() {
   };
 
   // ── Confetti ────────────────────────────────────────────────
-  const confettiPieces = Array.from({ length: 50 }, (_, i) => ({
+  const confettiColors = ['#FFC107', '#FF5722', '#E91E63', '#9C27B0', '#4CAF50', '#00BCD4'];
+  const confettiPieces = Array.from({ length: 40 }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
-    delay: Math.random() * 2,
-    duration: 2 + Math.random() * 3,
-    color: ['#58CC02', '#1CB0F6', '#FF9600', '#CE82FF', '#FF4B4B', '#FFC800'][
-      Math.floor(Math.random() * 6)
-    ],
-    size: 6 + Math.random() * 8,
-    rotation: Math.random() * 360,
+    delay: Math.random() * 1.5,
+    size: Math.random() * 10 + 6,
+    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
   }));
 
-  // ── Transition variants ─────────────────────────────────────
+  // Slide Animation Variants
   const slideVariants = {
     enter: (dir) => ({ x: dir > 0 ? 300 : -300, opacity: 0 }),
     center: { x: 0, opacity: 1 },
@@ -250,7 +133,7 @@ export default function Signup() {
           <div className="signup-welcome">
             <h1 className="signup-step-title">ready to start learning? 🚀</h1>
             <p className="signup-step-subtitle">
-              we'll set up your learning profile in just a few quick steps. it's fast, fun, and
+              we'll set up your account in just a few seconds. it's fast, simple, and
               barnaby will guide you!
             </p>
             <motion.button
@@ -269,285 +152,13 @@ export default function Signup() {
           </div>
         );
 
-      // Step 1 — Name
+      // Step 1 — Account creation
       case 1:
         return (
           <div>
-            <h2 className="signup-step-title">what's your name?</h2>
+            <h2 className="signup-step-title">create your account</h2>
             <p className="signup-step-subtitle">
-              this is how barnaby and the ai will greet you
-            </p>
-            <div className="signup-input-wrapper">
-              <input
-                type="text"
-                className="signup-text-input"
-                placeholder="type your name or nickname..."
-                value={profile.name}
-                onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-                autoFocus
-                onKeyDown={(e) => e.key === 'Enter' && canContinue() && goNext()}
-              />
-            </div>
-            <motion.button
-              className="signup-cta-btn"
-              onClick={goNext}
-              disabled={!canContinue()}
-              whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              CONTINUE
-            </motion.button>
-          </div>
-        );
-
-      // Step 2 — Age
-      case 2:
-        return (
-          <div>
-            <h2 className="signup-step-title">how old are you?</h2>
-            <p className="signup-step-subtitle">
-              this helps us match explanations to your level
-            </p>
-            <div className="signup-option-grid cols-3">
-              {AGES.map((age) => (
-                <motion.button
-                  key={age}
-                  className={`signup-option-card ${profile.age === age ? 'selected' : ''}`}
-                  onClick={() => {
-                    setProfile((p) => ({ ...p, age }));
-                    setTimeout(goNext, 400);
-                  }}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <span className="signup-option-emoji">{age}</span>
-                  <span className="signup-option-label">years old</span>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        );
-
-      // Step 3 — Grade
-      case 3:
-        return (
-          <div>
-            <h2 className="signup-step-title">which grade are you in?</h2>
-            <p className="signup-step-subtitle">this sets the curriculum difficulty</p>
-            <div className="signup-option-grid cols-3">
-              {GRADES.map((g) => (
-                <motion.button
-                  key={g.id}
-                  className={`signup-option-card ${profile.grade === g.id ? 'selected' : ''}`}
-                  onClick={() => {
-                    setProfile((p) => ({ ...p, grade: g.id }));
-                    setTimeout(goNext, 400);
-                  }}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <span className="signup-option-emoji">🎓</span>
-                  <span className="signup-option-label">{g.label}</span>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        );
-
-      // Step 4 — Favorite Subjects (multi-select)
-      case 4:
-        return (
-          <div>
-            <h2 className="signup-step-title">pick your favorite subjects</h2>
-            <p className="signup-step-subtitle">select as many as you like!</p>
-            <div className="signup-option-grid cols-4">
-              {SUBJECTS.map((s) => {
-                const selected = profile.favSubjects.includes(s.id);
-                return (
-                  <motion.button
-                    key={s.id}
-                    className={`signup-option-card ${selected ? 'selected' : ''}`}
-                    onClick={() =>
-                      setProfile((p) => ({
-                        ...p,
-                        favSubjects: selected
-                          ? p.favSubjects.filter((x) => x !== s.id)
-                          : [...p.favSubjects, s.id],
-                      }))
-                    }
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <span className="signup-option-emoji">{s.emoji}</span>
-                    <span className="signup-option-label">{s.label}</span>
-                    {selected && (
-                      <CheckCircle weight="fill" size={20} className="signup-check-icon" />
-                    )}
-                  </motion.button>
-                );
-              })}
-            </div>
-            <motion.button
-              className="signup-cta-btn"
-              onClick={goNext}
-              disabled={!canContinue()}
-              whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              CONTINUE
-            </motion.button>
-          </div>
-        );
-
-      // Step 5 — Struggles (multi-select)
-      case 5:
-        return (
-          <div>
-            <h2 className="signup-step-title">which subjects are tricky?</h2>
-            <p className="signup-step-subtitle">select as many as you like — we'll focus extra here</p>
-            <div className="signup-option-grid cols-4">
-              {SUBJECTS.map((s) => {
-                const selected = profile.struggles.includes(s.id);
-                return (
-                  <motion.button
-                    key={s.id}
-                    className={`signup-option-card ${selected ? 'selected' : ''}`}
-                    onClick={() =>
-                      setProfile((p) => ({
-                        ...p,
-                        struggles: selected
-                          ? p.struggles.filter((x) => x !== s.id)
-                          : [...p.struggles, s.id],
-                      }))
-                    }
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <span className="signup-option-emoji">{s.emoji}</span>
-                    <span className="signup-option-label">{s.label}</span>
-                    {selected && (
-                      <CheckCircle weight="fill" size={20} className="signup-check-icon" />
-                    )}
-                  </motion.button>
-                );
-              })}
-            </div>
-            <motion.button
-              className="signup-cta-btn"
-              onClick={goNext}
-              disabled={!canContinue()}
-              whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              CONTINUE
-            </motion.button>
-          </div>
-        );
-
-      // Step 6 — Learning Style (single-select, auto-advance)
-      case 6:
-        return (
-          <div>
-            <h2 className="signup-step-title">how do you learn best?</h2>
-            <p className="signup-step-subtitle">
-              this shapes how the ai explains things to you
-            </p>
-            <div className="signup-option-grid cols-2">
-              {LEARNING_STYLES.map((ls) => (
-                <motion.button
-                  key={ls.id}
-                  className={`signup-option-card style-card ${
-                    profile.learningStyle === ls.id ? 'selected' : ''
-                  }`}
-                  onClick={() => {
-                    setProfile((p) => ({ ...p, learningStyle: ls.id }));
-                    setTimeout(goNext, 400);
-                  }}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <span className="signup-option-emoji">{ls.emoji}</span>
-                  <span className="signup-option-label">{ls.label}</span>
-                  <span className="signup-option-desc">{ls.desc}</span>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        );
-
-      // Step 7 — LLM Demo
-      case 7:
-        return (
-          <div>
-            <h2 className="signup-step-title">try the magic ✨</h2>
-            <p className="signup-step-subtitle">
-              type any school topic and watch edvay ai explain it just for you
-            </p>
-            <div className="signup-demo-chat">
-              <div className="signup-demo-input-row">
-                <input
-                  type="text"
-                  className="signup-text-input"
-                  placeholder="e.g. photosynthesis, fractions, gravity..."
-                  value={demoTopic}
-                  onChange={(e) => setDemoTopic(e.target.value)}
-                  onKeyDown={(e) =>
-                    e.key === 'Enter' &&
-                    demoTopic.trim() &&
-                    !demoStreaming &&
-                    simulateLLM(demoTopic)
-                  }
-                />
-                <motion.button
-                  className="signup-demo-send-btn"
-                  onClick={() =>
-                    demoTopic.trim() && !demoStreaming && simulateLLM(demoTopic)
-                  }
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  disabled={!demoTopic.trim() || demoStreaming}
-                >
-                  {demoStreaming ? '...' : 'Ask'}
-                </motion.button>
-              </div>
-              {demoResponse && (
-                <motion.div
-                  className="signup-demo-response"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  <div className="signup-demo-response-header">
-                    <Sparkle weight="fill" size={16} color="#58CC02" />
-                    <span>
-                      Tailored for {profile.grade || 'your grade'} ·{' '}
-                      {profile.learningStyle || 'your style'}
-                    </span>
-                  </div>
-                  <p>
-                    {demoResponse}
-                    {demoStreaming && <span className="signup-cursor-blink">|</span>}
-                  </p>
-                </motion.div>
-              )}
-            </div>
-            <motion.button
-              className="signup-cta-btn"
-              onClick={goNext}
-              whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              CONTINUE
-            </motion.button>
-          </div>
-        );
-
-      // Step 8 — Account creation
-      case 8:
-        return (
-          <div>
-            <h2 className="signup-step-title">save your profile</h2>
-            <p className="signup-step-subtitle">
-              create an account so we never lose your learning data
+              enter an email and password to start
             </p>
             <div className="signup-form-stack">
               <div className="signup-input-wrapper">
@@ -559,6 +170,8 @@ export default function Signup() {
                   onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))}
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
+                  autoFocus
+                  onKeyDown={(e) => e.key === 'Enter' && profile.password.length >= 6 && handleSignUp()}
                 />
               </div>
               <div className="signup-input-wrapper">
@@ -570,10 +183,12 @@ export default function Signup() {
                   onChange={(e) => setProfile((p) => ({ ...p, password: e.target.value }))}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => setFocusedField(null)}
+                  onKeyDown={(e) => e.key === 'Enter' && profile.email.includes('@') && handleSignUp()}
                 />
                 <button
                   className="signup-password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {showPassword ? <EyeSlash size={20} /> : <Eye size={20} />}
                 </button>
@@ -621,8 +236,41 @@ export default function Signup() {
           </div>
         );
 
-      // Step 9 — Celebration
-      case 9:
+      // Step 2 — Celebration / Verification
+      case 2:
+        if (pendingEmailConfirmation) {
+          return (
+            <div className="signup-celebration">
+              <motion.div
+                className="signup-welcome-card"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.3 }}
+              >
+                <h1 className="signup-step-title" style={{ fontSize: '2rem' }}>
+                  check your inbox! ✉️
+                </h1>
+                <p className="signup-step-subtitle" style={{ fontSize: '1.05rem', margin: '1rem 0 1.5rem', lineHeight: '1.6' }}>
+                  we sent a verification link to <strong style={{ color: '#F97316' }}>{profile.email}</strong>. please click the link in that email to confirm your account and start your onboarding.
+                </p>
+                <div style={{ background: '#fff7ed', borderRadius: '16px', padding: '16px', border: '2px solid #fed7aa', textAlign: 'left', marginBottom: '1.5rem' }}>
+                  <p style={{ margin: '0 0 8px 0', fontSize: '0.9rem', fontWeight: 'bold', color: '#B45309' }}>
+                    didn't get the email?
+                  </p>
+                  <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.85rem', color: '#78350F', lineHeight: '1.5' }}>
+                    <li>check your spam or junk folder</li>
+                    <li>make sure the email address is spelled correctly</li>
+                    <li>wait a few minutes and check again</li>
+                  </ul>
+                </div>
+                <p style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+                  once verified, you can close this window and log in!
+                </p>
+              </motion.div>
+            </div>
+          );
+        }
+
         return (
           <div className="signup-celebration">
             <motion.div
@@ -632,33 +280,21 @@ export default function Signup() {
               transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.3 }}
             >
               <h1 className="signup-step-title">
-                welcome, {profile.name || 'friend'}! 🎉
+                account created! 🎉
               </h1>
-              <p className="signup-step-subtitle">your learning profile is all set up!</p>
-              <div className="signup-profile-summary">
-                <div className="summary-item">
-                  <span>📊</span>
-                  <span>Grade: {profile.grade}</span>
-                </div>
-                <div className="summary-item">
-                  <span>❤️</span>
-                  <span>Loves: {profile.favSubjects.join(', ')}</span>
-                </div>
-                <div className="summary-item">
-                  <span>🧠</span>
-                  <span>Style: {profile.learningStyle}</span>
-                </div>
-              </div>
+              <p className="signup-step-subtitle" style={{ fontSize: '1.1rem', margin: '1rem 0 2rem' }}>
+                welcome to edvay. now let's set up your profile details so we can customize your lessons and challenges.
+              </p>
               <motion.button
                 className="signup-cta-btn"
                 onClick={() => {
                   localStorage.removeItem('edvay-signup');
-                  navigate('/chat');
+                  navigate('/onboarding');
                 }}
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
                 whileTap={{ scale: 0.95 }}
               >
-                START LEARNING
+                CONTINUE TO ONBOARDING
               </motion.button>
             </motion.div>
           </div>
@@ -672,19 +308,8 @@ export default function Signup() {
   // ── Render ──────────────────────────────────────────────────
   return (
     <div className="signup-page">
-      {/* Progress bar */}
-      {step < 9 && (
-        <div className="signup-progress-bar">
-          <motion.div
-            className="signup-progress-fill"
-            animate={{ width: `${((step + 1) / 10) * 100}%` }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          />
-        </div>
-      )}
-
       {/* Back button */}
-      {step > 0 && step < 9 && (
+      {step === 1 && (
         <motion.button
           className="signup-back-btn"
           onClick={goBack}
@@ -703,7 +328,7 @@ export default function Signup() {
         <div className="signup-bear-col">
           <SignupBear
             state={currentBearState}
-            speechText={currentStep.bearSpeech}
+            speechText={currentBearSpeech}
             speechVisible={true}
             size={300}
           />
@@ -729,7 +354,7 @@ export default function Signup() {
       </div>
 
       {/* Confetti overlay for celebration */}
-      {step === 9 && (
+      {step === 2 && !pendingEmailConfirmation && (
         <div className="signup-confetti-container">
           {confettiPieces.map((p) => (
             <motion.div
@@ -742,9 +367,18 @@ export default function Signup() {
                 height: p.size * 0.4,
                 borderRadius: 2,
               }}
-              initial={{ y: -20, opacity: 1, rotate: p.rotation }}
-              animate={{ y: '100vh', opacity: [1, 1, 0], rotate: p.rotation + 720 }}
-              transition={{ duration: p.duration, delay: p.delay, ease: 'easeIn' }}
+              initial={{ y: -50, rotate: 0, opacity: 1 }}
+              animate={{
+                y: '105vh',
+                rotate: 360 * 3,
+                opacity: [1, 1, 0],
+              }}
+              transition={{
+                duration: 4,
+                ease: 'linear',
+                delay: p.delay,
+                loop: Infinity,
+              }}
             />
           ))}
         </div>
