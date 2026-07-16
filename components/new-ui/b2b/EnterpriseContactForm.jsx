@@ -63,6 +63,8 @@ export default function EnterpriseContactForm({ id = "contact" }) {
     details: '',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -71,11 +73,31 @@ export default function EnterpriseContactForm({ id = "contact" }) {
   const nextStep = () => setStep(2);
   const prevStep = () => setStep(1);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setTimeout(() => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const response = await fetch('/api/b2b', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to submit form.');
+      }
+
       setIsSubmitted(true);
-    }, 800);
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const isStep1Valid =
@@ -306,17 +328,23 @@ export default function EnterpriseContactForm({ id = "contact" }) {
                     />
                   </div>
 
+                  {errorMsg && (
+                    <p style={{ color: '#FF4B4B', fontSize: '0.85rem', marginTop: '0.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+                      {errorMsg}
+                    </p>
+                  )}
+
                   <div className="ent-apply-actions" style={{ justifyContent: 'space-between' }}>
-                    <button type="button" className="btn-secondary" onClick={prevStep}>
+                    <button type="button" className="btn-secondary" onClick={prevStep} disabled={loading}>
                       <ArrowLeft weight="bold" style={{ marginRight: '8px' }} />
                       Back
                     </button>
                     <button
                       type="submit"
                       className="btn-primary"
-                      disabled={!isStep2Valid}
+                      disabled={!isStep2Valid || loading}
                     >
-                      Submit <PaperPlaneTilt weight="bold" style={{ marginLeft: '8px' }} />
+                      {loading ? 'Submitting...' : 'Submit'} <PaperPlaneTilt weight="bold" style={{ marginLeft: '8px' }} />
                     </button>
                   </div>
                 </motion.div>

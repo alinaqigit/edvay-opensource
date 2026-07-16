@@ -63,8 +63,8 @@ export default function Footer() {
           <div className="footer-socials">
             <a href="#" aria-label="Twitter">𝕏</a>
             <a href="#" aria-label="GitHub">◑</a>
-            <a href="#" aria-label="LinkedIn">in</a>
-            <a href="#" aria-label="YouTube">▶</a>
+            <a href="https://www.linkedin.com/company/edvay-edtech/" aria-label="LinkedIn">in</a>
+            <a href="https://www.instagram.com/edvay.limited/" aria-label="Instagram">▶</a>
           </div>
         </div>
       </div>

@@ -485,7 +485,6 @@ export default function LLMChat() {
                 <div className="llm-content-inner">
                   <div className="content-header">
                     <h1 className="content-topic-title">{currentTopic}</h1>
-                    <span className="content-ai-badge">AI-Generated</span>
                   </div>
 
                   {isLoading ? (

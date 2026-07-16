@@ -25,6 +25,8 @@ export default function CareersApply() {
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -34,12 +36,34 @@ export default function CareersApply() {
   const nextStep = () => setStep(2);
   const prevStep = () => setStep(1);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Simulate submission
-    setTimeout(() => {
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const response = await fetch('/api/careers/apply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          role: roleFromUrl || 'open-role',
+          ...formData,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to submit application.');
+      }
+
       setIsSubmitted(true);
-    }, 800);
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const isStep1Valid = formData.name.trim() && formData.email.includes('@') && formData.skills.trim() && formData.howYouKnowUs.trim() && formData.craziestThing.trim();
@@ -235,12 +259,18 @@ export default function CareersApply() {
                   <textarea name="anythingElse" className="form-textarea" placeholder="(Optional)" value={formData.anythingElse} onChange={handleInputChange}></textarea>
                 </div>
 
+                {errorMsg && (
+                  <p style={{ color: '#FF4B4B', fontSize: '0.85rem', marginTop: '0.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+                    {errorMsg}
+                  </p>
+                )}
+
                 <div className="apply-actions" style={{ justifyContent: 'space-between' }}>
-                  <button type="button" className="btn-secondary-dark" onClick={prevStep}>
+                  <button type="button" className="btn-secondary-dark" onClick={prevStep} disabled={loading}>
                     Back
                   </button>
-                  <button type="button" className="btn-primary-dark" onClick={handleSubmit} disabled={!isStep2Valid}>
-                    Submit Application
+                  <button type="button" className="btn-primary-dark" onClick={handleSubmit} disabled={!isStep2Valid || loading}>
+                    {loading ? 'Submitting...' : 'Submit Application'}
                   </button>
                 </div>
               </motion.div>

@@ -15,7 +15,9 @@ const PUBLIC_PATHS: string[] = [
   '/land',
   '/email-confirmation',
   '/waitlist',
-  '/api/waitlist'
+  '/api/waitlist',
+  '/api/b2b',
+  '/api/careers/apply'
 ];
 
 function isPublicPath(pathname: string) {

@@ -55,7 +55,7 @@ export default function Hero() {
 
             <motion.div className="hero-actions" variants={itemVariants} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <Link href="/signup" className="btn-primary btn-large" style={{ textDecoration: 'none' }}>get started free</Link>
-              <button className="btn-secondary btn-large">watch demo</button>
+              {/* <button className="btn-secondary btn-large">watch demo</button> */}
             </motion.div>
 
 
