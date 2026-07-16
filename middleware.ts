@@ -1,8 +1,24 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const AUTH_PATH = '/auth';
-const PUBLIC_PATHS: string[] = ['/', AUTH_PATH];
+const AUTH_PATH = '/signin';
+const PUBLIC_PATHS: string[] = [
+  '/',
+  '/auth',
+  '/signin',
+  '/signup',
+  '/about',
+  '/pricing',
+  '/careers',
+  '/contact',
+  '/b2b',
+  '/land',
+  '/email-confirmation',
+  '/waitlist',
+  '/api/waitlist',
+  '/api/b2b',
+  '/api/careers/apply'
+];
 
 function isPublicPath(pathname: string) {
   if (pathname === '/') return true;
@@ -45,6 +61,9 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     if (!user && !isPublicPath(pathname)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+      }
       const url = request.nextUrl.clone();
       url.pathname = AUTH_PATH;
       return NextResponse.redirect(url);
@@ -64,6 +83,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|images|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|images|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

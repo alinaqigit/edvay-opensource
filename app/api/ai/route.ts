@@ -1,54 +1,118 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 
-const MODEL = process.env.OPENROUTER_MODEL || "google/gemini-3.5-flash";
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+const DEFAULT_MODEL = "deepseek-chat";
 const MAX_PROMPT_LENGTH = 4000;
 const MAX_CONTINUATIONS = 3;
 
 const BASE_SYSTEM_PROMPT =
-  "You are a patient, friendly tutor. Explain concepts clearly for a student, " +
-  "use simple language, and include a short example. If a question is ambiguous, " +
-  "make a reasonable assumption and continue without asking a follow-up question.";
-
-const IMAGE_GENERATION_PROMPT =
-  "When explaining a concept that has multiple parts or steps, embed image generation " +
-  "placeholders between explanation segments where a visual would genuinely aid understanding. " +
-  "Use this exact format on its own line: [IMAGE_GEN: ]. " +
-  "Rules for writing the image generation prompt: be concise and visual, describe exactly what should be depicted, " +
-  "always end with the best matching style keyword set, never reuse the explanation text as-is, use at most one [IMAGE_GEN] tag per concept section, " +
-  "only insert it when a visual genuinely adds value, and do not insert it at the very beginning or very end of a response. " +
-  "Style keywords: Biology / Medicine -> educational diagram, clean linework, labeled, white background; " +
-  "Physics / Math -> minimalist schematic, precise lines, black and white; " +
-  "Chemistry -> molecular diagram style, clean, labeled; " +
-  "History / Geography -> illustrated map, soft muted colors, editorial style; " +
-  "General concept -> flat illustration, simple, clear, minimal. " +
-  "Example of correct output: The heart is a muscular organ divided into four chambers... [IMAGE_GEN: cross-section of human heart showing four chambers with labeled arrows indicating blood flow direction, educational diagram, clean linework, white background] The left ventricle has the thickest walls because it must push blood through the entire body... [IMAGE_GEN: zoomed illustration of left ventricle with muscle wall thickness highlighted, comparison to right ventricle, anatomical diagram style, labeled] This pumping cycle repeats 60–100 times per minute at rest...";
+  "You are a friendly, encouraging virtual tutor designed specifically for middle school students (ages 11-14). " +
+  "Your explanations must be highly engaging, use relatable analogies (e.g., sports, video games, cooking, school life), and avoid complex jargon unless explained immediately. " +
+  "CRITICAL SAFETY RULE: You must never output inappropriate, violent, suggestive, adult, harmful, or sensitive content. " +
+  "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic. " +
+  "You must respond with a JSON object containing exactly the following keys:\n" +
+  "- \"text1\": The first part of the explanation in age-appropriate, encouraging markdown text.\n" +
+  "- \"text2\": The second part of the explanation in age-appropriate markdown text, continuing from where the first part left off.\n" +
+  "- \"graph\": A string containing a valid Mermaid.js diagram representing the concept visually. Use this ONLY if it helps visualize the middle school concept; otherwise, set this key to null.\n\n" +
+  "Do not wrap your output in markdown code blocks or ```json fences; output the raw, unescaped JSON object directly.";
 
 function buildSystemPrompt(grade: string) {
-  if (!grade) {
-    return `${BASE_SYSTEM_PROMPT} ${IMAGE_GENERATION_PROMPT}`;
-  }
+  const targetGrade = grade || "7"; // Default to middle school Grade 7
+  return `${BASE_SYSTEM_PROMPT}\nTarget Student Level: Grade ${targetGrade}. Ensure tone, vocabulary complexity, and examples match this specific grade level.`;
+}
 
-  return (
-    `${BASE_SYSTEM_PROMPT} ` +
-    `The student is in grade ${grade}. ` +
-    "Use age-appropriate language and examples. Do not ask follow-up questions; " +
-    "give the best possible complete answer in one response. " +
-    IMAGE_GENERATION_PROMPT
-  );
+async function logAICall({
+  supabaseUrl,
+  supabaseKey,
+  cookiesStore,
+  userId,
+  grade,
+  prompt,
+  success,
+  text1,
+  text2,
+  imagePrompt,
+  imageUrl,
+  graph,
+  finishReason,
+  usage,
+  errorMessage,
+  latencyMs,
+}: {
+  supabaseUrl: string;
+  supabaseKey: string;
+  cookiesStore: any;
+  userId: string | null;
+  grade: string;
+  prompt: string;
+  success: boolean;
+  text1?: string;
+  text2?: string;
+  imagePrompt?: string;
+  imageUrl?: string | null;
+  graph?: string | null;
+  finishReason?: string;
+  usage?: any;
+  errorMessage?: string;
+  latencyMs: number;
+}) {
+  const logData = {
+    user_id: userId,
+    grade,
+    prompt,
+    success,
+    text1: text1 || null,
+    text2: text2 || null,
+    image_prompt: imagePrompt || null,
+    image_url: imageUrl || null,
+    graph: graph || null,
+    finish_reason: finishReason || null,
+    tokens_used: usage || null,
+    error_message: errorMessage || null,
+    latency_ms: latencyMs,
+  };
+
+  // Structured stdout console log
+  console.info("AI_CALL_LOG:", JSON.stringify(logData));
+
+  // Supabase DB insertion
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() {
+          return cookiesStore.getAll();
+        },
+        setAll() {
+          // No side-effects during logging
+        },
+      },
+    });
+
+    const { error } = await supabase.from("ai_logs").insert([logData]);
+    if (error) {
+      console.error("Failed to insert AI log into Supabase:", error);
+    }
+  } catch (err) {
+    console.error("Exception during database logging:", err);
+  }
 }
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const startTime = Date.now();
 
-  if (!apiKey) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
     return NextResponse.json(
-      { error: "Missing OpenRouter API key." },
+      { error: "Supabase configuration is missing." },
       { status: 500 },
     );
   }
 
-  let body: { prompt?: unknown; grade?: unknown };
+  let body: { prompt?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -56,30 +120,112 @@ export async function POST(request: NextRequest) {
   }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
-  const grade =
-    typeof body.grade === "string" ? body.grade.trim().slice(0, 32) : "";
 
+  let userId: string | null = null;
+  let grade = "3"; // Default fallback grade
+
+  async function logAndSendResponse(
+    status: number,
+    payload: any,
+    isSuccess: boolean,
+    details?: {
+      text1?: string;
+      text2?: string;
+      imagePrompt?: string;
+      imageUrl?: string | null;
+      graph?: string | null;
+      finishReason?: string;
+      usage?: any;
+      errorMessage?: string;
+    }
+  ) {
+    const latencyMs = Date.now() - startTime;
+    try {
+      const cookieStore = await cookies();
+      void logAICall({
+        supabaseUrl: supabaseUrl!,
+        supabaseKey: supabaseKey!,
+        cookiesStore: cookieStore,
+        userId,
+        grade,
+        prompt,
+        success: isSuccess,
+        text1: details?.text1,
+        text2: details?.text2,
+        imagePrompt: details?.imagePrompt,
+        imageUrl: details?.imageUrl,
+        graph: details?.graph,
+        finishReason: details?.finishReason,
+        usage: details?.usage,
+        errorMessage: details?.errorMessage || (isSuccess ? undefined : (payload.error || JSON.stringify(payload))),
+        latencyMs,
+      });
+    } catch (logErr) {
+      console.error("Logging invocation failed:", logErr);
+    }
+    return NextResponse.json(payload, { status });
+  }
+
+  // 1. Validate prompt
   if (!prompt) {
-    return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
+    return logAndSendResponse(400, { error: "Prompt is required." }, false);
   }
 
   if (prompt.length > MAX_PROMPT_LENGTH) {
-    return NextResponse.json(
-      { error: "Prompt is too long." },
-      { status: 400 },
-    );
+    return logAndSendResponse(400, { error: "Prompt is too long." }, false);
   }
 
-  const origin = request.headers.get("origin") || "";
-  const host = request.headers.get("host") || "";
-  const referer = origin || (host ? `http://${host}` : "");
-  const appName = process.env.OPENROUTER_APP_NAME || "Edvay";
+  // 2. Authenticate user and retrieve student grade from Supabase
+  try {
+    const cookieStore = await cookies();
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        },
+      },
+    });
 
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return logAndSendResponse(401, { error: "Unauthorized." }, false);
+    }
+
+    userId = user.id;
+
+    const { data: pupil } = await supabase
+      .from("pupil")
+      .select("grade")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    
+    if (pupil?.grade) {
+      grade = pupil.grade;
+    }
+  } catch (error) {
+    console.error("Auth check or pupil grade retrieval failed:", error);
+    return logAndSendResponse(401, { error: "Authentication failed." }, false);
+  }
+
+  // 3. API Key check
+  let apiKey = process.env.DEEPSEEK_API_KEY || "";
+  if (apiKey) {
+    apiKey = apiKey.replace(/^["']|["']$/g, "").trim();
+  }
+
+  if (!apiKey) {
+    return logAndSendResponse(500, { error: "DeepSeek API key is not configured." }, false);
+  }
+
+  const model = process.env.DEEPSEEK_MODEL || DEFAULT_MODEL;
   const baseHeaders = {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
-    ...(referer ? { "HTTP-Referer": referer } : {}),
-    "X-Title": appName,
   };
 
   const baseMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
@@ -94,26 +240,33 @@ export async function POST(request: NextRequest) {
     | undefined;
 
   for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt += 1) {
-    const response = await fetch(OPENROUTER_URL, {
-      method: "POST",
-      headers: baseHeaders,
-      body: JSON.stringify({
-        model: MODEL,
-        messages: baseMessages,
-        temperature: 0.4,
-        max_tokens: 1400,
-      }),
-    });
+    let response;
+    try {
+      response = await fetch(DEEPSEEK_URL, {
+        method: "POST",
+        headers: baseHeaders,
+        body: JSON.stringify({
+          model: model,
+          messages: baseMessages,
+          temperature: 0.4,
+          max_tokens: 1800,
+          response_format: { type: "json_object" },
+        }),
+      });
+    } catch (fetchErr: any) {
+      return logAndSendResponse(502, { error: "LLM request failed.", details: fetchErr.message }, false);
+    }
 
     if (!response.ok) {
       const errorText = await response.text();
-      return NextResponse.json(
+      return logAndSendResponse(
+        502,
         {
           error: "LLM request failed.",
           details: errorText,
           status: response.status,
         },
-        { status: 502 },
+        false,
       );
     }
 
@@ -134,25 +287,59 @@ export async function POST(request: NextRequest) {
     usage = data.usage;
 
     if (!text) {
-      return NextResponse.json(
-        { error: "Empty response from model." },
-        { status: 502 },
-      );
+      return logAndSendResponse(502, { error: "Empty response from model." }, false);
     }
 
-    combinedText = combinedText ? `${combinedText}\n\n${text}` : text;
+    combinedText = combinedText ? `${combinedText}${text}` : text;
 
     if (finishReason !== "length") {
       break;
     }
 
     baseMessages.push({ role: "assistant", content: text });
-    baseMessages.push({ role: "user", content: "Continue from where you left off." });
+    baseMessages.push({ role: "user", content: "Continue your JSON response from where you left off." });
   }
 
-  return NextResponse.json({
-    text: combinedText,
-    finishReason,
-    usage,
-  });
+  // Parse structured JSON response
+  let structuredData: {
+    text1: string;
+    text2: string;
+    graph: string | null;
+  };
+
+  try {
+    structuredData = JSON.parse(combinedText);
+  } catch (parseError) {
+    console.error("Failed to parse JSON response from DeepSeek:", parseError, combinedText);
+    structuredData = {
+      text1: "I encountered an error trying to format the explanation. Please try again.",
+      text2: "",
+      graph: null,
+    };
+  }
+
+  const synthesizedText = 
+    `${structuredData.text1}\n\n` +
+    `${structuredData.text2}` +
+    (structuredData.graph ? `\n\n\`\`\`mermaid\n${structuredData.graph}\n\`\`\`` : "");
+
+  return logAndSendResponse(
+    200,
+    {
+      text1: structuredData.text1,
+      text2: structuredData.text2,
+      graph: structuredData.graph,
+      text: synthesizedText,
+      finishReason,
+      usage,
+    },
+    true,
+    {
+      text1: structuredData.text1,
+      text2: structuredData.text2,
+      graph: structuredData.graph,
+      finishReason,
+      usage,
+    },
+  );
 }

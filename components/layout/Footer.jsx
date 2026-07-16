@@ -63,7 +63,7 @@ function Footer() {
                                 <Twitter className="w-5 h-5" />
                             </a>
                             <a 
-                                href="https://www.linkedin.com/company/edvay/" 
+                                href="https://www.linkedin.com/company/edvay-edtech/" 
                                 className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-orange-600 hover:border-orange-600 transition-all duration-200 hover:shadow-md"
                                 aria-label="LinkedIn"
                                 target='blank'

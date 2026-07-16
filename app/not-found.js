@@ -11,65 +11,38 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-orange-50 to-pink-50">
-      <div className="text-center px-4">
-        <div className="mb-8">
-          <span className="text-8xl font-extrabold text-orange-500">404</span>
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white">
+      {/* Background Orbs */}
+      <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[rgba(88,204,2,0.18)] to-transparent blur-[80px] pointer-events-none" />
+      <div className="absolute bottom-[-15%] left-[-10%] w-[500px] h-[500px] rounded-full bg-gradient-to-br from-[rgba(28,176,246,0.15)] to-transparent blur-[80px] pointer-events-none" />
+
+      {/* Grid Pattern Overlay */}
+      <div className="absolute inset-0 hero-grid pointer-events-none" />
+
+      <div className="relative z-10 text-center px-6 max-w-2xl mx-auto">
+        <div className="mb-6 animate-bounce">
+          <span className="text-9xl font-black gradient-text tracking-tight select-none">
+            404
+          </span>
         </div>
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">
-          Oops! Page not found
+        <h1 className="text-4xl font-extrabold text-[#1B2036] tracking-tight mb-4 lowercase">
+          lost in space?
         </h1>
 
-        <p className="text-lg text-gray-600 mb-8 max-w-md mx-auto">
+        <p className="text-lg text-[#4B5563] mb-10 max-w-md mx-auto">
           The page you are looking for might have been removed, had its name changed,
-          or is temporarily unavailable.
+          or is temporarily unavailable. Let's get you back on track!
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
           <Link
             href="/"
-            className="px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+            className="btn-primary btn-large inline-flex items-center justify-center min-w-[180px] text-center"
+            style={{ textDecoration: 'none' }}
           >
-            Back to Home
+            back to home
           </Link>
-
-          <Link
-            href="/contact"
-            className="px-6 py-3 bg-white text-gray-700 font-semibold rounded-xl border border-gray-200 hover:border-orange-300 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
-          >
-            Contact Support
-          </Link>
-        </div>
-
-        <div className="mt-12">
-          <p className="text-sm text-gray-500 mb-4">Or explore:</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              href="/features"
-              className="px-4 py-2 text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
-            >
-              Features
-            </Link>
-            <Link
-              href="/pricing"
-              className="px-4 py-2 text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/about"
-              className="px-4 py-2 text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="/waitlist"
-              className="px-4 py-2 text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
-            >
-              Join Waitlist
-            </Link>
-          </div>
         </div>
       </div>
     </div>

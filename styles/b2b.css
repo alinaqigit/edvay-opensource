@@ -1,0 +1,730 @@
+/* ============================================
+   ENTERPRISE PAGE — Inherits design tokens
+   from index.css (Outfit, --color-accent-*, etc.)
+   ============================================ */
+
+/* ---- Page wrapper ---- */
+.enterprise-page {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  min-height: 100dvh;
+}
+
+/* ============================================
+   HERO
+   ============================================ */
+.ent-hero {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ent-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ent-hero-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ent-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(255, 255, 255, 0.96) 100%
+  );
+}
+
+.ent-hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+.ent-hero-content {
+  max-width: 700px;
+  padding-top: 2rem;
+}
+
+.ent-hero-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  color: var(--color-text-primary);
+}
+
+.ent-hero-subtitle {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  max-width: 50ch;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+
+.ent-hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.ent-hero-stats {
+  display: flex;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.ent-stat-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ent-stat-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: 0.15rem;
+}
+
+/* ============================================
+   FEATURES — Bento Grid
+   ============================================ */
+.ent-features {
+  background-color: var(--color-bg-secondary);
+}
+
+.ent-features-header {
+  margin-bottom: 3.5rem;
+  max-width: 600px;
+}
+
+.ent-features-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.ent-features-desc {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Grid */
+.ent-bento-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .ent-bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ent-bento-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ent-bento-grid .bento-wide {
+    grid-column: span 2;
+  }
+  .ent-bento-grid .bento-square {
+    grid-column: span 1;
+  }
+}
+
+/* Cells */
+.ent-bento-cell {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.35s var(--ease-out-expo), transform 0.35s var(--ease-out-expo);
+  display: flex;
+}
+
+.ent-bento-cell:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.ent-bento-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.ent-bento-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ent-bento-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(255, 255, 255, 0.96) 100%
+  );
+  pointer-events: none;
+}
+
+.ent-bento-content {
+  padding: 2.25rem;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ent-bento-cell-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+  text-transform: lowercase;
+}
+
+.ent-bento-cell-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+/* Audience row */
+.ent-audience-row {
+  margin-top: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.ent-audience-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+
+.ent-audience-items {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ent-audience-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-primary);
+  border: 1.5px solid var(--color-border-glass);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.ent-audience-chip:hover {
+  border-color: var(--color-accent-cyan);
+  color: var(--color-text-primary);
+}
+
+/* ============================================
+   CONTACT FORM SECTION (Enterprise)
+   ============================================ */
+.ent-contact-section {
+  font-family: var(--font-display);
+  background-color: var(--color-bg-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--section-gap) var(--container-padding);
+}
+
+.ent-apply-container {
+  width: 100%;
+  max-width: var(--container-max);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4rem;
+}
+
+@media (min-width: 1024px) {
+  .ent-apply-container {
+    grid-template-columns: 350px 1fr;
+    align-items: start;
+  }
+}
+
+/* Context Column */
+.ent-apply-context-col {
+  position: sticky;
+  top: 100px;
+}
+
+.ent-apply-context-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.ent-apply-context-role {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+
+/* Progress Steps */
+.ent-apply-progress-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ent-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.3s;
+  text-transform: lowercase;
+}
+
+.ent-progress-step.active,
+.ent-progress-step.completed {
+  color: var(--color-text-primary);
+}
+
+.ent-progress-indicator {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-glass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background-color: transparent;
+  transition: all 0.3s;
+}
+
+.ent-progress-step.active .ent-progress-indicator {
+  border-color: var(--color-accent-cyan);
+  background-color: var(--color-accent-cyan);
+  color: #FFFFFF;
+}
+
+.ent-progress-step.completed .ent-progress-indicator {
+  border-color: var(--color-accent-cyan);
+  background-color: var(--color-accent-cyan);
+  color: #FFFFFF;
+}
+
+/* Trust metrics */
+.ent-form-trust {
+  display: flex;
+  gap: 2rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border-glass);
+}
+
+.ent-form-trust-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.ent-form-trust-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.ent-form-trust-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+  text-transform: lowercase;
+}
+
+/* Form Column */
+.ent-apply-form-col {
+  background: var(--color-bg-glass);
+  border: 2px solid var(--color-border-glass);
+  border-radius: var(--radius-xl);
+  padding: 3rem;
+  box-shadow: var(--shadow-card);
+}
+
+.ent-apply-step-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin-bottom: 2rem;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.ent-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .ent-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ent-form-group {
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ent-form-label {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+}
+
+.ent-form-input,
+.ent-form-textarea,
+.ent-form-select {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  border: 2px solid var(--color-border-glass);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  transition: border-color 0.25s var(--ease-out-expo), box-shadow 0.25s var(--ease-out-expo);
+  box-sizing: border-box;
+  font-family: inherit;
+  font-weight: 500;
+  outline: none;
+}
+
+.ent-form-input::placeholder,
+.ent-form-textarea::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.ent-form-input:focus,
+.ent-form-textarea:focus,
+.ent-form-select:focus {
+  border-color: var(--color-accent-cyan);
+  box-shadow: 0 0 0 3px var(--color-accent-cyan-dim);
+}
+
+/* Custom Select styling */
+.ent-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+.ent-form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256'%3E%3Cpath fill='%239CA3AF' d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.25rem center;
+  background-size: 16px;
+  padding-right: 3rem;
+  cursor: pointer;
+}
+
+.ent-form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.ent-apply-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border-glass);
+}
+
+/* Success State */
+.ent-success-message {
+  padding: 4rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ent-success-icon {
+  color: var(--color-accent-cyan);
+  margin-bottom: 1.5rem;
+}
+
+.ent-success-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.ent-success-text {
+  color: var(--color-text-secondary);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 55ch;
+}
+
+/* ============================================
+   MOBILE RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+  .ent-hero-content {
+    padding-top: 0;
+  }
+
+  .ent-hero-stats {
+    gap: 1.5rem;
+  }
+
+  .ent-audience-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .ent-form-trust {
+    gap: 1.5rem;
+  }
+
+  .ent-contact-section .apply-form-col {
+    padding: 24px;
+  }
+}
+
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.ent-footer {
+  background: var(--color-bg-secondary);
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--color-border-glass);
+}
+
+.ent-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.ent-footer-brand {
+  max-width: 300px;
+}
+
+.ent-footer-brand p {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+
+.ent-footer-links {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ent-footer-links a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: color 0.3s;
+}
+
+.ent-footer-links a:hover {
+  color: var(--color-text-primary);
+}
+
+.ent-footer-bottom {
+  border-top: 1px solid var(--color-border-glass);
+  padding-top: 1.5rem;
+}
+
+.ent-footer-bottom p {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ============================================
+   B2B NAVBAR OVERRIDES (keep from old file)
+   ============================================ */
+.b2b-navbar-white {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+
+.b2b-nav-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.b2b-nav-logo .logo-bold {
+  color: var(--color-accent-cyan);
+}
+
+.b2b-nav-links a {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: lowercase;
+  transition: color 0.3s;
+}
+
+.b2b-nav-links a:hover {
+  color: var(--color-text-primary);
+}
+
+.b2b-avatar-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent-cyan), var(--color-accent-magenta));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-transform: uppercase;
+}
+
+/* B2B Top Banner */
+.b2b-top-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 101;
+  background: #FF7E36;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  overflow: hidden;
+}
+
+.banner-bg-shape {
+  display: none; /* Clean it up */
+}
+
+.banner-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0.65rem var(--container-padding);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.banner-icon-globe {
+  flex-shrink: 0;
+  display: none; /* Remove the globe icon — cleaner */
+}
+
+.banner-text {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.banner-text strong {
+  font-weight: 800;
+}
+
+.banner-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.banner-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.banner-close {
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.banner-close:hover {
+  opacity: 1;
+}
+
