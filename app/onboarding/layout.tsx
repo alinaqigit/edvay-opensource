@@ -36,7 +36,7 @@ export default async function OnboardingLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth");
+    redirect("/signin");
   }
 
   const isEmailConfirmed = !!(user.email_confirmed_at || user.confirmed_at);
@@ -52,7 +52,7 @@ export default async function OnboardingLayout({
     .maybeSingle();
 
   if (pupil?.is_complete) {
-    redirect("/dashboard");
+    redirect("/chat");
   }
 
   return <>{children}</>;
