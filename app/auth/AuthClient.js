@@ -14,7 +14,7 @@ function AuthContent() {
     if (loading || pupilLoading || !isAuthenticated || !user) return;
 
     const hasCompletedOnboarding = pupil?.is_complete === true;
-    router.replace(hasCompletedOnboarding ? "/dashboard" : "/onboarding");
+    router.replace(hasCompletedOnboarding ? "/chat" : "/onboarding");
   }, [
     isAuthenticated,
     loading,
