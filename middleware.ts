@@ -14,7 +14,8 @@ const PUBLIC_PATHS: string[] = [
   '/b2b',
   '/land',
   '/email-confirmation',
-  '/waitlist'
+  '/waitlist',
+  '/api/waitlist'
 ];
 
 function isPublicPath(pathname: string) {
@@ -58,6 +59,9 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     if (!user && !isPublicPath(pathname)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+      }
       const url = request.nextUrl.clone();
       url.pathname = AUTH_PATH;
       return NextResponse.redirect(url);
@@ -77,6 +81,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|images|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|images|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

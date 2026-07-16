@@ -1,4 +1,4 @@
-import Signup from '../../components/new-ui/Signup';
+import Signup from '@/components/new-ui/Signup';
 
 export const metadata = {
   title: 'Sign Up - Edvay AI Tutor',

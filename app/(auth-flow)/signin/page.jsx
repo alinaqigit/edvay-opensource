@@ -1,4 +1,4 @@
-import Signin from '../../components/new-ui/Signin';
+import Signin from '@/components/new-ui/Signin';
 
 export const metadata = {
   title: 'Sign In - Join Edvay',
