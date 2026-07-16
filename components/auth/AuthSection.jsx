@@ -23,7 +23,7 @@ export default function AuthSection() {
 
   useEffect(() => {
     if (!isAuthenticated || !user || showConfirmEmail) return;
-    router.replace("/dashboard");
+    router.replace("/chat");
   }, [isAuthenticated, router, showConfirmEmail, user]);
 
   const [formData, setFormData] = useState({
@@ -97,7 +97,7 @@ export default function AuthSection() {
           setShowConfirmEmail(true);
           return;
         }
-        router.replace("/dashboard");
+        router.replace("/chat");
       } else {
         const { user: signupUser, session: signupSession } = await signup(
           formData.email,
@@ -114,7 +114,7 @@ export default function AuthSection() {
           setShowConfirmEmail(true);
           return;
         }
-        router.replace("/dashboard");
+        router.replace("/chat");
       }
 
       setFormData({ email: "", password: "", confirmPassword: "" });
