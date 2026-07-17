@@ -13,9 +13,22 @@ const mocks = vi.hoisted(() => {
   const mockMaybeSingle = vi.fn();
   const mockEq = vi.fn().mockReturnValue({ maybeSingle: mockMaybeSingle });
   const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
+
+  // Chainable mock for ai_logs query
+  const queryChain: any = {};
+  queryChain.eq = vi.fn().mockReturnValue(queryChain);
+  queryChain.order = vi.fn().mockReturnValue(queryChain);
+  queryChain.limit = vi.fn().mockResolvedValue({ data: [], error: null });
+
   const mockFrom = vi.fn().mockImplementation((table: string) => {
     if (table === "pupil") {
       return { select: mockSelect };
+    }
+    if (table === "ai_logs") {
+      return {
+        select: vi.fn().mockReturnValue(queryChain),
+        insert: mockInsert,
+      };
     }
     return { insert: mockInsert };
   });
@@ -27,6 +40,7 @@ const mocks = vi.hoisted(() => {
     mockEq,
     mockSelect,
     mockFrom,
+    queryChain,
   };
 });
 
@@ -51,6 +65,9 @@ describe("Completions API Route", () => {
     process.env.DEEPSEEK_API_KEY = "";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://mock.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "mock-key";
+
+    // Setup standard queryChain returns
+    mocks.queryChain.limit.mockResolvedValue({ data: [], error: null });
 
     // Setup standard cookies mock
     (cookies as any).mockResolvedValue({
@@ -237,5 +254,66 @@ describe("Completions API Route", () => {
         image_url: null,
       }),
     ]);
+  });
+
+  it("should fetch history and inject it into messages if session_id is provided", async () => {
+    process.env.DEEPSEEK_API_KEY = "mock_key";
+    mocks.mockGetUser.mockResolvedValue({ data: { user: { id: "user_123" } }, error: null });
+    mocks.mockMaybeSingle.mockResolvedValue({ data: { grade: "5" }, error: null });
+    mocks.mockInsert.mockResolvedValue({ error: null });
+
+    // Mock historical conversation log returns
+    mocks.queryChain.limit.mockResolvedValue({
+      data: [
+        { prompt: "What is speed?", text1: "Speed is distance over time.", text2: "Like 60 mph." }
+      ],
+      error: null
+    });
+
+    // Ideogram key is configured
+    process.env.IDEOGRAM_API_KEY = "mock_ideogram_key";
+
+    // Mock fetch for deepseek completions
+    const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                text1: "Velocity is speed with direction.",
+                imagePrompt: "a car driving east",
+                text2: "For example, 50 mph East.",
+                graph: null,
+              }),
+            },
+            finish_reason: "stop",
+          },
+        ],
+        usage: { prompt_tokens: 15, completion_tokens: 25, total_tokens: 40 },
+      }),
+    } as any);
+
+    const req = new NextRequest("http://localhost/api/ai", {
+      method: "POST",
+      body: JSON.stringify({ prompt: "What is velocity?", session_id: "session_abc" }),
+    });
+
+    const res = await completionsHandler(req);
+    expect(res.status).toBe(200);
+
+    // Verify history was fetched
+    expect(mocks.queryChain.eq).toHaveBeenCalledWith("session_id", "session_abc");
+
+    // Verify messages contained both history & current prompt
+    const lastFetchCallArgs = fetchSpy.mock.calls[fetchSpy.mock.calls.length - 1];
+    const fetchBody = JSON.parse((lastFetchCallArgs[1] as any).body);
+    expect(fetchBody.messages).toHaveLength(4); // system prompt, history user turn, history assistant turn, current user prompt
+    expect(fetchBody.messages[1].content).toBe("What is speed?");
+    expect(fetchBody.messages[2].content).toContain("Speed is distance over time.");
+    expect(fetchBody.messages[3].content).toBe("What is velocity?");
+
+    // Clean up
+    fetchSpy.mockRestore();
   });
 });

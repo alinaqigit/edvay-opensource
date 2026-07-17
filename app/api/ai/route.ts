@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { generateImageURL } from "../../../lib/ai-image-generator";
 
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const DEFAULT_MODEL = "deepseek-chat";
@@ -9,12 +10,21 @@ const MAX_CONTINUATIONS = 3;
 
 const BASE_SYSTEM_PROMPT =
   "You are a friendly, encouraging virtual tutor designed specifically for middle school students (ages 11-14). " +
-  "Your explanations must be highly engaging, use relatable analogies (e.g., sports, video games, cooking, school life), and avoid complex jargon unless explained immediately. " +
-  "CRITICAL SAFETY RULE: You must never output inappropriate, violent, suggestive, adult, harmful, or sensitive content. " +
-  "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic. " +
+  "Your writing style must be extremely engaging, informal, and conversational. Follow these stylistic rules for the text content:\n" +
+  "1. Tone: Warm, casual, and energetic (use lowercase styling and friendly punctuation where appropriate, e.g., 'hey! 🌱', 'so picture this 🗺️', 'think of a... like a... 🧠').\n" +
+  "2. Analogy: Start with a strong, highly relatable analogy immediately (e.g., a leaf is a 'tiny solar kitchen', gravity is an 'invisible magnet', a computer is a 'super-fast brain').\n" +
+  "3. Comprehensiveness & Formatting: Make the explanation a bit more comprehensive and clear. Use bullet points (using '-') or lists where appropriate to break down complex processes and make them easier to read.\n" +
+  "4. Structure: You must organize the explanation using these exact Markdown headings and horizontal rules to answer three core questions:\n" +
+  "   - \"### ❓ What is it?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
+  "   - \"### ⚙️ How does it work?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
+  "   - \"### 🌟 Why is it important?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
+  "   Distribute these three sections across the \"text1\" and \"text2\" keys (e.g., put the first two in \"text1\", and the third in \"text2\").\n" +
+  "5. CRITICAL SAFETY RULE: You must never output inappropriate, violent, suggestive, adult, harmful, or sensitive content. " +
+  "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic.\n\n" +
   "You must respond with a JSON object containing exactly the following keys:\n" +
-  "- \"text1\": The first part of the explanation in age-appropriate, encouraging markdown text.\n" +
-  "- \"text2\": The second part of the explanation in age-appropriate markdown text, continuing from where the first part left off.\n" +
+  "- \"text1\": The first part of the explanation in this age-appropriate, conversational style. This key is COMPULSORY and must always be provided.\n" +
+  "- \"imagePrompt\": A concise, highly visual prompt for generating a safe, age-appropriate educational image depicting the concept. The image must be completely clean, safe for kids, have less/no text, and present the concept through a concrete action. If no image is needed to explain the concept, set this key to null.\n" +
+  "- \"text2\": The second part of the explanation in the same conversational style, continuing from where the first part left off. If not needed, set this key to null.\n" +
   "- \"graph\": A string containing a valid Mermaid.js diagram representing the concept visually. Use this ONLY if it helps visualize the middle school concept; otherwise, set this key to null.\n\n" +
   "Do not wrap your output in markdown code blocks or ```json fences; output the raw, unescaped JSON object directly.";
 
@@ -30,6 +40,7 @@ async function logAICall({
   userId,
   grade,
   prompt,
+  sessionId,
   success,
   text1,
   text2,
@@ -47,6 +58,7 @@ async function logAICall({
   userId: string | null;
   grade: string;
   prompt: string;
+  sessionId?: string | null;
   success: boolean;
   text1?: string;
   text2?: string;
@@ -62,6 +74,7 @@ async function logAICall({
     user_id: userId,
     grade,
     prompt,
+    session_id: sessionId || null,
     success,
     text1: text1 || null,
     text2: text2 || null,
@@ -112,7 +125,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { prompt?: unknown };
+  let body: { prompt?: unknown; session_id?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -120,9 +133,11 @@ export async function POST(request: NextRequest) {
   }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  const sessionId = typeof body.session_id === "string" ? body.session_id.trim() : "";
 
   let userId: string | null = null;
   let grade = "3"; // Default fallback grade
+  let pastLogs: Array<{ prompt: string; text1: string; text2: string }> = [];
 
   async function logAndSendResponse(
     status: number,
@@ -149,6 +164,7 @@ export async function POST(request: NextRequest) {
         userId,
         grade,
         prompt,
+        sessionId,
         success: isSuccess,
         text1: details?.text1,
         text2: details?.text2,
@@ -175,7 +191,7 @@ export async function POST(request: NextRequest) {
     return logAndSendResponse(400, { error: "Prompt is too long." }, false);
   }
 
-  // 2. Authenticate user and retrieve student grade from Supabase
+  // 2. Authenticate user and retrieve student grade & temporary chat context
   try {
     const cookieStore = await cookies();
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
@@ -198,6 +214,7 @@ export async function POST(request: NextRequest) {
 
     userId = user.id;
 
+    // Retrieve grade
     const { data: pupil } = await supabase
       .from("pupil")
       .select("grade")
@@ -207,8 +224,26 @@ export async function POST(request: NextRequest) {
     if (pupil?.grade) {
       grade = pupil.grade;
     }
+
+    // Retrieve past chat logs for secure context reconstruction
+    if (sessionId) {
+      const { data, error } = await supabase
+        .from("ai_logs")
+        .select("prompt, text1, text2")
+        .eq("session_id", sessionId)
+        .eq("user_id", userId)
+        .eq("success", true)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      if (!error && data) {
+        pastLogs = [...data].reverse();
+      } else if (error) {
+        console.warn("Could not retrieve past context logs:", error);
+      }
+    }
   } catch (error) {
-    console.error("Auth check or pupil grade retrieval failed:", error);
+    console.error("Auth check or pupil context retrieval failed:", error);
     return logAndSendResponse(401, { error: "Authentication failed." }, false);
   }
 
@@ -230,8 +265,26 @@ export async function POST(request: NextRequest) {
 
   const baseMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
     { role: "system", content: buildSystemPrompt(grade) },
-    { role: "user", content: prompt },
   ];
+
+  // Append history securely if present
+  if (pastLogs && pastLogs.length > 0) {
+    for (const log of pastLogs) {
+      baseMessages.push({ role: "user", content: log.prompt });
+      baseMessages.push({
+        role: "assistant",
+        content: JSON.stringify({
+          text1: log.text1,
+          imagePrompt: "",
+          text2: log.text2,
+          graph: null,
+        }),
+      });
+    }
+  }
+
+  // Append current prompt
+  baseMessages.push({ role: "user", content: prompt });
 
   let combinedText = "";
   let finishReason: string | undefined;
@@ -303,7 +356,8 @@ export async function POST(request: NextRequest) {
   // Parse structured JSON response
   let structuredData: {
     text1: string;
-    text2: string;
+    imagePrompt: string | null;
+    text2: string | null;
     graph: string | null;
   };
 
@@ -313,20 +367,40 @@ export async function POST(request: NextRequest) {
     console.error("Failed to parse JSON response from DeepSeek:", parseError, combinedText);
     structuredData = {
       text1: "I encountered an error trying to format the explanation. Please try again.",
+      imagePrompt: `diagram of ${prompt}`,
       text2: "",
       graph: null,
     };
   }
 
+  // Generate image URL inline from the backend if Ideogram API key is present and imagePrompt is provided
+  let imageUrl: string | null = null;
+  if (structuredData.imagePrompt) {
+    try {
+      imageUrl = await generateImageURL(structuredData.imagePrompt);
+    } catch (imageError) {
+      console.error("Inline image generation failed:", imageError);
+    }
+  }
+
+  // Synthesize text response for backward compatibility
+  const imagePlaceholder = imageUrl || structuredData.imagePrompt || "";
+  const imageTag = imagePlaceholder ? `\n\n[IMAGE_GEN: ${imagePlaceholder}]` : "";
+  const text2Block = structuredData.text2 ? `\n\n${structuredData.text2}` : "";
+  const graphBlock = structuredData.graph ? `\n\n\`\`\`mermaid\n${structuredData.graph}\n\`\`\`` : "";
+
   const synthesizedText = 
-    `${structuredData.text1}\n\n` +
-    `${structuredData.text2}` +
-    (structuredData.graph ? `\n\n\`\`\`mermaid\n${structuredData.graph}\n\`\`\`` : "");
+    `${structuredData.text1}` +
+    imageTag +
+    text2Block +
+    graphBlock;
 
   return logAndSendResponse(
     200,
     {
       text1: structuredData.text1,
+      imagePrompt: structuredData.imagePrompt,
+      imageUrl: imageUrl,
       text2: structuredData.text2,
       graph: structuredData.graph,
       text: synthesizedText,
@@ -336,8 +410,10 @@ export async function POST(request: NextRequest) {
     true,
     {
       text1: structuredData.text1,
-      text2: structuredData.text2,
-      graph: structuredData.graph,
+      text2: structuredData.text2 || undefined,
+      imagePrompt: structuredData.imagePrompt || undefined,
+      imageUrl,
+      graph: structuredData.graph || undefined,
       finishReason,
       usage,
     },
