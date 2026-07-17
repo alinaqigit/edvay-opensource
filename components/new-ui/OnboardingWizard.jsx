@@ -203,7 +203,7 @@ export default function OnboardingWizard() {
       // 3. Refresh pupil context and route
       await refreshPupil();
       localStorage.removeItem('edvay-onboarding');
-      router.push('/chat');
+      window.location.href = '/chat';
     } catch (e) {
       console.error(e);
       setErrorMsg(e.message || 'Unable to save your profile. Please try again.');

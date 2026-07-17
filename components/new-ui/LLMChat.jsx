@@ -102,9 +102,7 @@ export default function LLMChat() {
   const [currentTopic, setCurrentTopic] = useState('');
   const [topicContent, setTopicContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [imageUrl, setImageUrl] = useState(null);
   const [graph, setGraph] = useState(null);
-  const [isVisualLoading, setIsVisualLoading] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
   /* ─── Bear State ─── */
@@ -205,10 +203,8 @@ export default function LLMChat() {
     const topic = inputValue.trim();
     setCurrentTopic(topic);
     setTopicContent('');
-    setImageUrl(null);
     setGraph(null);
     setIsLoading(true);
-    setIsVisualLoading(true);
 
     try {
       const response = await fetch('/api/ai', {
@@ -216,41 +212,70 @@ export default function LLMChat() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: topic, grade: pupil?.grade || '7' }),
+        body: JSON.stringify({
+          prompt: topic,
+          grade: pupil?.grade || '7',
+          stream: true,
+        }),
       });
 
       if (!response.ok) {
         throw new Error(`API error: ${response.status}`);
       }
 
-      const data = await response.json();
-      
-      const fullText = `${data.text1 || ''}\n\n${data.text2 || ''}`;
-      setImageUrl(data.imageUrl || null);
-      setGraph(data.graph || null);
-      setIsVisualLoading(false);
       setIsLoading(false);
       searchingRef.current = false;
 
-      let i = 0;
-      setTopicContent('');
-      streamIntervalRef.current = setInterval(() => {
-        if (i < fullText.length) {
-          const char = fullText[i];
-          setTopicContent((prev) => prev + char);
-          i++;
-        } else {
-          if (streamIntervalRef.current) {
-            clearInterval(streamIntervalRef.current);
-            streamIntervalRef.current = null;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+      let buffer = '';
+      let accumulatedText = '';
+
+      while (!done) {
+        const { value, done: readerDone } = await reader.read();
+        done = readerDone;
+        if (value) {
+          buffer += decoder.decode(value, { stream: !done });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop() || '';
+
+          for (const part of parts) {
+            const line = part.trim();
+            if (line.startsWith('data: ')) {
+              try {
+                const parsed = JSON.parse(line.slice(6));
+                if (parsed.text) {
+                  accumulatedText += parsed.text;
+
+                  // Clean text of the mermaid code block during streaming
+                  let cleanText = accumulatedText;
+                  const mermaidStart = accumulatedText.indexOf('```mermaid');
+                  if (mermaidStart !== -1) {
+                    cleanText = accumulatedText.slice(0, mermaidStart).trim();
+                  }
+
+                  setTopicContent(cleanText);
+                }
+              } catch (err) {
+                console.error('Failed to parse stream chunk:', err);
+              }
+            }
           }
         }
-      }, 6);
-      
+      }
+
+      // Stream fully complete: extract the complete Mermaid graph and set state
+      let finalGraphContent = null;
+      const mermaidMatch = accumulatedText.match(/```mermaid([\s\S]*?)(?:```|$)/);
+      if (mermaidMatch) {
+        finalGraphContent = mermaidMatch[1].trim();
+      }
+      setGraph(finalGraphContent);
+
     } catch (error) {
       searchingRef.current = false;
       setIsLoading(false);
-      setIsVisualLoading(false);
       console.error('API Error:', error);
       setTopicContent(
         'Error connecting to Edvay LLM. Please try again later.'

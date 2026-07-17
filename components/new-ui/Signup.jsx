@@ -98,6 +98,7 @@ export default function Signup() {
       }
 
       await refreshPupil();
+      router.refresh();
       goNext();
     } catch (e) {
       console.error(e);
@@ -289,7 +290,7 @@ export default function Signup() {
                 className="signup-cta-btn"
                 onClick={() => {
                   localStorage.removeItem('edvay-signup');
-                  navigate('/onboarding');
+                  window.location.href = '/onboarding';
                 }}
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
                 whileTap={{ scale: 0.95 }}
