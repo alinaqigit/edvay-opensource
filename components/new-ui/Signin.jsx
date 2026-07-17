@@ -40,6 +40,7 @@ export default function Signin() {
       await login(email, password);
       // Wait a brief moment for context user synchronization
       await refreshPupil();
+      router.refresh();
       setLoading(false);
       goNext();
     } catch (err) {
@@ -182,7 +183,8 @@ export default function Signin() {
                 className="signup-cta-btn"
                 onClick={() => {
                   const hasCompletedOnboarding = pupil?.is_complete === true;
-                  router.push(hasCompletedOnboarding ? '/chat' : '/onboarding');
+                  // Force a full reload navigation to ensure Next.js middleware and router cache are updated with the new session
+                  window.location.href = hasCompletedOnboarding ? '/chat' : '/onboarding';
                 }}
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
                 whileTap={{ scale: 0.95 }}
