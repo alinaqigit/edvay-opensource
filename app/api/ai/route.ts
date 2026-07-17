@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { generateImageURL } from "../../../lib/ai-image-generator";
 
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const DEFAULT_MODEL = "deepseek-chat";
@@ -14,19 +13,14 @@ const BASE_SYSTEM_PROMPT =
   "1. Tone: Warm, casual, and energetic (use lowercase styling and friendly punctuation where appropriate, e.g., 'hey! 🌱', 'so picture this 🗺️', 'think of a... like a... 🧠').\n" +
   "2. Analogy: Start with a strong, highly relatable analogy immediately (e.g., a leaf is a 'tiny solar kitchen', gravity is an 'invisible magnet', a computer is a 'super-fast brain').\n" +
   "3. Comprehensiveness & Formatting: Make the explanation a bit more comprehensive and clear. Use bullet points (using '-') or lists where appropriate to break down complex processes and make them easier to read.\n" +
-  "4. Structure: You must organize the explanation using these exact Markdown headings and horizontal rules to answer three core questions:\n" +
+  "4. Structure: You must organize the explanation using these exact Markdown headings and horizontal rules to answer three core questions in this exact order:\n" +
   "   - \"### ❓ What is it?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
   "   - \"### ⚙️ How does it work?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
   "   - \"### 🌟 Why is it important?\" followed immediately by \"---\" on the next line, then your explanation.\n" +
-  "   Distribute these three sections across the \"text1\" and \"text2\" keys (e.g., put the first two in \"text1\", and the third in \"text2\").\n" +
-  "5. CRITICAL SAFETY RULE: You must never output inappropriate, violent, suggestive, adult, harmful, or sensitive content. " +
+  "5. Mermaid Graph: If a visual flowchart helps explain the concept, append a valid Mermaid.js diagram code block at the very end of your response, wrapped in ```mermaid ... ```. Otherwise, omit it.\n" +
+  "6. CRITICAL SAFETY RULE: You must never output inappropriate, violent, suggestive, adult, harmful, or sensitive content. " +
   "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic.\n\n" +
-  "You must respond with a JSON object containing exactly the following keys:\n" +
-  "- \"text1\": The first part of the explanation in this age-appropriate, conversational style. This key is COMPULSORY and must always be provided.\n" +
-  "- \"imagePrompt\": A concise, highly visual prompt for generating a safe, age-appropriate educational image depicting the concept. The image must be completely clean, safe for kids, have less/no text, and present the concept through a concrete action. If no image is needed to explain the concept, set this key to null.\n" +
-  "- \"text2\": The second part of the explanation in the same conversational style, continuing from where the first part left off. If not needed, set this key to null.\n" +
-  "- \"graph\": A string containing a valid Mermaid.js diagram representing the concept visually. Use this ONLY if it helps visualize the middle school concept; otherwise, set this key to null.\n\n" +
-  "Do not wrap your output in markdown code blocks or ```json fences; output the raw, unescaped JSON object directly.";
+  "Output your response directly as raw Markdown. Do not wrap the entire response in outer markdown code blocks or JSON fences.";
 
 function buildSystemPrompt(grade: string) {
   const targetGrade = grade || "7"; // Default to middle school Grade 7
@@ -125,7 +119,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { prompt?: unknown; session_id?: unknown };
+  let body: { prompt?: unknown; session_id?: unknown; stream?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -134,6 +128,7 @@ export async function POST(request: NextRequest) {
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   const sessionId = typeof body.session_id === "string" ? body.session_id.trim() : "";
+  const streamRequested = body.stream === true;
 
   let userId: string | null = null;
   let grade = "3"; // Default fallback grade
@@ -273,12 +268,7 @@ export async function POST(request: NextRequest) {
       baseMessages.push({ role: "user", content: log.prompt });
       baseMessages.push({
         role: "assistant",
-        content: JSON.stringify({
-          text1: log.text1,
-          imagePrompt: "",
-          text2: log.text2,
-          graph: null,
-        }),
+        content: `${log.text1}\n\n${log.text2 || ""}`,
       });
     }
   }
@@ -286,6 +276,133 @@ export async function POST(request: NextRequest) {
   // Append current prompt
   baseMessages.push({ role: "user", content: prompt });
 
+  if (streamRequested) {
+    let response;
+    try {
+      response = await fetch(DEEPSEEK_URL, {
+        method: "POST",
+        headers: baseHeaders,
+        body: JSON.stringify({
+          model: model,
+          messages: baseMessages,
+          temperature: 0.4,
+          max_tokens: 1800,
+          stream: true,
+        }),
+      });
+    } catch (fetchErr: any) {
+      return logAndSendResponse(502, { error: "LLM request failed.", details: fetchErr.message }, false);
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return logAndSendResponse(
+        502,
+        {
+          error: "LLM request failed.",
+          details: errorText,
+          status: response.status,
+        },
+        false,
+      );
+    }
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const reader = response.body!.getReader();
+        const decoder = new TextDecoder();
+        let done = false;
+        let buffer = "";
+        let accumulatedText = "";
+
+        while (!done) {
+          const { value, done: readerDone } = await reader.read();
+          done = readerDone;
+          if (value) {
+            buffer += decoder.decode(value, { stream: !done });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              if (trimmed === "data: [DONE]") continue;
+
+              if (trimmed.startsWith("data: ")) {
+                try {
+                  const parsed = JSON.parse(trimmed.slice(6));
+                  const content = parsed.choices?.[0]?.delta?.content || "";
+                  if (content) {
+                    accumulatedText += content;
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: content })}\n\n`));
+                  }
+                } catch (e) {
+                  // Ignore incomplete JSON lines
+                }
+              }
+            }
+          }
+        }
+
+        // Log the call in background
+        const latencyMs = Date.now() - startTime;
+        let text1Val = accumulatedText;
+        let text2Val = "";
+        let graphVal: string | null = null;
+
+        // Split text1 and text2
+        const parts = accumulatedText.split("### 🌟 Why is it important?");
+        text1Val = parts[0].trim();
+        if (parts[1]) {
+          text2Val = `### 🌟 Why is it important?\n${parts[1]}`.trim();
+        }
+
+        // Extract graph if present
+        const mermaidMatch = accumulatedText.match(/```mermaid([\s\S]*?)(?:```|$)/);
+        if (mermaidMatch) {
+          graphVal = mermaidMatch[1].trim();
+          text1Val = text1Val.replace(/```mermaid[\s\S]*?(?:```|$)/, "").trim();
+          if (text2Val) {
+            text2Val = text2Val.replace(/```mermaid[\s\S]*?(?:```|$)/, "").trim();
+          }
+        }
+
+        try {
+          const cookieStore = await cookies();
+          void logAICall({
+            supabaseUrl: supabaseUrl!,
+            supabaseKey: supabaseKey!,
+            cookiesStore: cookieStore,
+            userId,
+            grade,
+            prompt,
+            sessionId,
+            success: true,
+            text1: text1Val,
+            text2: text2Val || undefined,
+            graph: graphVal || undefined,
+            finishReason: "stop",
+            latencyMs,
+          });
+        } catch (logErr) {
+          console.error("Logging in stream failed:", logErr);
+        }
+
+        controller.close();
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+      },
+    });
+  }
+
+  // Non-streaming request for backward compatibility/unit tests
   let combinedText = "";
   let finishReason: string | undefined;
   let usage:
@@ -303,7 +420,6 @@ export async function POST(request: NextRequest) {
           messages: baseMessages,
           temperature: 0.4,
           max_tokens: 1800,
-          response_format: { type: "json_object" },
         }),
       });
     } catch (fetchErr: any) {
@@ -350,70 +466,45 @@ export async function POST(request: NextRequest) {
     }
 
     baseMessages.push({ role: "assistant", content: text });
-    baseMessages.push({ role: "user", content: "Continue your JSON response from where you left off." });
+    baseMessages.push({ role: "user", content: "Continue your response from where you left off." });
   }
 
-  // Parse structured JSON response
-  let structuredData: {
-    text1: string;
-    imagePrompt: string | null;
-    text2: string | null;
-    graph: string | null;
-  };
+  let text1Val = combinedText;
+  let text2Val = "";
+  let graphVal: string | null = null;
 
-  try {
-    structuredData = JSON.parse(combinedText);
-  } catch (parseError) {
-    console.error("Failed to parse JSON response from DeepSeek:", parseError, combinedText);
-    structuredData = {
-      text1: "I encountered an error trying to format the explanation. Please try again.",
-      imagePrompt: `diagram of ${prompt}`,
-      text2: "",
-      graph: null,
-    };
+  // Split text1 and text2
+  const parts = combinedText.split("### 🌟 Why is it important?");
+  text1Val = parts[0].trim();
+  if (parts[1]) {
+    text2Val = `### 🌟 Why is it important?\n${parts[1]}`.trim();
   }
 
-  // Generate image URL inline from the backend if Ideogram API key is present and imagePrompt is provided
-  let imageUrl: string | null = null;
-  if (structuredData.imagePrompt) {
-    try {
-      imageUrl = await generateImageURL(structuredData.imagePrompt);
-    } catch (imageError) {
-      console.error("Inline image generation failed:", imageError);
+  // Extract graph if present
+  const mermaidMatch = combinedText.match(/```mermaid([\s\S]*?)(?:```|$)/);
+  if (mermaidMatch) {
+    graphVal = mermaidMatch[1].trim();
+    text1Val = text1Val.replace(/```mermaid[\s\S]*?(?:```|$)/, "").trim();
+    if (text2Val) {
+      text2Val = text2Val.replace(/```mermaid[\s\S]*?(?:```|$)/, "").trim();
     }
   }
-
-  // Synthesize text response for backward compatibility
-  const imagePlaceholder = imageUrl || structuredData.imagePrompt || "";
-  const imageTag = imagePlaceholder ? `\n\n[IMAGE_GEN: ${imagePlaceholder}]` : "";
-  const text2Block = structuredData.text2 ? `\n\n${structuredData.text2}` : "";
-  const graphBlock = structuredData.graph ? `\n\n\`\`\`mermaid\n${structuredData.graph}\n\`\`\`` : "";
-
-  const synthesizedText = 
-    `${structuredData.text1}` +
-    imageTag +
-    text2Block +
-    graphBlock;
 
   return logAndSendResponse(
     200,
     {
-      text1: structuredData.text1,
-      imagePrompt: structuredData.imagePrompt,
-      imageUrl: imageUrl,
-      text2: structuredData.text2,
-      graph: structuredData.graph,
-      text: synthesizedText,
+      text1: text1Val,
+      text2: text2Val || null,
+      graph: graphVal,
+      text: combinedText,
       finishReason,
       usage,
     },
     true,
     {
-      text1: structuredData.text1,
-      text2: structuredData.text2 || undefined,
-      imagePrompt: structuredData.imagePrompt || undefined,
-      imageUrl,
-      graph: structuredData.graph || undefined,
+      text1: text1Val,
+      text2: text2Val || undefined,
+      graph: graphVal || undefined,
       finishReason,
       usage,
     },

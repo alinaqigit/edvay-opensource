@@ -51,14 +51,6 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
-vi.mock("../../../lib/ai-image-generator", () => ({
-  generateImageURL: vi.fn((prompt) => {
-    const key = process.env.IDEOGRAM_API_KEY;
-    if (!key) return Promise.resolve(null);
-    return Promise.resolve("https://mock.ideogram.ai/image.png");
-  }),
-}));
-
 describe("Completions API Route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -147,25 +139,23 @@ describe("Completions API Route", () => {
 
   it("should return DeepSeek completion response if API key is set", async () => {
     process.env.DEEPSEEK_API_KEY = "valid-key";
-    process.env.IDEOGRAM_API_KEY = "valid-key";
 
     mocks.mockGetUser.mockResolvedValue({ data: { user: { id: "user_123" } }, error: null });
     mocks.mockMaybeSingle.mockResolvedValue({ data: { grade: "5" }, error: null });
     mocks.mockInsert.mockResolvedValue({ error: null });
 
-    // Mock global fetch to return DeepSeek completions JSON response
+    // Mock global fetch to return DeepSeek completions Markdown response
     const mockFetch = vi.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
       json: async () => ({
         choices: [
           {
             message: {
-              content: JSON.stringify({
-                text1: "Gravity is a force.",
-                imagePrompt: "a ball falling down",
-                text2: "It pulls objects toward each other.",
-                graph: "graph TD\nA --> B",
-              }),
+              content:
+                "### ❓ What is it?\n---\nGravity is a force.\n\n" +
+                "### ⚙️ How does it work?\n---\nIt pulls objects toward each other.\n\n" +
+                "### 🌟 Why is it important?\n---\nIt keeps us on the ground.\n\n" +
+                "```mermaid\ngraph TD\nA --> B\n```",
             },
             finish_reason: "stop",
           },
@@ -180,13 +170,12 @@ describe("Completions API Route", () => {
     });
     const res = await completionsHandler(req);
     expect(res.status).toBe(200);
-    const data = (await res.json()) as { text1: string; imagePrompt: string; imageUrl: string; text2: string; graph: string; text: string };
-    expect(data.text1).toBe("Gravity is a force.");
-    expect(data.imagePrompt).toBe("a ball falling down");
-    expect(data.imageUrl).toBe("https://mock.ideogram.ai/image.png");
-    expect(data.text2).toBe("It pulls objects toward each other.");
+    const data = (await res.json()) as { text1: string; text2: string; graph: string; text: string };
+    
+    expect(data.text1).toContain("Gravity is a force.");
+    expect(data.text1).toContain("It pulls objects toward each other.");
+    expect(data.text2).toContain("It keeps us on the ground.");
     expect(data.graph).toBe("graph TD\nA --> B");
-    expect(data.text).toContain("[IMAGE_GEN: https://mock.ideogram.ai/image.png]");
     expect(mockFetch).toHaveBeenCalledWith("https://api.deepseek.com/chat/completions", expect.any(Object));
 
     // Verify it logged the success
@@ -196,62 +185,6 @@ describe("Completions API Route", () => {
         success: true,
         grade: "5",
         prompt: "What is gravity?",
-        image_url: "https://mock.ideogram.ai/image.png",
-      }),
-    ]);
-  });
-
-  it("should return DeepSeek completion response with raw image prompt placeholder if Ideogram key is not set", async () => {
-    process.env.DEEPSEEK_API_KEY = "valid-key";
-    process.env.IDEOGRAM_API_KEY = ""; // Key is missing
-
-    mocks.mockGetUser.mockResolvedValue({ data: { user: { id: "user_123" } }, error: null });
-    mocks.mockMaybeSingle.mockResolvedValue({ data: { grade: "5" }, error: null });
-    mocks.mockInsert.mockResolvedValue({ error: null });
-
-    // Mock global fetch to return DeepSeek completions JSON response
-    const mockFetch = vi.spyOn(global, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify({
-                text1: "Gravity is a force.",
-                imagePrompt: "a ball falling down",
-                text2: "It pulls objects toward each other.",
-                graph: "graph TD\nA --> B",
-              }),
-            },
-            finish_reason: "stop",
-          },
-        ],
-        usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
-      }),
-    } as any);
-
-    const req = new NextRequest("http://localhost/api/ai", {
-      method: "POST",
-      body: JSON.stringify({ prompt: "What is gravity?" }),
-    });
-    const res = await completionsHandler(req);
-    expect(res.status).toBe(200);
-    const data = (await res.json()) as { text1: string; imagePrompt: string; imageUrl: string | null; text2: string; graph: string; text: string };
-    expect(data.text1).toBe("Gravity is a force.");
-    expect(data.imagePrompt).toBe("a ball falling down");
-    expect(data.imageUrl).toBeNull();
-    expect(data.text2).toBe("It pulls objects toward each other.");
-    expect(data.graph).toBe("graph TD\nA --> B");
-    expect(data.text).toContain("[IMAGE_GEN: a ball falling down]");
-
-    // Verify it logged success but with null image_url and correct prompt placeholder
-    expect(mocks.mockInsert).toHaveBeenCalledWith([
-      expect.objectContaining({
-        user_id: "user_123",
-        success: true,
-        grade: "5",
-        prompt: "What is gravity?",
-        image_url: null,
       }),
     ]);
   });
@@ -270,9 +203,6 @@ describe("Completions API Route", () => {
       error: null
     });
 
-    // Ideogram key is configured
-    process.env.IDEOGRAM_API_KEY = "mock_ideogram_key";
-
     // Mock fetch for deepseek completions
     const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
@@ -280,12 +210,10 @@ describe("Completions API Route", () => {
         choices: [
           {
             message: {
-              content: JSON.stringify({
-                text1: "Velocity is speed with direction.",
-                imagePrompt: "a car driving east",
-                text2: "For example, 50 mph East.",
-                graph: null,
-              }),
+              content:
+                "### ❓ What is it?\n---\nVelocity is speed with direction.\n\n" +
+                "### ⚙️ How does it work?\n---\nFor example, 50 mph East.\n\n" +
+                "### 🌟 Why is it important?\n---\nTo know where things go.",
             },
             finish_reason: "stop",
           },
