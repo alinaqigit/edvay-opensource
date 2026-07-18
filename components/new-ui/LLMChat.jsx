@@ -18,6 +18,7 @@ import QuizView from './QuizView';
 import QuizResults from './QuizResults';
 import Ani4 from './Ani4';
 import Mermaid from './Mermaid';
+import KidFriendlyMarkdown from './KidFriendlyMarkdown';
 
 /* ─── Bear thought suggestions ─── */
 const BEAR_THOUGHTS = [
@@ -64,34 +65,7 @@ const DIFFICULTY_PROMPTS = {
   hard: 'Use analytical questions that require reasoning. Wrong answers should be very plausible. Questions should test deeper comprehension and application.',
 };
 
-/* ─── Markdown-lite renderer ─── */
-function renderMarkdown(text) {
-  let html = text;
-  // Horizontal rules (before other replacements)
-  html = html.replace(/^---$/gm, '<hr class="md-hr"/>');
-  // Headers
-  html = html.replace(/^### (.+)$/gm, '<h3 class="md-section-heading">$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2 class="md-h2">$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1 class="md-h1">$1</h1>');
-  // Bold
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // Italic
-  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  // Blockquotes
-  html = html.replace(/^> (.+)$/gm, '<blockquote class="md-blockquote">$1</blockquote>');
-  // Unordered lists
-  html = html.replace(/^- (.+)$/gm, '<li class="md-ul-li">$1</li>');
-  html = html.replace(/(<li class="md-ul-li">.*<\/li>\n?)+/g, (match) => `<ul class="md-ul">${match}</ul>`);
-  // Numbered lists
-  html = html.replace(/^\d+\. (.+)$/gm, '<li class="md-li">$1</li>');
-  html = html.replace(/(<li class="md-li">.*<\/li>\n?)+/g, (match) => `<ol class="md-ol">${match}</ol>`);
-  // Line breaks (last)
-  html = html.replace(/\n/g, '<br/>');
-  // Clean up stray <br/> around block elements
-  html = html.replace(/<br\/?>(<h[1-6]|<hr|<ul|<ol|<blockquote)/g, '$1');
-  html = html.replace(/(<\/h[1-6]>|<hr[^>]*\/?>|<\/ul>|<\/ol>|<\/blockquote>)<br\/?>/g, '$1');
-  return html;
-}
+
 
 export default function LLMChat() {
   const { user, loading: authLoading, pupil, pupilLoading } = useAuth();
@@ -523,11 +497,9 @@ export default function LLMChat() {
                     </div>
                   ) : (
                     <>
-                      <div
-                        className="content-body"
-                        ref={contentRef}
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(topicContent) }}
-                      />
+                      <div className="content-body" ref={contentRef}>
+                        <KidFriendlyMarkdown>{topicContent}</KidFriendlyMarkdown>
+                      </div>
                       
                       {graph && (
                         <div className="visual-graph-wrapper" style={{ marginTop: '2.5rem', borderRadius: '20px', padding: '1.5rem', background: darkMode ? '#262626' : '#FFF7ED', border: '1px solid rgba(255,255,255,0.4)', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
