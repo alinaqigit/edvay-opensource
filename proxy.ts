@@ -2,7 +2,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const AUTH_PATH = '/signin';
-const PUBLIC_PATHS: string[] = [
+
+const PUBLIC_PATHS = [
   '/',
   '/auth',
   '/signin',
@@ -17,24 +18,62 @@ const PUBLIC_PATHS: string[] = [
   '/waitlist',
   '/api/waitlist',
   '/api/b2b',
-  '/api/careers/apply'
-];
+  '/api/careers/apply',
+] as const;
 
-function isPublicPath(pathname: string) {
-  if (pathname === '/') return true;
-  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+}
+
+function copyCookies(source: NextResponse, destination: NextResponse): void {
+  source.cookies.getAll().forEach((cookie) => {
+    destination.cookies.set(cookie);
+  });
+}
+
+function redirectWithCookies(
+  request: NextRequest,
+  sourceResponse: NextResponse,
+  pathname: string
+): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+
+  const redirectResponse = NextResponse.redirect(url);
+  copyCookies(sourceResponse, redirectResponse);
+
+  return redirectResponse;
 }
 
 export async function proxy(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const { pathname } = request.nextUrl;
 
   if (!supabaseUrl || !supabaseKey) {
-    console.warn('Supabase environment variables not configured');
-    return NextResponse.next({ request });
+    console.error('Supabase environment variables are not configured.');
+
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'Authentication service is not configured.' },
+        { status: 503 }
+      );
+    }
+
+    if (!isPublicPath(pathname)) {
+      return new NextResponse('Authentication service is unavailable.', {
+        status: 503,
+      });
+    }
+
+    return NextResponse.next();
   }
 
-  let supabaseResponse = NextResponse.next({ request });
+  let supabaseResponse = NextResponse.next({
+    request,
+  });
 
   try {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
@@ -42,43 +81,89 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          supabaseResponse = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          );
+
+        setAll(
+          cookiesToSet: {
+            name: string;
+            value: string;
+            options: CookieOptions;
+          }[]
+        ) {
+          // Make refreshed cookies available to downstream Server Components.
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+
+          supabaseResponse = NextResponse.next({
+            request,
+          });
+
+          // Make refreshed cookies available to the browser.
+          cookiesToSet.forEach(({ name, value, options }) => {
+            supabaseResponse.cookies.set(name, value, options);
+          });
         },
       },
     });
 
     const {
       data: { user },
+      error,
     } = await supabase.auth.getUser();
 
-    const { pathname } = request.nextUrl;
+    if (error) {
+      console.error('Supabase authentication error:', error.message);
+    }
 
     if (!user && !isPublicPath(pathname)) {
       if (pathname.startsWith('/api/')) {
-        return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+        const unauthorizedResponse = NextResponse.json(
+          { error: 'Unauthorized.' },
+          { status: 401 }
+        );
+
+        copyCookies(supabaseResponse, unauthorizedResponse);
+        return unauthorizedResponse;
       }
+
       const url = request.nextUrl.clone();
       url.pathname = AUTH_PATH;
-      return NextResponse.redirect(url);
+
+      // Optional: return users to their original page after signing in.
+      url.searchParams.set(
+        'next',
+        `${request.nextUrl.pathname}${request.nextUrl.search}`
+      );
+
+      const redirectResponse = NextResponse.redirect(url);
+      copyCookies(supabaseResponse, redirectResponse);
+
+      return redirectResponse;
     }
 
     if (user && pathname === AUTH_PATH) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/chat';
-      return NextResponse.redirect(url);
+      return redirectWithCookies(request, supabaseResponse, '/chat');
     }
-  } catch (error) {
-    console.error('Middleware error:', error);
-  }
 
-  return supabaseResponse;
+    return supabaseResponse;
+  } catch (error) {
+    console.error('Proxy authentication error:', error);
+
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'Authentication service unavailable.' },
+        { status: 503 }
+      );
+    }
+
+    if (!isPublicPath(pathname)) {
+      return new NextResponse('Authentication service unavailable.', {
+        status: 503,
+      });
+    }
+
+    return supabaseResponse;
+  }
 }
 
 export const config = {
