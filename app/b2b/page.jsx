@@ -1,4 +1,4 @@
-import EnterprisePage from '../../components/new-ui/b2b/EnterprisePage';
+import EnterprisePage from '../../components/b2b/EnterprisePage';
 
 export const metadata = {
   title: 'Edvay B2B - Enterprise & School Solutions',
