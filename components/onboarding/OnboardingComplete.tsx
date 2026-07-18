@@ -107,7 +107,7 @@ export default function OnboardingComplete() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      router.push("/dashboard");
+      router.push("/chat");
     }, 3000);
 
     return () => window.clearTimeout(timer);
@@ -249,7 +249,7 @@ export default function OnboardingComplete() {
 
         <button
           type="button"
-          onClick={() => router.push("/dashboard")}
+          onClick={() => router.push("/chat")}
           className="mt-4 rounded-full bg-[#F97316] px-6 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition hover:bg-[#EA6C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2"
         >
           <span className="inline-flex items-center justify-center gap-2">

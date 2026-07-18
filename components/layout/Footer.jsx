@@ -10,7 +10,7 @@ const logo = "/images/logo.webp";
 function Footer() {
     const pathname = usePathname();
 
-    if (pathname?.startsWith('/onboarding') || pathname === '/dashboard') {
+    if (pathname?.startsWith('/onboarding') || pathname === '/chat') {
         return null;
     }
 
