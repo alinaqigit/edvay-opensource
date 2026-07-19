@@ -1,4 +1,4 @@
-import OnboardingWizard from '../../components/new-ui/OnboardingWizard';
+import { OnboardingClient } from '@/components/pages/ClientViews';
 
 export const metadata = {
   title: 'Set Up Your Profile - Edvay',
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function OnboardingPage() {
-  return <OnboardingWizard />;
+  return <OnboardingClient />;
 }

@@ -22,9 +22,37 @@ const BASE_SYSTEM_PROMPT =
   "If the student's prompt is inappropriate, unsafe, or violates safety guidelines, you must refuse politely and redirect them to a positive learning topic.\n\n" +
   "Output your response directly as raw Markdown. Do not wrap the entire response in outer markdown code blocks or JSON fences.";
 
-function buildSystemPrompt(grade: string) {
-  const targetGrade = grade || "7"; // Default to middle school Grade 7
-  return `${BASE_SYSTEM_PROMPT}\nTarget Student Level: Grade ${targetGrade}. Ensure tone, vocabulary complexity, and examples match this specific grade level.`;
+interface PupilContext {
+  grade?: string | null;
+  name?: string | null;
+  age?: number | null;
+  fav_subjects?: string[] | null;
+  struggles?: string[] | null;
+}
+
+function buildSystemPrompt(pupil: PupilContext) {
+  const targetGrade = pupil.grade || "7"; // Default to middle school Grade 7
+  let prompt = `${BASE_SYSTEM_PROMPT}\nTarget Student Level: Grade ${targetGrade}. Ensure tone, vocabulary complexity, and examples match this specific grade level.`;
+
+  const contextItems: string[] = [];
+  if (pupil.name) {
+    contextItems.push(`- Name: ${pupil.name}`);
+  }
+  if (pupil.age) {
+    contextItems.push(`- Age: ${pupil.age} years old`);
+  }
+  if (pupil.fav_subjects && pupil.fav_subjects.length > 0) {
+    contextItems.push(`- Favorite Subjects: ${pupil.fav_subjects.join(", ")}`);
+  }
+  if (pupil.struggles && pupil.struggles.length > 0) {
+    contextItems.push(`- Subjects/Topics Struggling With: ${pupil.struggles.join(", ")}`);
+  }
+
+  if (contextItems.length > 0) {
+    prompt += `\n\nStudent Onboarding Profile Context:\n${contextItems.join("\n")}\nPersonalize your response, analogies, and examples based on this student's background (e.g. weave in analogies related to their favorite subjects and provide extra clear explanations for topics they struggle with).`;
+  }
+
+  return prompt;
 }
 
 async function logAICall({
@@ -127,11 +155,13 @@ export async function POST(request: NextRequest) {
   }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
-  const sessionId = typeof body.session_id === "string" ? body.session_id.trim() : "";
+  const rawSessionId = typeof body.session_id === "string" ? body.session_id.trim() : (typeof (body as any).sessionId === "string" ? (body as any).sessionId.trim() : "");
+  const sessionId = rawSessionId || crypto.randomUUID();
   const streamRequested = body.stream === true;
 
   let userId: string | null = null;
   let grade = "3"; // Default fallback grade
+  let pupilContext: PupilContext = {};
   let pastLogs: Array<{ prompt: string; text1: string; text2: string }> = [];
 
   async function logAndSendResponse(
@@ -209,15 +239,18 @@ export async function POST(request: NextRequest) {
 
     userId = user.id;
 
-    // Retrieve grade
+    // Retrieve pupil profile metadata (excluding learning_style)
     const { data: pupil } = await supabase
       .from("pupil")
-      .select("grade")
+      .select("grade, name, age, fav_subjects, struggles")
       .eq("user_id", user.id)
       .maybeSingle();
     
-    if (pupil?.grade) {
-      grade = pupil.grade;
+    if (pupil) {
+      pupilContext = pupil;
+      if (pupil.grade) {
+        grade = pupil.grade;
+      }
     }
 
     // Retrieve past chat logs for secure context reconstruction
@@ -259,7 +292,7 @@ export async function POST(request: NextRequest) {
   };
 
   const baseMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-    { role: "system", content: buildSystemPrompt(grade) },
+    { role: "system", content: buildSystemPrompt(pupilContext) },
   ];
 
   // Append history securely if present
@@ -288,6 +321,7 @@ export async function POST(request: NextRequest) {
           temperature: 0.4,
           max_tokens: 1800,
           stream: true,
+          stream_options: { include_usage: true },
         }),
       });
     } catch (fetchErr: any) {
@@ -315,6 +349,7 @@ export async function POST(request: NextRequest) {
         let done = false;
         let buffer = "";
         let accumulatedText = "";
+        let usageVal: any = null;
 
         while (!done) {
           const { value, done: readerDone } = await reader.read();
@@ -332,6 +367,9 @@ export async function POST(request: NextRequest) {
               if (trimmed.startsWith("data: ")) {
                 try {
                   const parsed = JSON.parse(trimmed.slice(6));
+                  if (parsed.usage) {
+                    usageVal = parsed.usage;
+                  }
                   const content = parsed.choices?.[0]?.delta?.content || "";
                   if (content) {
                     accumulatedText += content;
@@ -383,6 +421,7 @@ export async function POST(request: NextRequest) {
             text2: text2Val || undefined,
             graph: graphVal || undefined,
             finishReason: "stop",
+            usage: usageVal,
             latencyMs,
           });
         } catch (logErr) {

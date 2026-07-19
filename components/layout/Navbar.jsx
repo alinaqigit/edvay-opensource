@@ -1,246 +1,250 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useThrottle } from "../../hooks/useThrottle";
-
-const logo = "/images/logo.webp";
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import EdvayLogo from '@/components/shared/EdvayLogoMemo';
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [bannerVisible, setBannerVisible] = useState(true);
+  const navRef = useRef(null);
+  const bannerRef = useRef(null);
   const pathname = usePathname();
-  const isOnboardingRoute = pathname?.startsWith("/onboarding");
-  const isDashboardRoute = pathname === "/chat";
+  const isB2B = pathname === '/b2b' || pathname === '/land';
+  const isLand = pathname === '/land';
 
-  const handleScroll = useCallback(() => {
-    setScrolled(window.scrollY > 8);
-  }, []);
-
-  const throttledScroll = useThrottle(handleScroll, 100);
+  const [bannerHeight, setBannerHeight] = useState(80);
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
-    if (isOnboardingRoute) return;
-    window.addEventListener("scroll", throttledScroll, { passive: true });
-    return () => window.removeEventListener("scroll", throttledScroll);
-  }, [isOnboardingRoute, throttledScroll]);
+    const updateHeight = () => {
+      const height = bannerRef.current ? bannerRef.current.offsetHeight : 0;
+      setBannerHeight(height);
+      document.documentElement.style.setProperty('--b2b-banner-height', `${height}px`);
+    };
+    updateHeight();
+    const timer = setTimeout(updateHeight, 100);
 
-  const firstMobileLinkRef = useRef(null);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, [bannerVisible, pathname]);
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
+    let frameId = null;
+
+    const handleScroll = () => {
+      if (frameId !== null) return;
+
+      frameId = requestAnimationFrame(() => {
+        const nextScrollY = window.scrollY;
+        const nextScrolled = nextScrollY > 40;
+
+        setScrolled(current => current === nextScrolled ? current : nextScrolled);
+        if (isB2B && bannerVisible && !isLand) {
+          setScrollY(nextScrollY);
+        }
+        frameId = null;
+      });
     };
 
-    if (open) {
-      const previous = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      setTimeout(() => {
-        firstMobileLinkRef.current?.focus();
-      }, 50);
-      window.addEventListener("keydown", onKey);
-
-      return () => {
-        document.body.style.overflow = previous;
-        window.removeEventListener("keydown", onKey);
-      };
-    }
-  }, [open]);
-
-  const scrollToSection = useCallback((sectionId) => {
-    setOpen(false);
-    if (pathname !== "/") {
-      window.location.href = `/#${sectionId}`;
-      return;
-    }
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [pathname]);
-
-  const navLeft = [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-  ];
-  const navRight = [
-    { label: "Features", action: () => scrollToSection("features-section") },
-    { label: "Contact", action: () => scrollToSection("contact") },
-  ];
-
-  if (isOnboardingRoute || isDashboardRoute) {
-    return null;
-  }
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
+  }, [bannerVisible, isB2B, isLand]);
 
   return (
-    <>
-      <header className="fixed inset-x-2 sm:inset-x-4 top-6 z-50 flex justify-center pointer-events-none boxshadow-lg">
-        <nav
-          className={`pointer-events-auto w-full max-w-[calc(100%-1rem)] sm:max-w-3xl mx-auto box-border
-            transition-all duration-300 ease-out
-            ${scrolled ? "backdrop-blur-sm bg-white/70" : "backdrop-blur-md bg-white/65"}
-            border border-white/60 rounded-3xl px-4 py-2`}
-          role="navigation"
-          aria-label="Main navigation"
-          style={{
-            boxShadow:
-              scrolled
-                ? "0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255,140,0,0.04)"
-                : "0 6px 18px rgba(15,23,42,0.04), 0 3px 12px rgba(255,140,0,0.035)",
-          }}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <ul className="hidden sm:flex items-center gap-2">
-              {navLeft.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className={`px-3 py-2 rounded-lg text-sm font-bold transition
-                      ${pathname === item.href 
-                        ? 'text-orange-600 bg-orange-50' 
-                        : 'text-slate-800 hover:text-orange-600 hover:bg-orange-50'
-                      }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <header>
+      {isB2B && bannerVisible && !isLand && (
+        <div className="b2b-top-banner" ref={bannerRef}>
+          {/* Decorative Background Shapes */}
+          <div className="banner-bg-shape shape-left-1" />
+          <div className="banner-bg-shape shape-left-2" />
+          <div className="banner-bg-shape shape-right-1" />
+          <div className="banner-bg-shape shape-right-2" />
 
-            <div className="flex-1 flex justify-start sm:justify-center items-center">
-              <Link href="/" className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
-                <img 
-                  src={logo} 
-                  alt="Edvay Logo" 
-                  className="w-12 h-12 object-contain rounded-xl shadow-md" 
-                />
-                <span className="text-slate-800 font-semibold text-base pl-2 sm:pl-0">
-                  <strong className="font-extrabold">Edvay</strong>
-                </span>
-              </Link>
+          <div className="banner-container">
+            <div className="marquee-wrapper">
+              <div className="marquee-content">
+                <div className="banner-text">
+                    <strong>welcome to the new edvay for enterprise!</strong> we're committed to supporting organizations with intelligent learning environments and enterprise-grade infrastructure.
+                </div>
+                <div className="banner-text" aria-hidden="true">
+                    <strong>welcome to the new edvay for enterprise!</strong> we're committed to supporting organizations with intelligent learning environments and enterprise-grade infrastructure.
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <ul className="hidden sm:flex items-center gap-2">
-                {navRight.map((item) => (
-                  <li key={item.label}>
-                    {item.action ? (
-                      <button
-                        onClick={item.action}
-                        className="px-3 py-2 rounded-lg text-sm font-bold transition text-slate-800 hover:text-orange-600 hover:bg-orange-50 bg-transparent border-none cursor-pointer"
-                      >
-                        {item.label}
-                      </button>
-                    ) : (
-                      <Link
-                        href={item.href}
-                        className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
-                          item.highlight
-                            ? 'bg-orange-500 text-white hover:bg-orange-600'
-                            : pathname === item.href
-                            ? 'text-orange-600 bg-orange-50'
-                            : 'text-slate-800 hover:text-orange-600 hover:bg-orange-50'
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                className="sm:hidden inline-flex p-2 rounded-lg bg-white/30 hover:bg-white/40 border border-white/40"
-                aria-label="Toggle menu"
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-                onClick={() => setOpen((v) => !v)}
-              >
-                <svg className="w-5 h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  {open ? (
-                    <path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  ) : (
-                    <path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
-                  )}
-                </svg>
-              </button>
+            <div className="banner-right">
+              <a href="#features" className="banner-link">learn more &gt;</a>
+              <button className="banner-close" onClick={() => setBannerVisible(false)}>×</button>
             </div>
-          </div>
-        </nav>
-      </header>
-
-      <div
-        id="mobile-menu"
-        role="dialog"
-        aria-modal="true"
-        className={`fixed inset-x-2 sm:inset-x-4 top-[92px] z-40 sm:hidden transition-all duration-300 ${open ? "opacity-100 max-h-96" : "opacity-0 max-h-0 pointer-events-none"}`}
-        aria-hidden={!open}
-      >
-        <div className="bg-white/75 backdrop-blur-md border border-white/60 rounded-2xl p-4 shadow-md">
-          <div className="mb-3 flex items-center justify-center">
-            <Link href="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
-              <img 
-                src={logo} 
-                alt="Edvay Logo" 
-                className="w-10 h-10 object-contain rounded-lg shadow-md" 
-              />
-            </Link>
-          </div>
-          <div className="flex flex-col gap-2">
-            {navLeft.map((item, idx) => (
-              <Link
-                key={item.label}
-                ref={idx === 0 ? firstMobileLinkRef : null}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`block px-3 py-2 rounded-lg text-sm font-bold transition
-                  ${pathname === item.href 
-                    ? 'text-orange-600 bg-orange-50' 
-                    : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'
-                  }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {navRight.map((item) => (
-              <React.Fragment key={item.label}>
-                {item.action ? (
-                  <button
-                    onClick={item.action}
-                    className="block w-full text-left px-3 py-2 rounded-lg text-sm font-bold transition text-slate-800 hover:bg-orange-50 hover:text-orange-600 bg-transparent border-none cursor-pointer"
-                  >
-                    {item.label}
-                  </button>
-                ) : (
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={`block px-3 py-2 rounded-lg text-sm font-bold transition text-center ${
-                      item.highlight
-                        ? 'bg-orange-500 text-white hover:bg-orange-600'
-                        : pathname === item.href
-                        ? 'text-orange-600 bg-orange-50'
-                        : 'text-slate-800 hover:bg-orange-50 hover:text-orange-600'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                )}
-              </React.Fragment>
-            ))}
           </div>
         </div>
-      </div>
+      )}
+      <motion.nav
+        aria-label="Main navigation"
+        ref={navRef}
+        className={`navbar ${scrolled ? 'scrolled' : ''} ${isB2B ? 'b2b-navbar-white' : ''}`}
+        style={{ top: isB2B && bannerVisible && !isLand ? `${Math.max(0, bannerHeight - scrollY)}px` : '0' }}
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.6 }}
+      >
+        <div className="navbar-inner">
+          {isB2B ? (
+            <Link href={isLand ? "/land" : "/b2b"} className="navbar-logo" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+              <EdvayLogo height={84} />
+              {!isLand && <span className="b2b-nav-subtitle" style={{ color: 'var(--color-text-secondary)', fontWeight: 600, marginLeft: '4px', fontSize: '1.2rem', letterSpacing: '-0.01em' }}>for Enterprises and Institutions</span>}
+            </Link>
+          ) : (
+            <Link href="/" className="navbar-logo">
+              <EdvayLogo height={84} />
+            </Link>
+          )}
 
-      <style jsx global>{`
-        @media (prefers-reduced-motion: reduce) {
-          nav,
-          .transition-all {
-            transition: none !important;
-          }
-        }
-      `}</style>
-    </>
+          <ul
+            className={`navbar-links ${isB2B ? `b2b-nav-links` : ''}`}
+            style={{ marginLeft: 'auto', gap: '3.5rem', alignItems: 'center' }}
+          >
+            {(!isB2B || isLand) && (
+              <>
+                <li>
+                  <Link href="/chat" style={{ color: 'var(--color-accent-magenta)', fontWeight: 700, fontSize: '1.05rem', transition: 'opacity 0.2s', textDecoration: 'none' }}>
+                    Edvay LLM
+                  </Link>
+                </li>
+                <li>
+                  <a href="#edvay-avatar" style={{ position: 'relative', color: '#FF7E36', fontWeight: 700, fontSize: '1.05rem', transition: 'opacity 0.2s', display: 'inline-block', textDecoration: 'none', marginRight: '2rem' }}>
+                    <span>Edvay Avatar</span>
+                    <motion.span
+                      style={{
+                        position: 'absolute',
+                        top: '-0.38rem',
+                        right: '-0.85rem',
+                        display: 'inline-block',
+                        fontSize: '0.30rem',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.04em',
+                        padding: '0.12rem 0.45rem',
+                        borderRadius: '999px',
+                        background: '#FFB17A',
+                        color: '#121212',
+                        boxShadow: '0 0 10px rgba(255, 177, 122, 0.5)',
+                        lineHeight: 1.2,
+                        whiteSpace: 'nowrap',
+                      }}
+                      animate={{
+                        y: [0, -2.5, 0],
+                        scale: [1, 1.07, 1],
+                        rotate: [12, 16, 12],
+                        boxShadow: [
+                          '0 0 6px rgba(255, 177, 122, 0.4)',
+                          '0 0 14px rgba(255, 177, 122, 0.85)',
+                          '0 0 6px rgba(255, 177, 122, 0.4)',
+                        ],
+                      }}
+                      transition={{
+                        duration: 2.4,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    >
+                      coming soon
+                    </motion.span>
+                  </a>
+                </li>
+              </>
+            )}
+          </ul>
+
+          {(!isB2B || isLand) ? (
+            <div className="navbar-cta" style={{ marginLeft: '3rem', display: 'flex', alignItems: 'center' }}>
+              <motion.div
+                whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Link
+                  href="/signup"
+                  className="btn-primary"
+                  style={{
+                    background: '#58CC02',
+                    borderBottom: '4px solid #46A302',
+                    color: '#FFFFFF',
+                    fontWeight: 800,
+                    fontSize: '0.85rem',
+                    padding: '0.65rem 1.6rem',
+                    borderRadius: '100px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 14px rgba(88, 204, 2, 0.35)',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  GET STARTED
+                </Link>
+              </motion.div>
+            </div>
+          ) : (
+            <div className="navbar-cta" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
+              <motion.div
+                whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <a
+                  href="#contact-top"
+                  className="btn-primary"
+                  style={{
+                    background: '#58CC02',
+                    borderBottom: '4px solid #46A302',
+                    color: '#FFFFFF',
+                    fontWeight: 800,
+                    fontSize: '0.85rem',
+                    padding: '0.65rem 1.6rem',
+                    borderRadius: '100px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 14px rgba(88, 204, 2, 0.35)',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  CONTACT SALES
+                </a>
+              </motion.div>
+            </div>
+          )}
+
+
+          <button
+            className="mobile-menu-btn"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+      </motion.nav>
+    </header>
   );
 }
