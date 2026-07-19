@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Kid-Friendly Markdown UI (Interactive, Gamified, Soft Brights)
+   ========================================================================== */
+
+:root {
+  --kid-bg-primary: #f8fafc;
+  --kid-bg-card: #ffffff;
+  --kid-text-primary: #1e293b;
+  --kid-text-muted: #64748b;
+  
+  /* Soft Brights */
+  --kid-blue: #e0f2fe;
+  --kid-blue-border: #bae6fd;
+  --kid-green: #dcfce7;
+  --kid-green-border: #bbf7d0;
+  --kid-yellow: #fef08a;
+  --kid-yellow-border: #fde047;
+  --kid-lavender: #f3e8ff;
+  --kid-lavender-border: #e9d5ff;
+}
+
+.dark-mode {
+  --kid-bg-primary: #0f172a;
+  --kid-bg-card: #1e293b;
+  --kid-text-primary: #f8fafc;
+  --kid-text-muted: #94a3b8;
+  
+  /* Soft Brights Dark Mode */
+  --kid-blue: #0369a1;
+  --kid-blue-border: #0c4a6e;
+  --kid-green: #166534;
+  --kid-green-border: #14532d;
+  --kid-yellow: #854d0e;
+  --kid-yellow-border: #713f12;
+  --kid-lavender: #6b21a8;
+  --kid-lavender-border: #581c87;
+}
+
+/* Typography Overrides for Markdown Content */
+.kid-markdown {
+  font-family: var(--font-plus-jakarta), sans-serif;
+  color: var(--kid-text-primary);
+  font-size: 1.125rem;
+  line-height: 1.625;
+}
+
+.kid-markdown h1,
+.kid-markdown h2,
+.kid-markdown h3,
+.kid-markdown h4,
+.kid-markdown h5,
+.kid-markdown h6 {
+  font-family: var(--font-lexend), sans-serif;
+  font-weight: 700;
+  color: var(--kid-text-primary);
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  line-height: 1.3;
+}
+
+.kid-markdown h1 { font-size: 2.25rem; }
+.kid-markdown h2 { font-size: 1.875rem; }
+.kid-markdown h3 { font-size: 1.5rem; }
+.kid-markdown p { margin-bottom: 1.25rem; }
+
+/* --------------------------------------------------------------------------
+   A. The "Fun Fact" & "Watch Out" Callouts (Blockquotes)
+   -------------------------------------------------------------------------- */
+.kid-callout {
+  background: linear-gradient(135deg, var(--kid-blue) 0%, var(--kid-lavender) 100%);
+  border-radius: 16px;
+  border-left: 6px solid var(--kid-lavender-border);
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  overflow: hidden;
+}
+
+.kid-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.kid-callout-icon {
+  font-size: 1.5rem;
+  animation: floatWithRotation 3s ease-in-out infinite;
+  --rotation: 0deg;
+}
+
+.kid-callout-title {
+  font-family: var(--font-lexend), sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--kid-text-primary);
+  margin: 0;
+}
+
+.kid-callout-content {
+  font-size: 1.05rem;
+  color: var(--kid-text-primary);
+}
+
+.kid-callout-toggle {
+  background: var(--kid-bg-card);
+  border: 1px solid var(--kid-lavender-border);
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--kid-text-primary);
+  cursor: pointer;
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kid-callout-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.kid-callout-hidden {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--kid-lavender-border);
+  font-size: 0.95rem;
+  animation: fadeIn 0.4s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   B. Interactive Vocabulary Highlights (Bold Text)
+   -------------------------------------------------------------------------- */
+.kid-vocab {
+  background: var(--kid-yellow);
+  border: 1px solid var(--kid-yellow-border);
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+  font-weight: 700;
+  color: var(--kid-text-primary);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+
+.kid-vocab:hover {
+  transform: scale(1.05) rotate(-2deg);
+}
+
+.kid-vocab-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--kid-text-primary);
+  color: var(--kid-bg-primary);
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 10;
+  font-family: var(--font-plus-jakarta), sans-serif;
+}
+
+.kid-vocab-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: var(--kid-text-primary) transparent transparent transparent;
+}
+
+.kid-vocab:hover .kid-vocab-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   C. Step-by-Step Milestones (Numbered Lists)
+   -------------------------------------------------------------------------- */
+.kid-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0;
+  position: relative;
+}
+
+.kid-timeline::before {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--kid-green);
+  border-radius: 4px;
+  z-index: 0;
+}
+
+.kid-milestone {
+  position: relative;
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  z-index: 1;
+}
+
+.kid-milestone-marker {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--kid-green);
+  border: 3px solid var(--kid-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-lexend), sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--kid-text-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.kid-milestone-marker.completed {
+  background: var(--kid-green-border);
+  transform: scale(1.1);
+}
+
+.kid-milestone-content {
+  background: var(--kid-bg-card);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.25rem;
+  flex: 1;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.kid-milestone.completed .kid-milestone-content {
+  opacity: 0.7;
+}
+
+.kid-milestone-content p {
+  margin: 0;
+}
+
+/* Regular unordered lists */
+.kid-ul {
+  padding-left: 1.5rem;
+  margin: 1.5rem 0;
+}
+.kid-ul li {
+  margin-bottom: 0.75rem;
+  padding-left: 0.5rem;
+  position: relative;
+  list-style: none;
+}
+.kid-ul li::before {
+  content: '⭐️';
+  position: absolute;
+  left: -1.5rem;
+  top: 0.1rem;
+  font-size: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   D. Code Blocks (Soft-code)
+   -------------------------------------------------------------------------- */
+.kid-code-wrapper {
+  background: var(--kid-blue);
+  border-radius: 16px;
+  border: 1px solid var(--kid-blue-border);
+  margin: 1.5rem 0;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+
+.kid-code-header {
+  background: rgba(255, 255, 255, 0.5);
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--kid-blue-border);
+}
+
+.kid-code-title {
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--kid-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kid-code-copy {
+  background: white;
+  border: 1px solid var(--kid-blue-border);
+  border-radius: 8px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--kid-text-primary);
+  transition: transform 0.2s;
+}
+
+.kid-code-copy:hover {
+  transform: translateY(-2px);
+}
+
+.kid-code-block {
+  padding: 1.25rem;
+  margin: 0;
+  overflow-x: auto;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.95rem;
+  color: var(--kid-text-primary);
+  background: transparent;
+}

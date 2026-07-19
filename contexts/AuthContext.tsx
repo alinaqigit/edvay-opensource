@@ -19,8 +19,12 @@ import { SUPABASE_CONFIG } from "../lib/supabase";
 interface PupilRecord {
   id: string;
   user_id: string;
+  name?: string | null;
   age: number | null;
   grade: string;
+  fav_subjects?: string[] | null;
+  struggles?: string[] | null;
+  learning_style?: string | null;
   school_id: string;
   school_name: string;
   school_city: string;
