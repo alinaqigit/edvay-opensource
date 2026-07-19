@@ -1,9 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_CONFIG } from "./supabase";
 
-let supabase = null;
+let supabase: SupabaseClient | null = null;
 
-function ensureClient() {
+function ensureClient(): SupabaseClient | null {
   if (supabase) return supabase;
   const url = SUPABASE_CONFIG.URL;
   const key = SUPABASE_CONFIG.PUBLISHABLE_KEY;
@@ -25,7 +25,7 @@ function ensureClient() {
   return supabase;
 }
 
-export const login = async (email, password) => {
+export const login = async (email: string, password: string): Promise<any> => {
   const client = ensureClient();
   if (!client) {
     throw new Error("Authentication is not configured.");
@@ -44,7 +44,7 @@ export const login = async (email, password) => {
   return data;
 };
 
-export const signup = async (email, password) => {
+export const signup = async (email: string, password: string): Promise<any> => {
   const client = ensureClient();
   if (!client) {
     throw new Error("Authentication is not configured.");
@@ -62,7 +62,7 @@ export const signup = async (email, password) => {
   return data;
 };
 
-export const logout = async () => {
+export const logout = async (): Promise<boolean> => {
   const client = ensureClient();
   if (!client) {
     throw new Error("Authentication is not configured.");
@@ -74,7 +74,7 @@ export const logout = async () => {
   return true;
 };
 
-export const getCurrentSession = async () => {
+export const getCurrentSession = async (): Promise<{ session: any; user: any }> => {
   const client = ensureClient();
   if (!client) {
     return { session: null, user: null };
@@ -85,7 +85,7 @@ export const getCurrentSession = async () => {
   return { session: userData.data.session, user: user.data.user };
 };
 
-export const getCurrentUser = async () => {
+export const getCurrentUser = async (): Promise<any> => {
   const client = ensureClient();
   if (!client) {
     return null;
@@ -95,7 +95,7 @@ export const getCurrentUser = async () => {
   return userData.data.user;
 };
 
-export const reVerifySession = async () => {
+export const reVerifySession = async (): Promise<any> => {
   const client = ensureClient();
   if (!client) {
     throw new Error("Authentication is not configured.");
