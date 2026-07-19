@@ -48,6 +48,21 @@ interface QuizConfig {
   difficulty: string;
 }
 
+function safeRandomUUID(): string {
+  if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.randomUUID === 'function') {
+    try {
+      return window.crypto.randomUUID();
+    } catch {
+      // fallback
+    }
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export default function LLMChat() {
   const { user, loading: authLoading, pupil, pupilLoading } = useAuth();
   const router = useRouter();
@@ -59,6 +74,12 @@ export default function LLMChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [graph, setGraph] = useState<string | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
+  const [sessionId, setSessionId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return safeRandomUUID();
+    }
+    return '';
+  });
 
   /* ─── Bear State ─── */
   const [bearState, setBearState] = useState<'idle' | 'active'>('idle');
@@ -83,12 +104,15 @@ export default function LLMChat() {
   /* ─── Auth and Mounting Check ─── */
   useEffect(() => {
     setHasMounted(true);
+    if (!sessionId && typeof window !== 'undefined') {
+      setSessionId(safeRandomUUID());
+    }
     return () => {
       if (streamIntervalRef.current) {
         clearInterval(streamIntervalRef.current);
       }
     };
-  }, []);
+  }, [sessionId]);
 
   useEffect(() => {
     if (!hasMounted || authLoading || pupilLoading) return;
@@ -142,6 +166,11 @@ export default function LLMChat() {
       streamIntervalRef.current = null;
     }
 
+    const activeSessionId = sessionId || safeRandomUUID();
+    if (!sessionId) {
+      setSessionId(activeSessionId);
+    }
+
     const topic = inputValue.trim();
     setCurrentTopic(topic);
     setTopicContent('');
@@ -158,6 +187,7 @@ export default function LLMChat() {
           prompt: topic,
           grade: pupil?.grade || '7',
           stream: true,
+          session_id: activeSessionId,
         }),
       });
 
@@ -246,6 +276,8 @@ export default function LLMChat() {
     setTopicContent('');
     setInputValue('');
     setIsLoading(false);
+    const newId = typeof window !== 'undefined' ? crypto.randomUUID() : 'session_' + Date.now();
+    setSessionId(newId);
     inputRef.current?.focus();
   };
 
@@ -260,6 +292,11 @@ export default function LLMChat() {
     setQuizConfig(config);
     setQuizPhase('loading');
 
+    const activeSessionId = sessionId || (typeof window !== 'undefined' ? crypto.randomUUID() : 'session_' + Date.now());
+    if (!sessionId) {
+      setSessionId(activeSessionId);
+    }
+
     const { topic, questionCount, difficulty } = config;
 
     try {
@@ -272,6 +309,7 @@ export default function LLMChat() {
           topic,
           questionCount,
           difficulty,
+          session_id: activeSessionId,
         }),
       });
 

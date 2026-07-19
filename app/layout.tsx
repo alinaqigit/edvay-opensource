@@ -1,7 +1,53 @@
 import '../styles/globals.css';
+import { Outfit, Fredoka, Nunito, JetBrains_Mono } from 'next/font/google';
 import { AuthProvider } from '../contexts/AuthContext';
 import { OrganizationSchema } from '../components/seo/OrganizationSchema';
-import LayoutWrapper from './layout-wrapper';
+import RouteShell from '../components/layout/RouteShell';
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
+const fredoka = Fredoka({
+  subsets: ['latin'],
+  variable: '--font-fredoka',
+  display: 'swap',
+});
+
+const nunito = Nunito({
+  subsets: ['latin'],
+  variable: '--font-nunito',
+  display: 'swap',
+  preload: false,
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+  preload: false,
+});
+
+const preloaderStateScript = `
+  (function() {
+    try {
+      var path = location.pathname;
+      var marketing = path === '/' || path === '/b2b' || path === '/land' || path === '/careers';
+      var seen = sessionStorage.getItem('edvay-preloader-seen') === 'true';
+      var target = document.body;
+      if (!target) return;
+      if (!marketing || seen) {
+        target.classList.add('preloader-seen', 'preloader-skipped');
+      } else {
+        target.classList.add('preloader-pending');
+      }
+    } catch (e) {
+      if (document.body) document.body.classList.add('preloader-pending');
+    }
+  })();
+`;
 
 const BASE_URL = 'https://edvay.com';
 
@@ -27,7 +73,7 @@ export const metadata = {
     'multilingual education',
     'edtech',
   ],
-  authors: [{ name: 'Edvay Team' }],
+  authors: [{ name: 'EdTeam' }],
   creator: 'Edvay',
   publisher: 'Edvay',
   robots: {
@@ -70,25 +116,35 @@ export const metadata = {
     canonical: BASE_URL,
   },
   icons: {
-    icon: '/images/logo.webp',
-    shortcut: '/images/logo.webp',
+    icon: '/favicon.svg',
+    shortcut: '/favicon.svg',
   },
 };
 
-export const ogImage = `${BASE_URL}/opengraph-image.png`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${outfit.variable} ${fredoka.variable} ${nunito.variable} ${jetBrainsMono.variable}`}
+    >
       <head>
         <meta name="google-site-verification" content="google93f3a3d9a764531a" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <OrganizationSchema />
       </head>
-      <body className="min-h-screen">
+      <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: preloaderStateScript }} />
+        <noscript>
+          <h1>Edvay — The Future of Learning, Simplified</h1>
+          <p>Interactive courses, AI-powered learning paths, and gamified education. Master any skill with Edvay.</p>
+          <p>
+            <a href="/">Go to homepage</a> · <a href="/b2b">Enterprise</a> · <a href="/careers">Careers</a>
+          </p>
+        </noscript>
         <AuthProvider>
-          <LayoutWrapper>
+          <RouteShell>
             {children}
-          </LayoutWrapper>
+          </RouteShell>
         </AuthProvider>
       </body>
     </html>

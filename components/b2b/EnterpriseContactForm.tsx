@@ -1,6 +1,7 @@
-"use client";
+'use client';
+
 import React, { useState } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, ArrowRight, ArrowLeft, PaperPlaneTilt } from '@phosphor-icons/react';
 
 const COUNTRIES = [
@@ -36,7 +37,7 @@ const USER_RANGES = [
   '10,000+',
 ];
 
-const slideVariants: Variants = {
+const slideVariants = {
   enter: (direction: number) => ({
     y: direction > 0 ? 20 : -20,
     opacity: 0

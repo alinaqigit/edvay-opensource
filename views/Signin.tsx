@@ -1,11 +1,14 @@
-"use client";
-import React, { useState } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Eye, EyeSlash } from '@phosphor-icons/react';
-import SignupBear from './SignupBear';
-import { useAuth } from '../../contexts/AuthContext';
+import SignupBear from '@/components/new-ui/SignupBear';
+import { useAuth } from '@/contexts/AuthContext';
+
+import '@/components/auth/auth.css';
 
 interface SigninStepConfig {
   id: string;
@@ -22,6 +25,15 @@ interface ConfettiPiece {
 }
 
 export default function Signin() {
+  const [windowWidth, setWindowWidth] = useState(0);
+  
+  useEffect(() => {
+    setWindowWidth(window.innerWidth);
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [step, setStep] = useState(0); // 0-2
   const [direction, setDirection] = useState(1);
   const [email, setEmail] = useState('');
@@ -200,8 +212,8 @@ export default function Signin() {
                 className="signup-cta-btn"
                 onClick={() => {
                   const hasCompletedOnboarding = pupil?.is_complete === true;
-                  // Force a full reload navigation to ensure Next.js middleware and router cache are updated with the new session
-                  window.location.href = hasCompletedOnboarding ? '/chat' : '/onboarding';
+                  // Replace window location history entry so signin page is not kept in browser back history
+                  window.location.replace(hasCompletedOnboarding ? '/chat' : '/onboarding');
                 }}
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
                 whileTap={{ scale: 0.95 }}
@@ -242,7 +254,7 @@ export default function Signin() {
             state={currentBearState}
             speechText={currentStep.bearSpeech}
             speechVisible={true}
-            size={300}
+            size={windowWidth <= 768 ? 200 : 300}
           />
         </div>
 

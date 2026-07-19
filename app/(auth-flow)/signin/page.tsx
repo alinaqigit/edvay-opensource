@@ -1,4 +1,4 @@
-import Signin from '@/components/new-ui/Signin';
+import { SigninClient } from '@/components/pages/ClientViews';
 
 export const metadata = {
   title: 'Sign In - Join Edvay',
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function SigninPage() {
-  return <Signin />;
+  return <SigninClient />;
 }

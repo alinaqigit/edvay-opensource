@@ -1,10 +1,9 @@
-import LandPage from '../../components/new-ui/LandPage';
+import React from 'react';
+import { LandPageClient } from '@/components/pages/ClientViews';
+import { buildMetadata } from '@/config/seo';
 
-export const metadata = {
-  title: 'Edvay Land - Interactive AI Learning',
-  description: 'Step into the future of education with Edvay Land, where custom courses and AI tutoring bring learning to life.',
-};
+export const metadata = buildMetadata('/land');
 
 export default function LandPageRoute() {
-  return <LandPage />;
+  return <LandPageClient />;
 }

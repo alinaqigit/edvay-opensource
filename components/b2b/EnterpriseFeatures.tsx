@@ -1,21 +1,15 @@
-"use client";
+'use client';
+
 import React from 'react';
 import { motion } from 'framer-motion';
-import { UserCircle, Buildings, GraduationCap, Plugs } from '@phosphor-icons/react';
+import { UserCircle, ShieldCheck, Plugs, ChartBar, Buildings, GraduationCap } from '@phosphor-icons/react';
 
-const imgAvatars = "/images/feat_avatars_1784045580865.jpg";
-const imgSoc2 = "/images/feat_soc2_1784045601025.jpg";
-const imgLms = "/images/feat_lms_1784045627818.jpg";
-const imgAnalytics = "/images/feat_analytics_1784045655663.jpg";
+import imgAvatars from '@/assets/feat_avatars_1784045580865.webp';
+import imgSoc2 from '@/assets/feat_soc2_1784045601025.webp';
+import imgLms from '@/assets/feat_lms_1784045627818.webp';
+import imgAnalytics from '@/assets/feat_analytics_1784045655663.webp';
 
-interface BentoCell {
-  title: string;
-  desc: string;
-  className: string;
-  bgImg: string;
-}
-
-const bentoCells: BentoCell[] = [
+const bentoCells = [
   {
     title: 'private AI avatars',
     desc: 'Deploy custom AI teachers fine-tuned on your internal curriculum, available 24/7 for every learner.',
@@ -77,7 +71,7 @@ export default function EnterpriseFeatures() {
               className={`ent-bento-cell glass-card ${cell.className}`}
             >
               <div className="ent-bento-bg">
-                <img src={cell.bgImg} alt="" aria-hidden="true" />
+                <img src={(cell.bgImg as any).src || cell.bgImg} alt="" aria-hidden="true" loading="lazy" width={800} height={600} />
                 <div className="ent-bento-overlay" />
               </div>
               <div className="ent-bento-content">

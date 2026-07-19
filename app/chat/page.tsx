@@ -1,4 +1,5 @@
-import LLMChat from '../../components/new-ui/LLMChat';
+import React from 'react';
+import { LLMChatClient } from '@/components/pages/ClientViews';
 
 export const metadata = {
   title: 'Edvay Chat - Personalized Learning AI',
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function ChatPage() {
-  return <LLMChat />;
+  return <LLMChatClient />;
 }

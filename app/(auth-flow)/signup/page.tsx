@@ -1,4 +1,4 @@
-import Signup from '@/components/new-ui/Signup';
+import { SignupClient } from '@/components/pages/ClientViews';
 
 export const metadata = {
   title: 'Sign Up - Edvay AI Tutor',
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function SignupPage() {
-  return <Signup />;
+  return <SignupClient />;
 }

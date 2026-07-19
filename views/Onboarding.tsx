@@ -1,10 +1,13 @@
-"use client";
-import React, { useState, useEffect, useCallback } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle, Sparkle } from '@phosphor-icons/react';
-import SignupBear from './SignupBear';
-import { useAuth } from '../../contexts/AuthContext';
+import { ArrowLeft, CheckCircle } from '@phosphor-icons/react';
+import SignupBear from '@/components/new-ui/SignupBear';
+import { useAuth } from '@/contexts/AuthContext';
+
+import '@/components/auth/auth.css';
 
 interface ProfileState {
   name: string;
@@ -75,20 +78,17 @@ const GRADES: GradeItem[] = [
   { id: '9th', label: '9th Grade' },
 ];
 
-// LLM Demo simulation
-interface LlmResponseMap {
-  [key: string]: string;
-}
-
-const LLM_RESPONSES: LlmResponseMap = {
-  photosynthesis: `hey {name}! 🌱 imagine the leaf is a tiny solar kitchen. sunlight acts like the stove, water comes up from the roots, and CO₂ sneaks in through tiny leaf pores. the leaf "cooks" all of it into energy sugar — that's the plant's food!`,
-  fractions: `yo {name}! 🍕 think of a pizza cut into 8 slices. if you eat 3 slices, you ate 3/8 of the pizza. the bottom number (8) tells you how many total pieces, and the top (3) tells you how many you grabbed. that's literally all fractions are!`,
-  gravity: `hey {name}! 🌍 gravity is like an invisible magnet inside Earth. it pulls everything toward the ground — that's why you don't float away! the bigger something is, the stronger its pull. Earth is HUGE, so it pulls you down pretty hard.`,
-  default: `hey {name}! great question about "{topic}"! 🧠 let me break this down in a way that makes sense for {grade}...`,
-};
-
 export default function OnboardingWizard() {
-  const [step, setStep] = useState(0); // 0-8
+  const [windowWidth, setWindowWidth] = useState(0);
+  
+  useEffect(() => {
+    setWindowWidth(window.innerWidth);
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const [step, setStep] = useState(0); // 0-7
   const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
   const [profile, setProfile] = useState<ProfileState>({
     name: '',
@@ -98,9 +98,6 @@ export default function OnboardingWizard() {
     struggles: [],
     learningStyle: '',
   });
-  const [demoTopic, setDemoTopic] = useState('');
-  const [demoResponse, setDemoResponse] = useState('');
-  const [demoStreaming, setDemoStreaming] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
   
@@ -133,7 +130,7 @@ export default function OnboardingWizard() {
   // ── Navigation ──────────────────────────────────────────────
   const goNext = () => {
     setDirection(1);
-    setStep((s) => Math.min(s + 1, 8));
+    setStep((s) => Math.min(s + 1, 7));
   };
 
   const goBack = () => {
@@ -150,7 +147,6 @@ export default function OnboardingWizard() {
     { id: 'favSubjects', bearState: 'excited', bearSpeech: 'ooh, the fun part — what subjects do you love? 🤩' },
     { id: 'struggles', bearState: 'gentle', bearSpeech: 'and which ones are a bit tricky? no judgment, i promise 🫢' },
     { id: 'learningStyle', bearState: 'curious', bearSpeech: 'one more thing — how do you learn best?' },
-    { id: 'demo', bearState: 'presenting', bearSpeech: 'check this out — type any topic and watch the magic! ✨' },
     {
       id: 'celebrate',
       bearState: 'celebrate',
@@ -178,37 +174,10 @@ export default function OnboardingWizard() {
         return profile.struggles.length >= 1;
       case 6:
         return profile.learningStyle !== '';
-      case 7:
-        return true;
       default:
         return true;
     }
   };
-
-  const simulateLLM = useCallback(
-    (topic: string) => {
-      setDemoStreaming(true);
-      setDemoResponse('');
-      const key = topic.toLowerCase().trim();
-      let template = LLM_RESPONSES[key] || LLM_RESPONSES.default;
-      const fullResponse = template
-        .replace(/{name}/g, profile.name || 'friend')
-        .replace(/{topic}/g, topic)
-        .replace(/{grade}/g, profile.grade || 'your grade');
-
-      let i = 0;
-      const interval = setInterval(() => {
-        if (i < fullResponse.length) {
-          setDemoResponse((prev) => prev + fullResponse[i]);
-          i++;
-        } else {
-          clearInterval(interval);
-          setDemoStreaming(false);
-        }
-      }, 25);
-    },
-    [profile.name, profile.grade]
-  );
 
   const handleSaveProfile = async () => {
     if (!supabase || !user) return;
@@ -230,8 +199,12 @@ export default function OnboardingWizard() {
       const { error: pupilError } = await supabase.from('pupil').upsert(
         {
           user_id: user.id,
+          name: profile.name,
           age: profile.age,
           grade: profile.grade,
+          fav_subjects: profile.favSubjects,
+          struggles: profile.struggles,
+          learning_style: profile.learningStyle,
           school_id: 'default-school',
           school_name: 'Default School',
           school_city: 'Default City',
@@ -245,7 +218,7 @@ export default function OnboardingWizard() {
       // 3. Refresh pupil context and route
       await refreshPupil();
       localStorage.removeItem('edvay-onboarding');
-      window.location.href = '/chat';
+      window.location.replace('/chat');
     } catch (e: any) {
       console.error(e);
       setErrorMsg(e.message || 'Unable to save your profile. Please try again.');
@@ -508,76 +481,8 @@ export default function OnboardingWizard() {
           </div>
         );
 
-      // Step 7 — LLM Demo
+      // Step 7 — Celebration
       case 7:
-        return (
-          <div>
-            <h2 className="signup-step-title">try the magic ✨</h2>
-            <p className="signup-step-subtitle">
-              type any school topic and watch edvay ai explain it just for you
-            </p>
-            <div className="signup-demo-chat">
-              <div className="signup-demo-input-row">
-                <input
-                  type="text"
-                  className="signup-text-input"
-                  placeholder="e.g. photosynthesis, fractions, gravity..."
-                  value={demoTopic}
-                  onChange={(e) => setDemoTopic(e.target.value)}
-                  onKeyDown={(e) =>
-                    e.key === 'Enter' &&
-                    demoTopic.trim() &&
-                    !demoStreaming &&
-                    simulateLLM(demoTopic)
-                  }
-                />
-                <motion.button
-                  type="button"
-                  className="signup-demo-send-btn"
-                  onClick={() =>
-                    demoTopic.trim() && !demoStreaming && simulateLLM(demoTopic)
-                  }
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  disabled={!demoTopic.trim() || demoStreaming}
-                >
-                  {demoStreaming ? '...' : 'Ask'}
-                </motion.button>
-              </div>
-              {demoResponse && (
-                <motion.div
-                  className="signup-demo-response"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  <div className="signup-demo-response-header">
-                    <Sparkle weight="fill" size={16} color="#58CC02" />
-                    <span>
-                      Tailored for {profile.grade || 'your grade'} ·{' '}
-                      {profile.learningStyle || 'your style'}
-                    </span>
-                  </div>
-                  <p>
-                    {demoResponse}
-                    {demoStreaming && <span className="signup-cursor-blink">|</span>}
-                  </p>
-                </motion.div>
-              )}
-            </div>
-            <motion.button
-              type="button"
-              className="signup-cta-btn"
-              onClick={goNext}
-              whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              CONTINUE
-            </motion.button>
-          </div>
-        );
-
-      // Step 8 — Celebration
-      case 8:
         return (
           <div className="signup-celebration">
             <motion.div
@@ -631,18 +536,18 @@ export default function OnboardingWizard() {
   return (
     <div className="signup-page">
       {/* Progress bar */}
-      {step < 8 && (
+      {step < 7 && (
         <div className="signup-progress-bar">
           <motion.div
             className="signup-progress-fill"
-            animate={{ width: `${((step + 1) / 9) * 100}%` }}
+            animate={{ width: `${((step + 1) / 8) * 100}%` }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           />
         </div>
       )}
 
       {/* Back button */}
-      {step > 0 && step < 8 && (
+      {step > 0 && step < 7 && (
         <motion.button
           type="button"
           className="signup-back-btn"
@@ -664,7 +569,7 @@ export default function OnboardingWizard() {
             state={currentBearState}
             speechText={currentStep.bearSpeech}
             speechVisible={true}
-            size={300}
+            size={windowWidth <= 768 ? 200 : 300}
           />
         </div>
 
@@ -688,7 +593,7 @@ export default function OnboardingWizard() {
       </div>
 
       {/* Confetti overlay for celebration */}
-      {step === 8 && (
+      {step === 7 && (
         <div className="signup-confetti-container">
           {confettiPieces.map((p) => (
             <motion.div

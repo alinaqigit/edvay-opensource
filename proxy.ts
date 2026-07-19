@@ -5,18 +5,12 @@ const AUTH_PATH = '/signin';
 
 const PUBLIC_PATHS = [
   '/',
-  '/auth',
   '/signin',
   '/signup',
   '/about',
-  '/pricing',
   '/careers',
-  '/contact',
   '/b2b',
   '/land',
-  '/email-confirmation',
-  '/waitlist',
-  '/api/waitlist',
   '/api/b2b',
   '/api/careers/apply',
 ] as const;
@@ -111,7 +105,7 @@ export async function proxy(request: NextRequest) {
       error,
     } = await supabase.auth.getUser();
 
-    if (error) {
+    if (error && error.message !== 'Auth session missing!') {
       console.error('Supabase authentication error:', error.message);
     }
 

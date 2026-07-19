@@ -1,8 +1,8 @@
-"use client";
+'use client';
+
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
-
-const heroImage = "/images/enterprise-hero.jpg";
+import heroImage from '@/assets/enterprise-hero.webp';
 
 const heroVariants: Variants = {
   hidden: {},
@@ -25,7 +25,7 @@ export default function EnterpriseHero() {
     <section className="ent-hero">
       {/* Background image with overlay */}
       <div className="ent-hero-bg">
-        <img src={heroImage} alt="" aria-hidden="true" />
+        <img src={(heroImage as any).src || heroImage} alt="" role="presentation" aria-hidden="true" fetchPriority="high" width={1920} height={1080} />
         <div className="ent-hero-overlay" />
       </div>
 

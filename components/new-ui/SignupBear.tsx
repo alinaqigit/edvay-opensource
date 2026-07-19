@@ -672,60 +672,16 @@ export default function SignupBear({ state = 'waving', speechText = '', speechVi
         {speechVisible && speechText && (
           <motion.div
             key={speechText}
-            initial={{ opacity: 0, scale: 0.8, x: -10 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            exit={{ opacity: 0, scale: 0.8, x: -10 }}
+            initial={{ opacity: 0, scale: 0.8, y: 10, x: '-50%' }}
+            animate={{ opacity: 1, scale: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, scale: 0.8, y: 10, x: '-50%' }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            style={{
-              position: 'absolute',
-              bottom: '100%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 'max-content',
-              maxWidth: 280,
-              background: '#FFFFFF',
-              border: '3px solid #FFCE99',
-              borderRadius: 16,
-              padding: '12px 18px',
-              boxShadow: '0 6px 24px rgba(0,0,0,0.08)',
-              fontFamily: 'inherit',
-              fontSize: '1rem',
-              fontWeight: 700,
-              color: '#2E2218',
-              lineHeight: 1.4,
-              zIndex: 10,
-              marginBottom: 20,
-              textAlign: 'center',
-            }}
+            className="signup-speech-bubble"
           >
             {/* Tail pointing down toward the bear */}
-            <span
-              style={{
-                position: 'absolute',
-                bottom: -13,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: 0,
-                height: 0,
-                borderLeft: '10px solid transparent',
-                borderRight: '10px solid transparent',
-                borderTop: '13px solid #FFCE99',
-              }}
-            />
+            <span className="signup-speech-tail-outer" />
             {/* Inner tail (white fill) */}
-            <span
-              style={{
-                position: 'absolute',
-                bottom: -9,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: 0,
-                height: 0,
-                borderLeft: '8px solid transparent',
-                borderRight: '8px solid transparent',
-                borderTop: '10px solid #FFFFFF',
-              }}
-            />
+            <span className="signup-speech-tail-inner" />
             {speechText}
           </motion.div>
         )}

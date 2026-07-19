@@ -1,11 +1,14 @@
-"use client";
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Eye, EyeSlash } from '@phosphor-icons/react';
-import SignupBear from './SignupBear';
-import { useAuth } from '../../contexts/AuthContext';
+import SignupBear from '@/components/new-ui/SignupBear';
+import { useAuth } from '@/contexts/AuthContext';
+
+import '@/components/auth/auth.css';
 
 interface SignupStepConfig {
   id: string;
@@ -22,6 +25,15 @@ interface ConfettiPiece {
 }
 
 export default function Signup() {
+  const [windowWidth, setWindowWidth] = useState(0);
+  
+  useEffect(() => {
+    setWindowWidth(window.innerWidth);
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [step, setStep] = useState(0); // 0-2
   const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
   const [profile, setProfile] = useState({
@@ -306,7 +318,7 @@ export default function Signup() {
                 className="signup-cta-btn"
                 onClick={() => {
                   localStorage.removeItem('edvay-signup');
-                  window.location.href = '/onboarding';
+                  window.location.replace('/onboarding');
                 }}
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
                 whileTap={{ scale: 0.95 }}
@@ -347,7 +359,7 @@ export default function Signup() {
             state={currentBearState}
             speechText={currentBearSpeech}
             speechVisible={true}
-            size={300}
+            size={windowWidth <= 768 ? 200 : 300}
           />
         </div>
 

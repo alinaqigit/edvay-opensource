@@ -1,10 +1,9 @@
-import EnterprisePage from '../../components/b2b/EnterprisePage';
+import React from 'react';
+import { EnterprisePageClient } from '@/components/pages/ClientViews';
+import { buildMetadata } from '@/config/seo';
 
-export const metadata = {
-  title: 'Edvay B2B - Enterprise & School Solutions',
-  description: 'Empower your institution or enterprise with Edvay\'s AI-powered educational infrastructure.',
-};
+export const metadata = buildMetadata('/b2b');
 
 export default function B2BPage() {
-  return <EnterprisePage />;
+  return <EnterprisePageClient />;
 }

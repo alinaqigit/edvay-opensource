@@ -1,8 +1,4 @@
 @import './index.css';
-@import './b2b.css';
-@import './careers.css';
-@import './quiz.css';
-@import './llm-chat.css';
 @import './kid-markdown.css';
 
 @tailwind base;

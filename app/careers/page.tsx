@@ -1,10 +1,9 @@
-import Careers from '../../components/new-ui/Careers';
+import React from 'react';
+import { CareersClient } from '@/components/pages/ClientViews';
+import { buildMetadata } from '@/config/seo';
 
-export const metadata = {
-  title: 'Careers - Join the Edvay Team',
-  description: 'Help us revolutionize education with AI. Explore open career opportunities at Edvay.',
-};
+export const metadata = buildMetadata('/careers');
 
 export default function CareersPage() {
-  return <Careers />;
+  return <CareersClient />;
 }
