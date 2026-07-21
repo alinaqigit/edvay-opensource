@@ -101,7 +101,19 @@ export default function OnboardingWizard() {
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
   
-  const { user, supabase, refreshPupil } = useAuth();
+  const { user, supabase, refreshPupil, loading: authLoading, pupil, pupilLoading } = useAuth();
+
+  // Redirect if user is already onboarded or not signed in
+  useEffect(() => {
+    if (authLoading || pupilLoading) return;
+    if (!user) {
+      window.location.replace('/signin');
+      return;
+    }
+    if (pupil?.is_complete) {
+      window.location.replace('/chat');
+    }
+  }, [authLoading, pupil, pupilLoading, user]);
 
   // Load profile from localStorage on mount
   useEffect(() => {
@@ -532,6 +544,19 @@ export default function OnboardingWizard() {
         return null;
     }
   };
+
+  if (authLoading || pupilLoading || pupil?.is_complete || !user) {
+    return (
+      <div className="content-loading" style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fcf6f0' }}>
+        <div className="content-loading-dots">
+          <span />
+          <span />
+          <span />
+        </div>
+        <p style={{ marginTop: '1rem', color: '#6B7280', fontWeight: 'bold' }}>Loading Onboarding...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="signup-page">
