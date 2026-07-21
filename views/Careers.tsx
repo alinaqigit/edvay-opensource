@@ -14,8 +14,8 @@ const ROLES = [
     type: 'Internship',
   },
   {
-    id: 'ai-internship',
-    title: 'AI Research Intern',
+    id: 'gtm-and-sales-intern',
+    title: 'GTM & Sales Intern',
     mode: 'Onsite, Remote',
     type: 'Internship',
   },

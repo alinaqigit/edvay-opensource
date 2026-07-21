@@ -358,7 +358,7 @@ export default function LLMChat() {
 
   const hasContent = !!currentTopic;
 
-  if (!hasMounted || authLoading || pupilLoading || !user) {
+  if (!hasMounted || authLoading || pupilLoading || !user || !pupil?.is_complete) {
     return (
       <div className="content-loading" style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: darkMode ? '#1a1a1a' : '#fcf6f0' }}>
         <div className="content-loading-dots">
