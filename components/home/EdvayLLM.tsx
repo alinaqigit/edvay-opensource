@@ -16,7 +16,7 @@ import {
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import EdvayLogo from '@/components/shared/EdvayLogoMemo';
-import SignupBear from '@/components/new-ui/SignupBear';
+import SignupBear from '@/components/SignupBear';
 
 interface EdvayRocketMarkProps {
   size?: number;
