@@ -10,6 +10,7 @@ import '@/styles/careers.css';
 export default function CareersApply() {
   const searchParams = useSearchParams();
   const roleFromUrl = searchParams.get('role');
+  const isClosed = true;
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -169,6 +170,24 @@ export default function CareersApply() {
 
         {/* Right Column: Form */}
         <div className="apply-form-col">
+          {isClosed && (
+            <div style={{
+              padding: '16px',
+              backgroundColor: '#F3F4F6',
+              border: '1px solid #E5E7EB',
+              borderRadius: '6px',
+              color: '#4B5563',
+              marginBottom: '32px',
+              fontSize: '0.95rem',
+              fontWeight: 500,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px'
+            }}>
+              <span style={{ display: 'inline-block', width: '8px', height: '8px', backgroundColor: '#9CA3AF', borderRadius: '50%' }}></span>
+              Applications for this position are now closed.
+            </div>
+          )}
           <AnimatePresence mode="wait" custom={step === 1 ? -1 : 1}>
             {step === 1 && (
               <motion.div
@@ -184,17 +203,17 @@ export default function CareersApply() {
 
                 <div className="form-group">
                   <label className="form-label">Full Name</label>
-                  <input type="text" name="name" className="form-input" placeholder="e.g. Asim Munir" value={formData.name} onChange={handleInputChange} required />
+                  <input type="text" name="name" className="form-input" placeholder="e.g. Asim Munir" value={formData.name} onChange={handleInputChange} required disabled={isClosed} />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Email Address</label>
-                  <input type="email" name="email" className="form-input" placeholder="asimmunir01@gmail.com" value={formData.email} onChange={handleInputChange} required />
+                  <input type="email" name="email" className="form-input" placeholder="asimmunir01@gmail.com" value={formData.email} onChange={handleInputChange} required disabled={isClosed} />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Preferred Mode</label>
-                  <select name="mode" className="form-select" value={formData.mode} onChange={handleInputChange}>
+                  <select name="mode" className="form-select" value={formData.mode} onChange={handleInputChange} disabled={isClosed}>
                     <option value="Remote">Remote</option>
                     <option value="Hybrid">Hybrid</option>
                     <option value="On-site">On-site</option>
@@ -203,22 +222,22 @@ export default function CareersApply() {
 
                 <div className="form-group">
                   <label className="form-label">Key Skills</label>
-                  <input type="text" name="skills" className="form-input" placeholder="e.g. React.js, AWS, Agentic Architectures..." value={formData.skills} onChange={handleInputChange} required />
+                  <input type="text" name="skills" className="form-input" placeholder="e.g. React.js, AWS, Agentic Architectures..." value={formData.skills} onChange={handleInputChange} required disabled={isClosed} />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">How do you know Edvay?</label>
-                  <input type="text" name="howYouKnowUs" className="form-input" placeholder="LinkedIn, Referral - Name Referral, etc." value={formData.howYouKnowUs} onChange={handleInputChange} required />
+                  <input type="text" name="howYouKnowUs" className="form-input" placeholder="LinkedIn, Referral - Name Referral, etc." value={formData.howYouKnowUs} onChange={handleInputChange} required disabled={isClosed} />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">The craziest thing you have done in life?</label>
-                  <textarea name="craziestThing" className="form-textarea" placeholder="Tell us a story..." value={formData.craziestThing} onChange={handleInputChange} required></textarea>
+                  <textarea name="craziestThing" className="form-textarea" placeholder="Tell us a story..." value={formData.craziestThing} onChange={handleInputChange} required disabled={isClosed}></textarea>
                 </div>
 
                 <div className="apply-actions">
-                  <button type="button" className="btn-primary-dark" onClick={nextStep} disabled={!isStep1Valid}>
-                    Continue <ArrowRight weight="bold" style={{ marginLeft: '8px' }} />
+                  <button type="button" className="btn-primary-dark" onClick={nextStep} disabled={isClosed || !isStep1Valid}>
+                    Closed
                   </button>
                 </div>
               </motion.div>
@@ -238,27 +257,27 @@ export default function CareersApply() {
 
                 <div className="form-group">
                   <label className="form-label">Why are you applying for this role?</label>
-                  <textarea name="whyApplying" className="form-textarea" placeholder="I am excited about..." value={formData.whyApplying} onChange={handleInputChange} required></textarea>
+                  <textarea name="whyApplying" className="form-textarea" placeholder="I am excited about..." value={formData.whyApplying} onChange={handleInputChange} required disabled={isClosed}></textarea>
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Why are you perfect for this role?</label>
-                  <textarea name="whyPerfect" className="form-textarea" placeholder="My experience in..." value={formData.whyPerfect} onChange={handleInputChange} required></textarea>
+                  <textarea name="whyPerfect" className="form-textarea" placeholder="My experience in..." value={formData.whyPerfect} onChange={handleInputChange} required disabled={isClosed}></textarea>
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Show us something you built</label>
-                  <textarea name="projectsLinks" className="form-textarea" placeholder="Deployed links or GitHub repos..." value={formData.projectsLinks} onChange={handleInputChange} required></textarea>
+                  <textarea name="projectsLinks" className="form-textarea" placeholder="Deployed links or GitHub repos..." value={formData.projectsLinks} onChange={handleInputChange} required disabled={isClosed}></textarea>
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">CV / Resume Link</label>
-                  <input type="url" name="driveLink" className="form-input" placeholder="Make a Google Drive, Notion etc. link and add all of your refernces there (CV, Projects, etc.)" value={formData.driveLink} onChange={handleInputChange} required />
+                  <input type="url" name="driveLink" className="form-input" placeholder="Make a Google Drive, Notion etc. link and add all of your refernces there (CV, Projects, etc.)" value={formData.driveLink} onChange={handleInputChange} required disabled={isClosed} />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Anything else you want to tell us?</label>
-                  <textarea name="anythingElse" className="form-textarea" placeholder="(Optional)" value={formData.anythingElse} onChange={handleInputChange}></textarea>
+                  <textarea name="anythingElse" className="form-textarea" placeholder="(Optional)" value={formData.anythingElse} onChange={handleInputChange} disabled={isClosed}></textarea>
                 </div>
 
                 {errorMsg && (
@@ -271,8 +290,8 @@ export default function CareersApply() {
                   <button type="button" className="btn-secondary-dark" onClick={prevStep} disabled={loading}>
                     Back
                   </button>
-                  <button type="button" className="btn-primary-dark" onClick={handleSubmit} disabled={!isStep2Valid || loading}>
-                    {loading ? 'Submitting...' : 'Submit Application'}
+                  <button type="button" className="btn-primary-dark" onClick={handleSubmit} disabled={isClosed || !isStep2Valid || loading}>
+                    Closed
                   </button>
                 </div>
               </motion.div>

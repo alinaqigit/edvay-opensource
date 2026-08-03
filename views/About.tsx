@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import Link from 'next/link';
-import { Users, Translate, Globe, BookOpen, Brain, Trophy, Rocket, ShieldCheck } from '@phosphor-icons/react';
+import { Brain, Trophy, Rocket, ShieldCheck } from '@phosphor-icons/react';
 import AnimatedBear from '@/components/mascots/AnimatedBear';
 
 const containerVariants: Variants = {
@@ -23,32 +23,6 @@ const itemVariants: Variants = {
 };
 
 export default function About() {
-  const stats = [
-    {
-      icon: <Users size={32} weight="duotone" className="text-emerald-500" style={{ color: '#58CC02' }} />,
-      number: '50k+',
-      label: 'active learners',
-      desc: 'students around the globe choosing Edvay to supercharge their learning.',
-    },
-    {
-      icon: <Translate size={32} weight="duotone" className="text-sky-500" style={{ color: '#1CB0F6' }} />,
-      number: '100+',
-      label: 'languages supported',
-      desc: 'learning paths localized to match voice input/output in over 100 languages.',
-    },
-    {
-      icon: <Globe size={32} weight="duotone" className="text-orange-500" style={{ color: '#FF9600' }} />,
-      number: '190+',
-      label: 'countries represented',
-      desc: 'connecting a truly global community of curious learners and creators.',
-    },
-    {
-      icon: <BookOpen size={32} weight="duotone" className="text-rose-500" style={{ color: '#FF4B4B' }} />,
-      number: '500+',
-      label: 'courses available',
-      desc: 'comprehensive courses spanning engineering, sciences, design, and history.',
-    },
-  ];
 
   const pillars = [
     {
@@ -134,10 +108,7 @@ export default function About() {
               
               {/* Mascot side */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                <AnimatedBear size={240} />
-                <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', fontWeight: 600, marginTop: '0.5rem', textTransform: 'lowercase' }}>
-                  hover or click Barnaby! 🐻
-                </span>
+                <AnimatedBear size={240} externalState="idle" />
               </div>
 
               {/* Story Side */}
@@ -204,36 +175,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* STATS SECTION */}
-        <section style={{ padding: '4rem 0' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem' }}>
-            {stats.map((stat, idx) => (
-              <div 
-                key={idx} 
-                className="glass-card" 
-                style={{ 
-                  padding: '2rem', 
-                  textAlign: 'center', 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center', 
-                  gap: '0.75rem' 
-                }}
-              >
-                {stat.icon}
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                  {stat.number}
-                </div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'lowercase' }}>
-                  {stat.label}
-                </div>
-                <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', lineHeight: 1.5, marginTop: '0.25rem' }}>
-                  {stat.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* CTA PRE-FOOTER */}
         <section style={{ padding: '5rem 0 8rem', textAlign: 'center' }}>
