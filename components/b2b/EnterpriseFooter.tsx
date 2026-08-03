@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import EdvayLogo from '../new-ui/EdvayLogo';
+import EdvayLogo from '@/components/EdvayLogo';
 import Link from 'next/link';
 
 export default function EnterpriseFooter() {

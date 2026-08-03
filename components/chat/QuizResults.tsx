@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowCounterClockwise, ArrowLeft } from '@phosphor-icons/react';
-import SignupBear from '@/components/new-ui/SignupBear';
+import SignupBear from '@/components/SignupBear';
 
 const circumference = 2 * Math.PI * 70;
 

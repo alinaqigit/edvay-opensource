@@ -34,7 +34,7 @@ const preloaderStateScript = `
   (function() {
     try {
       var path = location.pathname;
-      var marketing = path === '/' || path === '/b2b' || path === '/land' || path === '/careers';
+      var marketing = path === '/' || path === '/b2b' || path === '/careers';
       var seen = sessionStorage.getItem('edvay-preloader-seen') === 'true';
       var target = document.body;
       if (!target) return;

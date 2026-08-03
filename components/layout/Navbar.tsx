@@ -13,8 +13,8 @@ export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const isB2B = pathname === '/b2b' || pathname === '/land';
-  const isLand = pathname === '/land';
+  const isB2B = pathname === '/b2b';
+  // const isLand = pathname === '/land';
 
   const [bannerHeight, setBannerHeight] = useState(80);
   const [scrollY, setScrollY] = useState(0);
@@ -46,7 +46,7 @@ export default function Navbar() {
         const nextScrolled = nextScrollY > 40;
 
         setScrolled(current => current === nextScrolled ? current : nextScrolled);
-        if (isB2B && bannerVisible && !isLand) {
+        if (isB2B && bannerVisible) {
           setScrollY(nextScrollY);
         }
         frameId = null;
@@ -59,11 +59,11 @@ export default function Navbar() {
       window.removeEventListener('scroll', handleScroll);
       if (frameId !== null) cancelAnimationFrame(frameId);
     };
-  }, [bannerVisible, isB2B, isLand]);
+  }, [bannerVisible, isB2B]);
 
   return (
     <header>
-      {isB2B && bannerVisible && !isLand && (
+      {isB2B && bannerVisible && (
         <div className="b2b-top-banner" ref={bannerRef}>
           {/* Decorative Background Shapes */}
           <div className="banner-bg-shape shape-left-1" />
@@ -94,16 +94,16 @@ export default function Navbar() {
         aria-label="Main navigation"
         ref={navRef}
         className={`navbar ${scrolled ? 'scrolled' : ''} ${isB2B ? 'b2b-navbar-white' : ''}`}
-        style={{ top: isB2B && bannerVisible && !isLand ? `${Math.max(0, bannerHeight - scrollY)}px` : '0' }}
+        style={{ top: isB2B && bannerVisible ? `${Math.max(0, bannerHeight - scrollY)}px` : '0' }}
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.6 }}
       >
         <div className="navbar-inner">
           {isB2B ? (
-            <Link href={isLand ? "/land" : "/b2b"} className="navbar-logo" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-              <EdvayLogo height={84} />
-              {!isLand && <span className="b2b-nav-subtitle" style={{ color: 'var(--color-text-secondary)', fontWeight: 600, marginLeft: '4px', fontSize: '1.2rem', letterSpacing: '-0.01em' }}>for Enterprises and Institutions</span>}
+            <Link href="/b2b" className="navbar-logo" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+              <EdvayLogo height={50} />
+              <span className="b2b-nav-subtitle" style={{ color: 'var(--color-text-secondary)', fontWeight: 600, marginLeft: '4px', fontSize: '1.2rem', letterSpacing: '-0.01em' }}>for Enterprises and Institutions</span>
             </Link>
           ) : (
             <Link href="/" className="navbar-logo">
@@ -115,7 +115,7 @@ export default function Navbar() {
             className={`navbar-links ${isB2B ? `b2b-nav-links` : ''}`}
             style={{ marginLeft: 'auto', gap: '3.5rem', alignItems: 'center' }}
           >
-            {(!isB2B || isLand) && (
+            {(!isB2B) && (
               <>
                 <li>
                   <Link href="/chat" style={{ color: 'var(--color-accent-magenta)', fontWeight: 700, fontSize: '1.05rem', transition: 'opacity 0.2s', textDecoration: 'none' }}>
@@ -167,7 +167,7 @@ export default function Navbar() {
             )}
           </ul>
 
-          {(!isB2B || isLand) ? (
+          {(!isB2B) ? (
             <div className="navbar-cta" style={{ marginLeft: '3rem', display: 'flex', alignItems: 'center' }}>
               <motion.div
                 whileHover={{ scale: 1.05, filter: 'brightness(1.08)' }}
