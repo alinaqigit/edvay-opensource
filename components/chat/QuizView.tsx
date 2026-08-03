@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle, XCircle } from '@phosphor-icons/react';
-import SignupBear from '@/components/new-ui/SignupBear';
+import SignupBear from '@/components/SignupBear';
 
 const WAITING_SPEECHES = ['pick an answer!', 'you got this!', 'take your time...', 'what do you think?', 'hmm, which one?'];
 const CORRECT_SPEECHES = ['amazing!', 'you nailed it!', 'brilliant!', 'correct!', 'nice one!'];

@@ -10,6 +10,11 @@ function getSupabase() {
 }
 
 export async function POST(request: NextRequest) {
+  return NextResponse.json(
+    { error: "Applications are now closed." },
+    { status: 400 }
+  );
+
   try {
     const body = await request.json();
     const {

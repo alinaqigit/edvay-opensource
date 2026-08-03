@@ -76,14 +76,12 @@ export default function Careers() {
                   </div>
                 </div>
 
-                <Link
-                  href={`/careers/apply?role=${role.id}`}
+                <button
                   className="btn-primary-dark"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  disabled
                 >
-                  Apply Now <ArrowRight weight="bold" size={16} style={{ marginLeft: '8px' }} />
-                </Link>
+                  Closed
+                </button>
               </div>
             ))}
           </div>

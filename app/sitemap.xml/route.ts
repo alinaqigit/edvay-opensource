@@ -8,34 +8,22 @@ const staticPages = [
     priority: 1.0,
   },
   {
-    url: '/about',
+    url: '/b2b',
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
   },
   {
-    url: '/features',
+    url: '/careers',
     lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: 0.9,
   },
   {
-    url: '/pricing',
+    url: '/about',
     lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: 0.9,
-  },
-  {
-    url: '/contact',
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  },
-  {
-    url: '/waitlist',
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.6,
   },
 ];
 
