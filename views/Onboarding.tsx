@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle } from '@phosphor-icons/react';
-import SignupBear from '@/components/new-ui/SignupBear';
+import SignupBear from '@/components/SignupBear';
 import { useAuth } from '@/contexts/AuthContext';
 
 import '@/components/auth/auth.css';

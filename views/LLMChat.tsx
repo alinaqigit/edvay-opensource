@@ -12,14 +12,14 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import EdvayLogo from '@/components/new-ui/EdvayLogo';
+import EdvayLogo from '@/components/EdvayLogo';
 import QuizModal from '@/components/chat/QuizModal';
 import QuizLoading from '@/components/chat/QuizLoading';
 import QuizView from '@/components/chat/QuizView';
 import QuizResults from '@/components/chat/QuizResults';
 import Ani4 from '@/components/mascots/Ani4';
-import Mermaid from '@/components/new-ui/Mermaid';
-import KidFriendlyMarkdown from '@/components/new-ui/KidFriendlyMarkdown';
+import Mermaid from '@/components/Mermaid';
+import KidFriendlyMarkdown from '@/components/KidFriendlyMarkdown';
 
 import '@/components/chat/llm-chat.css';
 import '@/components/chat/quiz.css';

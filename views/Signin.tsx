@@ -5,7 +5,7 @@ import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Eye, EyeSlash } from '@phosphor-icons/react';
-import SignupBear from '@/components/new-ui/SignupBear';
+import SignupBear from '@/components/SignupBear';
 import { useAuth } from '@/contexts/AuthContext';
 
 import '@/components/auth/auth.css';

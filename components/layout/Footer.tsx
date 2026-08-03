@@ -37,14 +37,14 @@ export default function Footer() {
               <li><ComingSoonLink>Courses</ComingSoonLink></li>
               <li><ComingSoonLink>Learning Paths</ComingSoonLink></li>
               <li><ComingSoonLink>Certifications</ComingSoonLink></li>
-              <li><Link href="/land">For Teams</Link></li>
+              <li><Link href="/b2b">For Teams</Link></li>
             </ul>
           </div>
 
           <div className="footer-column">
             <h4>Company</h4>
             <ul>
-              <li><ComingSoonLink>About</ComingSoonLink></li>
+              <li><Link href="/about">About</Link></li>
               <li><Link href="/careers">Careers</Link></li>
               <li><ComingSoonLink>Blog</ComingSoonLink></li>
               <li><ComingSoonLink>Press</ComingSoonLink></li>

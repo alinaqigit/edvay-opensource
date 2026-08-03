@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-  ],
+, "components/shared/EdvayLogo.jsx"  ],
   "exclude": ["node_modules", "supabase/functions/**/*"]
 }
